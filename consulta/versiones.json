@@ -1,6 +1,11 @@
 {
  "crocs": [
   {
+   "fecha": "2026-11-09",
+   "archivo": "consulta/crocs_2026-11-09.json",
+   "nota": "H1-2027 completo (5ta ventana)"
+  },
+  {
    "fecha": "2026-10-21",
    "archivo": "consulta/crocs_2026-10-21.json",
    "nota": "5ta ventana act. 21-oct"
