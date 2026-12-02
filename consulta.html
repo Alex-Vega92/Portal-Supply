@@ -142,6 +142,21 @@
   @media (prefers-reduced-motion:reduce){ .walk svg{opacity:.7;} }
   #load{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(38,38,38,.82);backdrop-filter:blur(3px);}
   #load.on{display:flex;}
+  /* Confirmación de descarga: elegir marca y hoja antes de generar el Excel */
+  #dlg{position:fixed;inset:0;z-index:49;display:none;align-items:center;justify-content:center;background:rgba(38,38,38,.6);backdrop-filter:blur(2px);}
+  #dlg.on{display:flex;}
+  .dcard{color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px 24px;width:min(520px,92vw);max-height:86vh;overflow:auto;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);}
+  .dcard h3{margin:0 0 4px;font-size:18px;}
+  .dcard .dsub{font-size:13px;color:var(--soft);margin-bottom:14px;}
+  .dmarca{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px;background:#fff;}
+  .dmarca .dm{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;}
+  .dmarca .dm i{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .dgr{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 2px 26px;font-size:13.5px;}
+  .dgr label,.dm label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
+  .dgr small{color:var(--soft);}
+  .dres{font-size:13px;color:var(--soft);margin:12px 0 16px;min-height:1.4em;font-variant-numeric:tabular-nums;}
+  .dbtns{display:flex;justify-content:flex-end;gap:8px;}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;}
   .lcard{background:var(--coal);border:1px solid rgba(188,152,49,.45);border-radius:18px;padding:26px 30px;min-width:min(420px,88vw);max-width:92vw;color:#fff;box-shadow:0 30px 60px -20px rgba(0,0,0,.8);}
   .lcard .walk{margin-bottom:16px;}
   .lmsg{font-size:17px;font-weight:600;letter-spacing:-.1px;}
@@ -197,6 +212,12 @@
   <footer class="foot"><span>Creado por <strong>Alejandro Vega</strong> · Supply Planning</span><span>Consulta por marca · Portal Supply · <span id="ver"></span></span></footer>
 </div>
 
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dtit">
+  <div class="dcard"><h3 id="dtit">¿Qué quieres descargar?</h3><div class="dsub">Elige la marca y las hojas. Solo se descarga lo que marques.</div>
+    <div id="dlist"></div><div class="dres" id="dres"></div>
+    <div class="dbtns"><button class="btn ghost" type="button" id="dno">Cancelar</button><button class="btn" type="button" id="dsi">Descargar</button></div></div>
+</div>
+
 <div id="load" role="status" aria-live="polite">
   <div class="lcard"><div class="walk" id="lwalk"></div><div class="lmsg" id="lmsg">Cargando…</div><div class="lsub" id="lsub"></div><ul class="lsteps" id="lsteps"></ul><div class="lbar" id="lbar"><i id="lbari"></i></div></div>
 </div>
@@ -204,7 +225,7 @@
 <script>
 /* =================== CONFIG =================== */
 var CONFIG = {
-  version: 'v2.6 · 09-nov-2026',
+  version: 'v2.7 · 02-dic-2026',
   versiones: 'consulta/versiones.json',
   exceljs: 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',
   marcas: [
@@ -213,7 +234,7 @@ var CONFIG = {
     { id:'havaianas', nombre:'Havaianas', color:'#E4051F', archivo:'consulta/havaianas.json', fotos:'consulta/fotos_havaianas.json', historico:'consulta/historico_havaianas.json', logo:'consulta/img/logo_havaianas.png', foto:'consulta/img/foto_havaianas.png' }
   ],
   /* Hoja del Excel descargado (mismo nombre que la hoja del PreForm de origen) */
-  hojaExcel: { ftw:'H127 FTW-ACC', jbb:'H127 Charms', hyd:'SS-27', fh26:'FH26', fh27:'FH27', hav:'26-27' },
+  hojaExcel: { ftw:'H127 FTW-ACC', jbb:'H127 Charms', ftw2:'H227 FTW', acc2:'H227 ACC', jbb2:'H227 Charms', hyd:'SS-27', fh26:'FH26', fh27:'FH27', hav:'26-27' },
   histCols: ['UPC','SKU','Modelo color','Descripción','Color','Talla','Género','Silueta','Temporada']
 };
 /* ============================================== */
@@ -340,7 +361,7 @@ var CONFIG = {
     var conCrocs = ids.indexOf('crocs')>=0 && DATA.crocs;
     $('fEst').hidden = !conCrocs;
     if(conCrocs && !$('fEst').options.length){
-      var cuenta = {}; DATA.crocs.mc.forEach(function(o){ var e=o.e||'Sin estatus en '+ventana(); cuenta[e]=(cuenta[e]||0)+1; });
+      var cuenta = {}; DATA.crocs.mc.forEach(function(o){ var e=o.e||'Sin estatus en '+ventana(o); cuenta[e]=(cuenta[e]||0)+1; });
       $('fEst').innerHTML = '<option value="">Estatus Crocs: todos</option>' + Object.keys(cuenta).sort().map(function(e){ return '<option value="'+esc(e)+'">'+esc(e)+' ('+fmt(cuenta[e])+')</option>'; }).join('');
     }
   }
@@ -364,7 +385,7 @@ var CONFIG = {
     var q = norm($('q').value).trim(), toks = q ? q.split(/\s+/) : [], est = $('fEst').hidden ? '' : $('fEst').value, sinU = $('fSinUpc').checked, out = [];
     function pasa(o){
       if(grupo && o.g!==grupo) return false;
-      if(est && o.b==='crocs' && !o.hist && (o.e||'Sin estatus en '+ventana())!==est) return false;
+      if(est && o.b==='crocs' && !o.hist && (o.e||'Sin estatus en '+ventana(o))!==est) return false;
       if(est && (o.b!=='crocs' || o.hist)) return false;
       if(sinU && !(o.nu>0 || o.st)) return false;
       for(var i=0;i<toks.length;i++) if(o._k.indexOf(toks[i])<0) return false;
@@ -398,13 +419,15 @@ var CONFIG = {
   }
 
   /* PORTAL SUPPLY · ventana de compra de Crocs: se lee de crocs.json (ventana, estTitulo, colEstatus) */
-  function ventana(){ return (DATA.crocs && DATA.crocs.ventana) || '4ta ventana'; }
+  /* H2-2027: cada hoja puede traer su propia ventana y título (hojas[h].ventana / estTitulo) */
+  function hojaC(o){ return o && DATA.crocs && DATA.crocs.hojas && DATA.crocs.hojas[o.h]; }
+  function ventana(o){ var h = hojaC(o); return (h && h.ventana) || (DATA.crocs && DATA.crocs.ventana) || '4ta ventana'; }
   function pill(o){
     if(o.b!=='crocs' || o.hist) return '';
     var e = o.e;
-    if(!e) return '<span class="pill na" title="Este modelo-color no trae estatus en el Line List de la '+esc(ventana())+'">Sin estatus '+esc(ventana())+'</span>';
+    if(!e) return '<span class="pill na" title="Este modelo-color no trae estatus en el Line List de la '+esc(ventana(o))+'">Sin estatus '+esc(ventana(o))+'</span>';
     var c = /^not/i.test(e) ? 'no' : /only/i.test(e) ? 'win' : /available/i.test(e) ? 'ok' : 'na';
-    return '<span class="pill '+c+'" title="'+esc(o.t || (DATA.crocs && DATA.crocs.estTitulo) || 'Line List 4ta ventana (25-sep-2026)')+'">'+esc(e)+'</span>';
+    return '<span class="pill '+c+'" title="'+esc(o.t || (hojaC(o) && hojaC(o).estTitulo) || (DATA.crocs && DATA.crocs.estTitulo) || 'Line List 4ta ventana (25-sep-2026)')+'">'+esc(e)+'</span>';
   }
   function fila(o, i){
     var f = foto(o), m = M[o.b];
@@ -412,7 +435,7 @@ var CONFIG = {
     if(o.hist) meta += '<span class="tag">Histórico'+(o.t?' · '+esc(o.t):'')+'</span>';
     else if(DATA[o.b] && DATA[o.b].hojas[o.h] && DATA[o.b].hojas[o.h].tag) meta += '<span class="tag">'+esc(DATA[o.b].hojas[o.h].tag)+'</span>';
     if(o.c) meta += '<span>'+esc(o.c)+'</span>';
-    meta += o.st ? '<span class="warn">Sin tallas en el PreForm</span>' : '<span>'+fmt(o.sz)+(o.sz===1?' SKU':' tallas')+'</span>';
+    meta += o.st ? '<span class="warn">'+esc((DATA[o.b].hojas[o.h]||{}).stCorto||'Sin tallas en el PreForm')+'</span>' : '<span>'+fmt(o.sz)+(o.sz===1?' SKU':' tallas')+'</span>';
     if(o.nu) meta += '<span class="warn">'+fmt(o.nu)+' sin UPC</span>';
     return '<div class="res-row" role="button" tabindex="0" aria-expanded="false" data-i="'+i+'">'
       +'<div class="th" data-fb="'+o.b+'" data-fm="'+esc(o.mc)+'">'+(f?'<img alt="" src="'+f+'">':ZAPATO)+'</div>'
@@ -463,10 +486,37 @@ var CONFIG = {
     if(window.ExcelJS) return Promise.resolve();
     return new Promise(function(ok, ko){ var s = document.createElement('script'); s.src = CONFIG.exceljs; s.onload = ok; s.onerror = function(){ ko(new Error('No se pudo cargar el generador de Excel')); }; document.head.appendChild(s); });
   }
+  /* 02-dic-2026: al descargar primero se confirma marca y hojas (Calzado, Accesorios, Jibbitz…) */
   $('xls').onclick = function(){
     if(!lista.length){ alert('No hay resultados para descargar.'); return; }
-    var LX = lista.filter(function(o){ return HX[o.g||'Otros']!==false; });
-    if(!LX.length){ alert('Marca al menos una hoja (Calzado, Accesorios o Jibbitz) para descargar.'); return; }
+    var GO = ['Calzado','Accesorios','Jibbitz','Ropa','Otros'], grupos = {}, orden = [];
+    lista.forEach(function(o){ var g = o.g||'Otros'; if(!grupos[o.b]){ grupos[o.b] = {}; orden.push(o.b); } var x = grupos[o.b][g] = grupos[o.b][g] || { mc:0, filas:0 }; x.mc++; x.filas += o.st?1:o.r.length; });
+    var MO = CONFIG.marcas.map(function(m){ return m.id; }); orden.sort(function(a,b){ return MO.indexOf(a)-MO.indexOf(b); });
+    var una = orden.length === 1;
+    $('dlist').innerHTML = orden.map(function(b){
+      var gs = Object.keys(grupos[b]).sort(function(x,y){ return GO.indexOf(x)-GO.indexOf(y); });
+      return '<div class="dmarca"><div class="dm"><label><input type="checkbox" data-m="'+b+'"'+(una?' checked':'')+'><i style="background:'+M[b].color+'"></i>'+esc(M[b].nombre)+'</label></div><div class="dgr">'+
+        gs.map(function(g){ var x = grupos[b][g]; return '<label><input type="checkbox" data-b="'+b+'" data-g="'+esc(g)+'"'+(una && HX[g]!==false?' checked':'')+'>'+esc(g)+' <small>'+fmt(x.mc)+' mod.</small></label>'; }).join('')+'</div></div>';
+    }).join('');
+    function sel(){ return Array.prototype.slice.call(document.querySelectorAll('#dlist input[data-g]')).filter(function(c){ return c.checked; }).map(function(c){ return c.dataset.b+'|'+c.dataset.g; }); }
+    function resumen(){
+      var s = sel(), mc = 0, fi = 0;
+      s.forEach(function(k){ var p = k.split('|'), x = grupos[p[0]][p[1]]; mc += x.mc; fi += x.filas; });
+      document.querySelectorAll('#dlist input[data-m]').forEach(function(m){ var hs = document.querySelectorAll('#dlist input[data-b="'+m.dataset.m+'"]'), n = 0; hs.forEach(function(h){ if(h.checked) n++; }); m.checked = n===hs.length; m.indeterminate = n>0 && n<hs.length; });
+      $('dres').textContent = s.length ? 'Vas a descargar: '+s.map(function(k){ var p=k.split('|'); return M[p[0]].nombre+' '+p[1]; }).join(' · ')+' — '+fmt(mc)+' modelos-color, '+fmt(fi)+' renglones.' : 'Marca al menos una hoja.';
+      $('dsi').disabled = !s.length;
+    }
+    $('dlist').onchange = function(e){ var c = e.target; if(c.dataset.m){ document.querySelectorAll('#dlist input[data-b="'+c.dataset.m+'"]').forEach(function(h){ h.checked = c.checked; }); } resumen(); };
+    resumen(); $('dlg').classList.add('on'); $('dsi').focus();
+    $('dno').onclick = function(){ $('dlg').classList.remove('on'); };
+    $('dsi').onclick = function(){
+      var s = {}; sel().forEach(function(k){ s[k]=1; }); $('dlg').classList.remove('on');
+      descargar(lista.filter(function(o){ return s[o.b+'|'+(o.g||'Otros')]; }));
+    };
+  };
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') $('dlg').classList.remove('on'); });
+  function descargar(LX){
+    if(!LX.length) return;
     var filas = LX.reduce(function(a,o){ return a + (o.st?1:o.r.length); }, 0);
     if(filas > 120000 && !confirm('Son '+fmt(filas)+' renglones. El archivo va a tardar y pesar bastante. ¿Lo genero de todas formas?')) return;
     var marcas = {}; LX.forEach(function(o){ marcas[o.b]=1; });
@@ -477,7 +527,7 @@ var CONFIG = {
       .then(function(){ return generar(filas, LX); })
       .then(listo)
       .catch(function(e){ listo(); alert('No se pudo generar el Excel: '+e.message); });
-  };
+  }
   var DIM = {};
   function medir(){
     var pend = [];
@@ -503,29 +553,35 @@ var CONFIG = {
     var tareas = [];
     orden.forEach(function(n){
       var H = hojas[n], ws = wb.addWorksheet(n, { views:[{ state:'frozen', ySplit:1 }] });
+      /* 02-dic-2026: la descarga no lleva columnas comparativas de ventanas (Estatus … / Cambio …) */
+      H.keep = H.cols.map(function(c,j){ return /^(Estatus|Cambio)\b/i.test(c) ? -1 : j; }).filter(function(j){ return j>=0; });
+      H.cols = H.keep.map(function(j){ return H.cols[j]; });
       var anchos = H.cols.map(function(c){ return c.length; });
-      H.items.forEach(function(o){ o.r.forEach(function(r){ r.forEach(function(x,j){ var l = x ? String(x).length : 0; if(l>anchos[j]) anchos[j]=l; }); }); });
+      H.items.forEach(function(o){ o.r.forEach(function(r){ H.keep.forEach(function(jo,j){ var x = r[jo], l = x ? String(x).length : 0; if(l>anchos[j]) anchos[j]=l; }); }); });
       ws.columns = [{ header:'IMAGEN', width:16 }].concat(H.cols.map(function(c,j){ return { header:c, width: Math.max(9, Math.min(48, anchos[j]+3)) }; }));
       var hr = ws.getRow(1); hr.font = { bold:true, color:{ argb:'FFFFFFFF' } }; hr.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF2F2F2F' } }; hr.alignment = { vertical:'middle' }; hr.height = 22;
       ws.autoFilter = { from:{ row:1, column:1 }, to:{ row:1, column:H.cols.length+1 } };
-      H.items.forEach(function(o){ tareas.push([ws, o]); });
+      H.items.forEach(function(o){ tareas.push([ws, o, H.keep]); });
     });
     function lote(){
       var fin = Math.min(tareas.length, i+150);
       for(; i<fin; i++){
-        var ws = tareas[i][0], o = tareas[i][1], rows = o.r;
-        /* Foto en cada renglón, anclada a su celda IMAGEN (se mueve y se oculta con el renglón al filtrar) */
-        var id = addImg(o), alto = 42, px = alto*4/3, dm = id!=null ? (DIM[o.b+'|'+o.mc] || [1,1]) : null;
-        var k2 = dm ? Math.min(104/dm[0], (px-6)/dm[1]) : 0, w = dm ? Math.round(dm[0]*k2) : 0, h = dm ? Math.round(dm[1]*k2) : 0;
-        rows.forEach(function(r){
-          var row = ws.addRow([''].concat(r.map(function(x){ return x==null?'':String(x); })));
+        var ws = tareas[i][0], o = tareas[i][1], keep = tareas[i][2], rows = o.r;
+        /* Una foto por modelo-color: columna IMAGEN combinada por modelo-color y la foto anclada
+           exacta al primer renglón (sin desfases), para que al filtrar se oculte con su renglón y no se amontone */
+        var id = addImg(o), dm = id!=null ? (DIM[o.b+'|'+o.mc] || [1,1]) : null;
+        var colPx = 117, altoPx = dm ? Math.max(40, Math.min(110, Math.round(colPx*dm[1]/dm[0]))) : 0;
+        var r1 = null;
+        rows.forEach(function(r, k){
+          var row = ws.addRow([''].concat(keep.map(function(j){ var x = r[j]; return x==null?'':String(x); })));
           row.alignment = { vertical:'middle' };
-          if(id!=null){
-            row.height = alto;
-            var E = 9525, x0 = Math.round((117-w)/2*E), y0 = Math.round((px-h)/2*E), rn = row.number-1;
-            ws.addImage(id, { tl:{ nativeCol:0, nativeColOff:x0, nativeRow:rn, nativeRowOff:y0 }, br:{ nativeCol:0, nativeColOff:x0+w*E, nativeRow:rn, nativeRowOff:y0+h*E }, editAs:'twoCell' }); fotosN++;
-          }
+          if(k===0){ r1 = row.number; if(id!=null) row.height = altoPx*0.75; }
         });
+        if(r1!=null){
+          var r2 = r1 + rows.length - 1;
+          if(r2>r1) ws.mergeCells(r1, 1, r2, 1);
+          if(id!=null){ ws.addImage(id, { tl:{ col:0, row:r1-1 }, br:{ col:1, row:r1 }, editAs:'twoCell' }); fotosN++; }
+        }
         hechas += o.st ? 1 : rows.length;
       }
       avance('Renglones '+fmt(hechas)+' de '+fmt(total)+' · fotos '+fmt(fotosN), hechas/total*90);
