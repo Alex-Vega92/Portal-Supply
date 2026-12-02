@@ -28,6 +28,11 @@
  ],
  "havaianas": [
   {
+   "fecha": "2026-11-09",
+   "archivo": "consulta/havaianas_2026-11-09.json",
+   "nota": "sin duplicados de tallas (09-nov)"
+  },
+  {
    "fecha": "2026-10-16",
    "archivo": "consulta/havaianas_2026-10-16.json",
    "nota": "PreForm + base de compra (16-oct)"
