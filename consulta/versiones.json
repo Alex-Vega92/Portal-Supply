@@ -50,6 +50,11 @@
  ],
  "heydude": [
   {
+   "fecha": "2026-11-09",
+   "archivo": "consulta/heydude_2026-11-09.json",
+   "nota": "SS27 + FH26 + FH27 (Masterfile 28-oct)"
+  },
+  {
    "fecha": "2026-10-12",
    "archivo": "consulta/heydude_2026-10-12.json",
    "nota": "SS27 + FH26"
