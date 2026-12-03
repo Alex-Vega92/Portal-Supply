@@ -578,7 +578,7 @@
     <header class="ctop">
       <img class="logo-ce js-ce" alt="Comercio Excelente"><span class="logo-vsep"></span>
       <span class="cplate"><img src="consulta/img/logo_heydude.png" alt="Hey Dude"></span>
-      <div class="ctitle">Captura de pedido · FH27<small>Hey Dude HYD MX · versión 03-dic-2026</small></div>
+      <div class="ctitle">Captura de pedido · FH27<small>Hey Dude HYD MX · versión 03-dic-2026 B</small></div>
       <div class="cven" id="capVen"><span class="l">TEMPORADA</span><span class="o on">● FH27<small>en curso</small></span></div>
       <span class="sp"></span>
       <button class="cbtn" id="capHome" type="button">🏠 Menú</button>
@@ -646,7 +646,7 @@
             <div class="pc-arrow">→</div>
             <div class="pc-step" id="dCat">
               <div class="pc-t"><span class="pc-n">2</span>Catálogos de Elastic y validar</div>
-              <div class="pc-sub">YFTP, RS, Value y Bundles como se bajan de Elastic (puedes elegir varios a la vez). Los precios se descartan al leer.</div>
+              <div class="pc-sub">Los 5 catálogos (YFTP, RS, Value y Bundles) como se bajan de Elastic, o un solo archivo con todos y la columna "Catálogo". Los precios se descartan al leer.</div>
               <div class="pc-st" id="sCat"><span class="mut">Todavía no los cargas.</span></div>
               <div class="pc-btns"><label class="pc-b sec">📚 Subir catálogos<input type="file" id="capFCat" accept=".xlsx,.xlsm,.xls" multiple hidden></label><button class="pc-b" id="capRun" type="button" disabled>✅ Validar compra</button></div>
               <div class="pc-sub" id="capRunS">Carga el acumulado y al menos un catálogo.</div>
@@ -1620,22 +1620,31 @@ var CONFIG = {
     var a = (String(sheet)+' '+String(file)).toUpperCase().replace(/[^A-Z]/g,'');
     if(/VALUE/.test(a)) return 'Value'; if(/RSBUNDLES/.test(a)) return 'RS Bundles'; if(/BUNDLES/.test(a)) return 'Bundles'; if(/YFTPRS/.test(a)) return 'RS'; if(/YFTP/.test(a)) return 'YFTP'; return null;
   }
+  /* Acepta los catálogos tal cual se bajan de Elastic (uno por archivo) o un archivo con todos juntos y la columna "Catálogo" */
   function cargarCat(f){
     return leer(f).then(function(wb){
       var n = wb.SheetNames[0], F = filas(wb.Sheets[n]), hr = -1;
       for(var r=0;r<Math.min(F.length,10);r++){ var c = (F[r]||[]).map(low); if(c.indexOf('upc/ean')>=0 && c.indexOf('quantity requested')>=0){ hr = r; break; } }
       if(hr<0) throw new Error(f.name+': no tiene las columnas UPC/EAN y Quantity Requested');
-      var tipo = tipoCat(n, f.name); if(!tipo) throw new Error(f.name+': no reconozco el catálogo (YFTP, RS, Value o Bundles)');
-      var head = F[hr].map(function(x){ return x==null ? '' : String(x); }), cl = head.map(low), ci = function(nm){ return cl.indexOf(nm); };
+      var head0 = F[hr].map(function(x){ return x==null ? '' : String(x); }), icat = head0.map(low).findIndex(function(h){ return h==='catálogo' || h==='catalogo' || h==='catalog'; });
+      var head = icat>=0 ? head0.filter(function(x, j){ return j!==icat; }) : head0, cl = head.map(low), ci = function(nm){ return cl.indexOf(nm); };
       var ix = { style:ci('style number'), ccode:ci('color code'), size:ci('size'), upc:ci('upc/ean'), sku:ci('sku'), qty:ci('quantity requested'), drop:ci('dropped from catalog'), mat:ci('material#') };
-      var quitar = CAPCFG.precios.map(ci).filter(function(i){ return i>=0; }), rows = [];
+      var quitar = CAPCFG.precios.map(ci).filter(function(i){ return i>=0; }), G = {}, desc = {};
+      var tipo1 = icat>=0 ? null : tipoCat(n, f.name);
+      if(icat<0 && !tipo1) throw new Error(f.name+': no reconozco el catálogo (YFTP, RS, Value o Bundles)');
       for(var i=hr+1;i<F.length;i++){
-        var v = (F[i]||[]).slice(0, head.length); if(!v.length || v.every(function(x){ return x==null||x===''; })) continue;
+        var v0 = F[i]||[]; if(!v0.length || v0.every(function(x){ return x==null||x===''; })) continue;
+        var tipo = tipo1, nomCat = n;
+        if(icat>=0){ nomCat = txt(v0[icat]); tipo = tipoCat(nomCat, ''); if(!tipo){ desc[nomCat||'(vacío)'] = (desc[nomCat||'(vacío)']||0)+1; continue; } }
+        var v = (icat>=0 ? v0.filter(function(x, j){ return j!==icat; }) : v0).slice(0, head.length);
         quitar.forEach(function(q){ v[q] = null; });
         var st = txt(v[ix.style]), corr = st.indexOf('-')>=0, mc = corr ? st : (ix.mat>=0 && v[ix.mat] ? txt(v[ix.mat]) : st+'-'+txt(v[ix.ccode]));
-        rows.push({ v:v, mc:mc, mk:K(mc), size:txt(v[ix.size]), upc:txt(v[ix.upc]), sku:txt(v[ix.sku]), corr:corr, drop:ix.drop>=0 && low(v[ix.drop])==='yes' });
+        var g = G[tipo] || (G[tipo] = { sheet:nomCat, rows:[] });
+        g.rows.push({ v:v, mc:mc, mk:K(mc), size:txt(v[ix.size]), upc:txt(v[ix.upc]), sku:txt(v[ix.sku]), corr:corr, drop:ix.drop>=0 && low(v[ix.drop])==='yes' });
       }
-      CATS[tipo] = { tipo:tipo, file:f.name, sheet:n, head:head, ix:ix, quitar:quitar, rows:rows, at:new Date(), bajado:f.lastModified ? new Date(f.lastModified) : null };
+      if(!Object.keys(G).length) throw new Error(f.name+': no encontré renglones de YFTP, RS, Value o Bundles');
+      Object.keys(G).forEach(function(t){ CATS[t] = { tipo:t, file:f.name, sheet:G[t].sheet, head:head, ix:ix, quitar:quitar, rows:G[t].rows, at:new Date(), bajado:f.lastModified ? new Date(f.lastModified) : null }; });
+      var dk = Object.keys(desc); if(dk.length) throw new Error(f.name+': se ignoraron '+dk.map(function(k){ return desc[k]+' renglones de "'+k+'"'; }).join(', ')+' (catálogo no reconocido)');
     });
   }
   function cargarCats(files){
