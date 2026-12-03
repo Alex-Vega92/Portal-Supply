@@ -165,6 +165,38 @@
     .hgrid{grid-template-columns:1fr;}
     select{max-width:46vw;}
   }
+  /* ---------- Compra FH27 (v1.3) ---------- */
+  .pill.w{background:#FBF0D5;color:#7A5600;}
+  .temps b.dl{background:rgba(188,152,49,.2);color:#E6D6A8;border-color:rgba(188,152,49,.55);}
+  .stat .n.lk{font-size:26px;}
+  .drops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px;}
+  .drop{border:1.5px dashed #CFC6B0;border-radius:14px;padding:16px;background:#FFFDF8;position:relative;min-width:0;}
+  .drop.ok{border-style:solid;border-color:var(--ok);background:#F5FAF6;}
+  .drop.on{border-color:var(--hd);background:var(--hd-l);}
+  .drop h3{margin:0 0 4px;font-size:15px;display:flex;gap:8px;align-items:center;} .drop h3 .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--coal);color:#fff;font-size:12px;align-items:center;justify-content:center;}
+  .drop.ok h3 .n{background:var(--ok);}
+  .drop p{margin:0 0 10px;font-size:13px;color:var(--soft);line-height:1.5;}
+  .drop input[type=file]{width:100%;font-size:12.5px;}
+  .drop .st{margin-top:10px;font-size:12.5px;line-height:1.6;} .drop .st b{font-weight:600;}
+  .drop .st .er{color:var(--no);font-weight:600;}
+  .drop select{margin-top:6px;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .chip{font-size:12px;border-radius:999px;padding:3px 10px;background:var(--chip);color:var(--ink);border:1px solid var(--line);}
+  .chip.ok{background:var(--okbg);border-color:transparent;color:var(--ok);}
+  .runbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:4px 0 16px;}
+  .runbar .sub{font-size:13px;color:var(--soft);}
+  .estg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:4px 0 14px;}
+  .estb{text-align:left;font:inherit;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;border-left:5px solid var(--ec,#999);}
+  .estb b{display:block;font-size:13px;} .estb span{font-size:12px;color:var(--soft);}
+  .estb[aria-pressed=true]{border-color:var(--ec);background:#FBF8F0;box-shadow:0 0 0 2px var(--ec) inset;}
+  .tpl{display:flex;flex-direction:column;gap:8px;}
+  .tpl .po{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:8px;}
+  .tpl .po b{min-width:150px;font-size:13.5px;}
+  .ghost2.sm{font-size:12px;padding:4px 10px;}
+  .cuadra{font-weight:700;color:var(--ok);} .cuadra.no{color:var(--no);}
+  .gt td.av{font-size:12px;color:#7A5600;max-width:260px;white-space:normal;}
+  .note{font-size:12.5px;color:var(--soft);line-height:1.55;margin:8px 0 0;}
+  @media (max-width:760px){ .drops{grid-template-columns:minmax(0,1fr);} .tpl .po b{min-width:0;width:100%;} }
 </style>
 <style id="segcss">
   /* ===== SEGUIMIENTO DE COMPRA (Compra consolidada · Estatus y envíos) ===== */
@@ -311,10 +343,10 @@
       <div class="stats" id="stats"></div>
     </header>
 
-    <div class="sec-h"><h2>Proceso de compra</h2><span>Igual que Crocs: Line List → PreForm → validación → templates → consolidado</span></div>
+    <div class="sec-h"><h2>Proceso de compra FH27</h2><span>Line List → PreForm → acumulado contra catálogos Elastic → templates de carga por PO · candado con la contraseña de Compras Crocs</span></div>
     <div class="hgrid three">
       <button class="hcard" id="hLL" type="button">
-        <span class="art" aria-hidden="true"><span class="num">Paso 1</span>
+        <span class="art" aria-hidden="true"><span class="num">Paso 1</span><span class="lockb">🔒 Con contraseña</span>
           <svg viewBox="0 0 220 130">
             <g class="zap"><path d="M14 104 C 14 88, 24 78, 40 76 L 64 73 C 76 71, 82 64, 90 64 C 100 64, 106 76, 106 88 C 106 96, 103 102, 96 104 L 20 106 C 16 106, 14 105, 14 104 Z" style="fill:#3A3A3A"/>
               <path class="l" d="M16 98 H104"/><path class="l hb" d="M64 73 C 70 83, 84 86, 94 83"/></g>
@@ -324,14 +356,14 @@
             <rect x="128" y="66" width="18" height="18" rx="3" class="l"/><rect x="152" y="66" width="18" height="18" rx="3" class="f blink b2"/><rect x="176" y="66" width="18" height="18" rx="3"/>
           </svg></span>
         <span class="body">
-          <span class="kicker">Consulta</span>
+          <span class="kicker">FH27 · con foto</span>
           <h3>Line List</h3>
-          <p>Los modelos-color de SS27, FH26 y FH27 con foto, género, silueta, franchise y CO/NPI. Filtros y descarga a Excel con fotos.</p>
-          <span class="acc">Consulta libre<span class="go">Abrir Line List</span></span>
+          <p>Los 434 modelos-color de FH27 con foto, grupo, silueta, franchise, CO/NPI y si están en Elastic y en qué catálogo. Filtros y descarga a Excel con fotos.</p>
+          <span class="acc">Modelo-color<span class="go">Abrir Line List</span></span>
         </span>
       </button>
       <button class="hcard" id="hPF" type="button">
-        <span class="art" aria-hidden="true"><span class="num">Paso 2</span>
+        <span class="art" aria-hidden="true"><span class="num">Paso 2</span><span class="lockb">🔒 Con contraseña</span>
           <svg viewBox="0 0 220 130">
             <rect x="20" y="16" width="120" height="98" rx="8" style="fill:#3A3A3A"/>
             <path class="l row" d="M34 36 H126"/><path class="l row r2" d="M34 54 H126"/><path class="l row r3" d="M34 72 H126"/><path class="l row r4" d="M34 90 H110"/>
@@ -340,14 +372,14 @@
             <path class="scan" d="M154 36 V100" style="stroke:#E6D6A8;stroke-width:3"/>
           </svg></span>
         <span class="body">
-          <span class="kicker">SKU por talla</span>
+          <span class="kicker">FH27 · SKU por talla</span>
           <h3>PreForm</h3>
-          <p>Un renglón por SKU-talla con su UPC del Material Master. Ves de un vistazo lo que falta y lo descargas en el formato del PreForm.</p>
-          <span class="acc">Consulta libre<span class="go">Abrir PreForm</span></span>
+          <p>Lo que Comercial puede pedir: un renglón por SKU-talla con su UPC, estatus en Elastic y catálogo. Ves lo que falta y lo descargas en formato PreForm.</p>
+          <span class="acc">SKU-talla<span class="go">Abrir PreForm</span></span>
         </span>
       </button>
-      <button class="hcard soon" id="hCompra" type="button" data-fase="Fase 2 y 3">
-        <span class="art" aria-hidden="true"><span class="num prox">Próximamente</span>
+      <button class="hcard" id="hCompra" type="button">
+        <span class="art" aria-hidden="true"><span class="num">Paso 3</span><span class="lockb">🔒 Con contraseña</span>
           <svg viewBox="0 0 220 130">
             <rect x="18" y="20" width="84" height="88" rx="8" style="fill:#3A3A3A"/>
             <path class="l" d="M44 42 H90 M44 64 H90 M44 86 H80"/>
@@ -356,10 +388,10 @@
             <path class="f bar" d="M128 80 h14 v28 h-14z"/><path class="bar b2 hb" d="M150 62 h14 v46 h-14z"/><path class="f bar b3" d="M172 44 h14 v64 h-14z"/>
           </svg></span>
         <span class="body">
-          <span class="kicker">Validar y capturar</span>
-          <h3>Compra</h3>
-          <p>Cargar el acumulado de Demand Planning, validarlo contra PreForm y catálogo de Elastic, y armar los templates de carga por canal y cliente.</p>
-          <span class="acc soon">Se construye en la Fase 2 y 3<span class="go">Próximamente</span></span>
+          <span class="kicker">Validar y cargar a Elastic</span>
+          <h3>Compra FH27</h3>
+          <p>Subes el acumulado de Demand Planning y los catálogos de Elastic: se valida cada SKU por modelo-color y talla, se cuadra por PO y salen los archivos de carga.</p>
+          <span class="acc">Fecha límite Elastic 9-dic<span class="go">Abrir Compra</span></span>
         </span>
       </button>
     </div>
@@ -397,13 +429,15 @@
     <div class="panel">
       <div class="tabs" id="tabs" role="group" aria-label="Temporada"></div>
       <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="q" type="search" autocomplete="off" placeholder="Modelo-color, descripción, color, UPC o SKU" aria-label="Buscar"></label>
+        <input id="q" type="search" autocomplete="off" placeholder="Busca varios a la vez separados por coma: modelo-color, descripción, color, UPC o SKU" aria-label="Buscar"></label>
       <div class="tools">
-        <select id="fGrp" aria-label="Tipo de producto"></select>
+        <select id="fGrp" aria-label="Grupo"></select>
         <select id="fGen" aria-label="Género"></select>
         <select id="fSil" aria-label="Silueta"></select>
         <select id="fFra" aria-label="Franchise"></select>
         <select id="fCo" aria-label="CO/NPI"></select>
+        <select id="fEst" aria-label="Estatus Elastic"></select>
+        <select id="fCat" aria-label="Catálogo"></select>
         <label class="chk"><input type="checkbox" id="fFalta"> <span id="fFaltaT">Solo con UPC faltante</span></label>
         <button class="link" id="limpiar" type="button">Limpiar filtros</button>
         <span class="sp"></span>
@@ -414,6 +448,82 @@
       <div class="empty" id="empty" hidden>No hay resultados con esos filtros.</div>
       <div class="more" id="moreBox" hidden><button class="btn ghost" id="more" type="button">Ver 100 más</button></div>
     </div>
+  </section>
+
+  <!-- ===================== FH27: CANDADO ===================== -->
+  <section class="view" id="vFhLock" aria-label="Candado FH27">
+    <div class="vt"><button class="back" id="fhBack0" type="button">← Menú Hey Dude</button></div>
+    <div class="lockv"><div class="lockc">
+      <span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+      <h2 id="fhLkT">Compra FH27</h2>
+      <p>Line List, PreForm y fotos FH27 (producto confidencial). Escribe la contraseña de <b>Compras Crocs</b>.</p>
+      <input id="fhPwd" type="password" autocomplete="off" placeholder="Contraseña" aria-label="Contraseña">
+      <button class="btn" id="fhGo" type="button">Abrir</button>
+      <div class="err" id="fhErr" role="alert"></div>
+      <div class="adm"><button type="button" id="fhAdmT">Actualizar los datos (administrador)</button></div>
+      <div class="admp" id="fhAdmP">
+        <ol>
+          <li>Elige el archivo <b>heydude_fh27.json</b> que te entregó Claude (nunca se sube a GitHub).</li>
+          <li>Escribe la contraseña de Compras Crocs arriba.</li>
+          <li>Se descarga <b>fh27.bin</b>: súbelo a la carpeta <b>heydude/</b> del repo Portal-Supply.</li>
+        </ol>
+        <input type="file" id="fhAdmF" accept=".json,.txt,application/json,text/plain">
+        <button class="btn" id="fhAdmGo" type="button">Cifrar y descargar fh27.bin</button>
+        <div class="err" id="fhAdmErr"></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ===================== FH27: COMPRA ===================== -->
+  <section class="view" id="vCap" aria-label="Compra FH27">
+    <div class="vt"><button class="back" id="capBack" type="button">← Menú Hey Dude</button></div>
+    <div class="shead"><div><h1>Compra FH27</h1><p class="lead">Se valida el acumulado de Demand Planning contra los catálogos de Elastic por <b>modelo-color + talla</b> (nunca por UPC) y se arma un archivo de carga por PO y catálogo. Todo se procesa en tu computadora: los archivos no se suben a ningún lado.</p></div><span class="sp"></span><span class="corte" id="capDl"></span></div>
+    <div class="panel">
+      <div class="drops">
+        <div class="drop" id="dAcu">
+          <h3><span class="n">1</span>Acumulado de Demand Planning</h3>
+          <p>El Excel de Pablo. Se busca la fila de encabezados por nombre y las cantidades en las columnas <b>&lt;Canal&gt; Ventana &lt;n&gt;</b> (Ecomm, Etail, Wholesale).</p>
+          <input type="file" id="capFAcu" accept=".xlsx,.xlsm,.xls">
+          <div class="st" id="sAcu">Todavía no lo cargas.</div>
+        </div>
+        <div class="drop" id="dCat">
+          <h3><span class="n">2</span>Catálogos de Elastic</h3>
+          <p>YFTP, RS, Value y Bundles, como se descargan de Elastic. Puedes elegir varios a la vez. Los precios (Wholesale y Retail) se descartan al leer.</p>
+          <input type="file" id="capFCat" accept=".xlsx,.xlsm,.xls" multiple>
+          <div class="st" id="sCat">Todavía no los cargas.</div>
+        </div>
+      </div>
+      <div class="runbar"><button class="btn" id="capRun" type="button" disabled>Validar compra</button><span class="sub" id="capRunS">Carga el acumulado y al menos un catálogo.</span></div>
+      <div id="capRes" hidden>
+        <div class="kpis" id="capK"></div>
+        <div class="card2" style="margin-bottom:12px;"><h3>Resumen por PO <small>pares del acumulado = a cargar + no cargables</small></h3><div class="tw"><table class="gt"><thead id="poTh"></thead><tbody id="poTb"></tbody><tfoot id="poTf"></tfoot></table></div></div>
+        <div class="card2" style="margin-bottom:12px;"><h3>Archivos de carga a Elastic <small>uno por PO y catálogo · MENU › IMPORT A FILE · pegar de H a N</small></h3><div class="tpl" id="capTpl"></div><p class="note" id="capTplN"></p></div>
+        <div class="estg" id="capEst" role="group" aria-label="Estatus"></div>
+        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="capQ" type="search" autocomplete="off" placeholder="Busca varios a la vez separados por coma: modelo-color, SKU, UPC o descripción" aria-label="Buscar"></label>
+        <div class="tools">
+          <select id="capPo" aria-label="PO"></select>
+          <select id="capAv" aria-label="Aviso"></select>
+          <button class="link" id="capLimpiar" type="button">Limpiar filtros</button>
+          <span class="sp"></span>
+          <button class="btn" id="capXls" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar validación (.xlsx)</button>
+        </div>
+        <div class="summary" id="capSum" aria-live="polite"></div>
+        <div class="tw"><table class="gt"><thead id="capTh"></thead><tbody id="capTb"></tbody></table></div>
+        <div class="empty" id="capEmpty" hidden>No hay renglones con esos filtros.</div>
+        <div class="more" id="capMoreB" hidden><button class="btn ghost" id="capMore" type="button">Ver 100 más</button></div>
+      </div>
+    </div>
+    <details class="fuentes"><summary>Reglas de la validación</summary><ul>
+      <li><b>Cruce</b>: modelo-color + talla, sin guiones y en mayúsculas. Se carga siempre con el UPC del catálogo de Elastic.</li>
+      <li><b>OK</b>: la talla está en un catálogo. <b>Talla equivalente</b>: unisex, el acumulado dice M10W12 y Elastic M10 (o al revés). Las dos se cargan.</li>
+      <li><b>Talla no ofrecida en Elastic</b>: el modelo-color está, la talla no (o viene "Dropped from Catalog"). <b>No está en Elastic</b>: va a carga manual / alta pendiente. Ninguna se carga.</li>
+      <li><b>Corrida sin composición</b>: la talla del acumulado es un código de corrida. FALTA la composición por código (archivo C8 BOX SUMMARY), así que no se carga.</li>
+      <li><b>Avisos</b> (no frenan la carga): UPC distinto al de Elastic, cantidad que no es múltiplo de 6, modelo-color o talla que no están en el PreForm.</li>
+      <li><b>Catálogo</b>: si el SKU está en varios, se carga en el primero de este orden: YFTP, RS, Value, Bundles (por talla), RS Bundles (por talla).</li>
+      <li><b>PO</b>: FH27-&lt;canal&gt;-&lt;ventana&gt;V-EL. Canal: Ecomm → ECM, Etail → ETL, Wholesale → WHL.</li>
+      <li><b>Archivo de carga</b>: los renglones del catálogo con cantidad en la columna N (Quantity Requested); las columnas K y L (precios) van vacías.</li>
+    </ul></details>
   </section>
 
   <!-- ===================== SEGUIMIENTO: CANDADO ===================== -->
@@ -513,15 +623,16 @@
 <script>
 /* =================== CONFIG =================== */
 var CONFIG = {
-  version: 'v1.2 · 11-nov-2026',
-  datos: 'consulta/heydude.json',
+  version: 'v1.3 · 02-dic-2026',
+  fh27: 'heydude/fh27.bin',   /* Line List, PreForm y fotos FH27, cifrados con la contraseña de Compras Crocs */
+  iter: 250000, accHash: 'c5aa0ddbec3700e8',
   fotos: 'consulta/fotos_heydude.json',
   portal: 'index.html',
   exceljs: 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',
-  /* Temporadas en el orden en que se muestran (h = hoja dentro de heydude.json) */
-  temporadas: [ { h:'hyd', tag:'SS27' }, { h:'fh26', tag:'FH26' }, { h:'fh27', tag:'FH27' } ],
+  /* Temporada del proceso de compra */
+  temporadas: [ { h:'fh27', tag:'FH27' } ],
   /* Columnas que NO van en el Line List (son de talla) */
-  sinLL: ['UPC','SKU','Size','HS Code','Orders'],
+  sinLL: ['UPC','SKU','Size','Estatus Elastic','Catálogo'],
   prefijo: 'HYD:'   /* todo lo que se guarda en el navegador lleva este prefijo */
 };
 /* ============================================== */
@@ -551,37 +662,41 @@ var CONFIG = {
   function getJSON(u){ return fetch(u,{cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error('No se encontró '+u+' ('+r.status+')'); return r.json(); }); }
 
   /* ---------- Datos ---------- */
-  var D = null, FOT = {}, T = {};   /* T[h] = { cols, ix, mc:[...] } */
+  var D = null, FOT = {}, FOT27 = {}, T = {};   /* D = fh27.bin descifrado · FOT = fotos de la Consulta (seguimiento) · FOT27 = fotos FH27 */
   function idx(cols, nombres){ for(var i=0;i<nombres.length;i++){ var k=cols.indexOf(nombres[i]); if(k>=0) return k; } return -1; }
   function prep(){
-    CONFIG.temporadas.forEach(function(t){
-      var H = D.hojas[t.h]; if(!H) return;
-      var c = H.cols;
-      var ix = { gen: idx(c,['Gender']), sil: idx(c,['Silhouette']), fra: idx(c,['Franchise']), co: idx(c,['CO/NPI (Colorway)','Carryover/NPI (Colorway)']),
-                 sz: idx(c,['Size']), rng: idx(c,['Size Range (Colorway)','Size Range (Style)']) };
-      var llCols = c.map(function(n,i){ return [n,i]; }).filter(function(p){ return CONFIG.sinLL.indexOf(p[0])<0; });
-      var arr = D.mc.filter(function(o){ return o.h===t.h; }).map(function(o){
-        var b = o.r[0] || [];
-        var tallas = o.st ? [] : o.r.map(function(r){ return r[ix.sz]; });
-        var nu = o.st ? 0 : o.r.filter(function(r){ return !r[0]; }).length;
-        return { mc:o.mc, g:o.g||'Otros', d:o.d, c:o.c, st:!!o.st, r:o.r, b:b, tallas:tallas, nu:nu,
-                 gen: ix.gen>=0?b[ix.gen]:'', sil: ix.sil>=0?b[ix.sil]:'', fra: ix.fra>=0?b[ix.fra]:'', co: ix.co>=0?b[ix.co]:'',
-                 k: norm(o.mc+' '+o.d+' '+o.c+' '+(o.st?'':o.r.map(function(r){ return r[0]+' '+r[1]; }).join(' '))) };
-      });
-      T[t.h] = { tag:t.tag, nombre:H.nombre, cols:c, ix:ix, ll:llCols, mc:arr, sinTallas:H.sinTallas };
+    var c = D.cols, ix = { gen: idx(c,['Gender']), grp: idx(c,['Gender Group']), sil: idx(c,['Silhouette']), fra: idx(c,['Franchise']), co: idx(c,['CO/NPI (Colorway)']),
+               sz: idx(c,['Size']), mc: idx(c,['Colorway Code']), d: idx(c,['Style Color Name']), col: idx(c,['Color']), est: idx(c,['Estatus Elastic']), cat: idx(c,['Catálogo']) };
+    var by = {}, orden = [];
+    D.rows.forEach(function(r){ var m = r[ix.mc]; if(!by[m]){ by[m] = []; orden.push(m); } by[m].push(r); });
+    var llCols = c.map(function(n,i){ return [n,i]; }).filter(function(p){ return CONFIG.sinLL.indexOf(p[0])<0; });
+    var arr = orden.map(function(m){
+      var rs = by[m], b = rs[0], ests = {}, cats = {};
+      rs.forEach(function(r){ ests[r[ix.est]||'—'] = 1; if(r[ix.cat]) cats[r[ix.cat]] = 1; });
+      var enE = rs.filter(function(r){ return /^(En Elastic|Solo en Elastic)/.test(r[ix.est]); }).length;
+      return { mc:m, g:b[ix.grp]||'Otros', d:b[ix.d], c:b[ix.col], st:false, r:rs, b:b, tallas:rs.map(function(r){ return r[ix.sz]; }), nu:rs.filter(function(r){ return !r[0]; }).length,
+               gen:b[ix.gen], sil:b[ix.sil], fra:b[ix.fra], co:b[ix.co], ests:Object.keys(ests), cats:Object.keys(cats), enE:enE,
+               k: norm(m+' '+b[ix.d]+' '+b[ix.col]+' '+rs.map(function(r){ return r[0]+' '+r[1]; }).join(' ')) };
     });
+    T.fh27 = { tag:'FH27', nombre:'FH27', cols:c, ix:ix, ll:llCols, mc:arr };
   }
 
   /* ---------- Inicio: temporadas y números ---------- */
+  function diasDl(){ var d = new Date(), hoy = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return Math.round((new Date(2026,11,9)-hoy)/864e5); }
   function pintarInicio(){
-    $('temps').innerHTML = CONFIG.temporadas.map(function(t){ return '<b>'+esc(t.tag)+'</b>'; }).join('');
-    $('stats').innerHTML = CONFIG.temporadas.map(function(t){
-      var X = T[t.h]; if(!X) return '';
-      var sku = 0, nu = 0, st = 0; X.mc.forEach(function(o){ if(o.st) st++; else { sku += o.r.length; nu += o.nu; } });
-      return '<div class="stat"><div class="t">'+esc(t.tag)+'</div><div class="n" data-n="'+X.mc.length+'">0</div>'+
-             '<div class="m">modelos-color · '+fmt(sku)+' SKU<br>'+(nu?'<span class="w">'+fmt(nu)+' sin UPC</span>':'todos con UPC')+(st?' · '+fmt(st)+' sin tallas':'')+'</div></div>';
-    }).join('');
-    document.querySelectorAll('.stat .n').forEach(function(el){
+    var n = diasDl();
+    $('temps').innerHTML = '<b>FH27</b><b class="dl">Elastic: 9-dic-2026'+(n>0?' · faltan '+n+' día'+(n===1?'':'s'):n===0?' · es hoy':'')+'</b>';
+    var X = T.fh27;
+    if(!X){
+      $('stats').innerHTML = '<div class="stat"><div class="t">FH27 · Line List y PreForm</div><div class="n lk">🔒</div><div class="m">Producto confidencial: se abre con la contraseña de Compras Crocs.</div></div>';
+      $('fdat').textContent = '—'; return;
+    }
+    var sku = 0, nu = 0, en = 0, nel = 0, sf = 0;
+    X.mc.forEach(function(o){ sku += o.r.length; nu += o.nu; if(o.enE===o.r.length) en++; else if(!o.enE) nel++; if(!FOT27[o.mc]) sf++; });
+    $('stats').innerHTML =
+      '<div class="stat"><div class="t">FH27 · PreForm</div><div class="n" data-n="'+X.mc.length+'">0</div><div class="m">modelos-color · '+fmt(sku)+' SKU<br>'+(nu?'<span class="w">'+fmt(nu)+' sin UPC</span>':'todos con UPC')+' · '+fmt(sf)+' sin foto</div></div>'+
+      '<div class="stat"><div class="t">En Elastic</div><div class="n" data-n="'+en+'">0</div><div class="m">modelos-color con todas sus tallas<br><span class="w">'+fmt(nel)+' no están en Elastic</span></div></div>';
+    document.querySelectorAll('.stat .n[data-n]').forEach(function(el){
       var fin = +el.getAttribute('data-n'), t0 = performance.now(), dur = 900;
       (function paso(t){ var p = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-p,3); el.textContent = fmt(Math.round(fin*e)); if(p<1) requestAnimationFrame(paso); })(t0);
     });
@@ -589,28 +704,33 @@ var CONFIG = {
   }
 
   /* ---------- Vistas ---------- */
-  var modo = 'll', hoja = lsGet('hoja') || 'hyd', lista = [], mostrados = 0, PAG = 100;
+  var modo = 'll', hoja = 'fh27', lista = [], mostrados = 0, PAG = 100, destFh = 'll';
+  var VISTAS = ['vHome','vTab','vSegLock','vCom','vEst','vFhLock','vCap'];
   var desdePortal = /(^|[?&])desde=portal(&|$)/.test(location.search);
+  function ver(id){ VISTAS.forEach(function(v){ var e = $(v); if(e) e.classList.toggle('on', v===id); }); window.scrollTo(0,0); }
   function ir(m){
-    ['vSegLock','vCom','vEst'].forEach(function(id){ var e = $(id); if(e) e.classList.remove('on'); });
     if(m==='estatus'){ location.href = 'bi-heydude.html'; return; }
-    if(m==='compra' && window.SEG){ $('vTab').classList.remove('on'); $('vHome').classList.remove('on'); window.SEG.abrir(m); return; }
-    if(m==='ll' || m==='pf'){ modo = m; $('vHome').classList.remove('on'); $('vTab').classList.add('on'); prepVista(); window.scrollTo(0,0); }
-    else { $('vTab').classList.remove('on'); $('vHome').classList.add('on'); }
+    if(m==='compra' && window.SEG){ VISTAS.forEach(function(v){ var e = $(v); if(e) e.classList.remove('on'); }); window.SEG.abrir(m); return; }
+    if(m==='ll' || m==='pf' || m==='cap'){
+      if(!D){ destFh = m; abrirLockFh(); return; }
+      if(m==='cap'){ ver('vCap'); return; }
+      modo = m; ver('vTab'); prepVista(); return;
+    }
+    ver('vHome');
   }
   function onHash(){ var h = location.hash.replace('#',''); ir(h); }
   $('hLL').onclick = function(){ location.hash = 'll'; };
   $('hPF').onclick = function(){ location.hash = 'pf'; };
-  ['hCompra'].forEach(function(id){ $(id).onclick = function(){ toast('Esta parte se construye en la '+this.getAttribute('data-fase')+'. Por ahora: Line List y PreForm.'); }; });
+  $('hCompra').onclick = function(){ location.hash = 'cap'; };
   $('toHome').onclick = function(){ if(desdePortal){ location.href = CONFIG.portal; } else { location.hash = ''; } };
   window.addEventListener('hashchange', onHash);
 
   function prepVista(){
-    if(!T[hoja]) hoja = 'hyd';
-    $('vTitle').textContent = modo==='ll' ? 'Line List' : 'PreForm';
+    hoja = 'fh27';
+    $('vTitle').textContent = modo==='ll' ? 'Line List FH27' : 'PreForm FH27';
     $('vLead').textContent = modo==='ll'
-      ? 'Un renglón por modelo-color, con los datos del Line List de cada temporada. Elige la temporada, filtra y descarga a Excel con fotos.'
-      : 'Un renglón por SKU-talla con su UPC. Los UPC salen del Material Master; si no está, se queda vacío y se marca como faltante.';
+      ? 'Un renglón por modelo-color de FH27 (Sales Masterfile 17-nov-2026 → PreForm), con foto y si está en Elastic. Filtra y descarga a Excel con fotos.'
+      : 'Lo que Comercial puede pedir: un renglón por SKU-talla con su UPC y su estatus en Elastic. Si falta el UPC se marca FALTA UPC.';
     $('fFaltaT').textContent = modo==='ll' ? 'Solo modelos-color con UPC faltante' : 'Solo SKU sin UPC';
     $('xlsT').textContent = modo==='ll' ? 'Descargar Line List (.xlsx)' : 'Descargar PreForm (.xlsx)';
     pintarTabs(); pintarFiltros(); filtrar();
@@ -618,16 +738,17 @@ var CONFIG = {
   function pintarTabs(){
     $('tabs').innerHTML = CONFIG.temporadas.filter(function(t){ return T[t.h]; }).map(function(t){
       var X = T[t.h], sku = X.mc.reduce(function(a,o){ return a+(o.st?0:o.r.length); },0);
-      return '<button class="tab" type="button" data-h="'+t.h+'" aria-pressed="'+(t.h===hoja)+'">'+esc(t.tag)+'<small>'+fmt(X.mc.length)+' modelos-color · '+fmt(sku)+' SKU</small></button>';
+      return '<button class="tab" type="button" data-h="'+t.h+'" aria-pressed="'+(t.h===hoja)+'">'+esc(t.tag)+'<small>'+fmt(X.mc.length)+' modelos-color · '+fmt(sku)+' SKU · datos al '+fF(D.generado)+'</small></button>';
     }).join('');
     $('tabs').querySelectorAll('.tab').forEach(function(b){ b.onclick = function(){ hoja = b.getAttribute('data-h'); lsSet('hoja', hoja); pintarTabs(); pintarFiltros(); filtrar(); }; });
   }
-  var FIL = [['fGrp','g','Tipo: todos'],['fGen','gen','Género: todos'],['fSil','sil','Silueta: todas'],['fFra','fra','Franchise: todos'],['fCo','co','CO/NPI: todos']];
+  var FIL = [['fGrp','g','Grupo: todos'],['fGen','gen','Género: todos'],['fSil','sil','Silueta: todas'],['fFra','fra','Franchise: todos'],['fCo','co','CO/NPI: todos'],['fEst','ests','Estatus Elastic: todos'],['fCat','cats','Catálogo: todos']];
+  function valsDe(o, k){ var x = o[k]; return Array.isArray(x) ? x : (x ? [x] : []); }
   function pintarFiltros(){
     var X = T[hoja];
     FIL.forEach(function(f){
       var s = $(f[0]), prev = s.value, cnt = {};
-      X.mc.forEach(function(o){ var k = o[f[1]]||''; if(k) cnt[k]=(cnt[k]||0)+1; });
+      X.mc.forEach(function(o){ valsDe(o, f[1]).forEach(function(k){ if(k) cnt[k]=(cnt[k]||0)+1; }); });
       var keys = Object.keys(cnt).sort();
       s.innerHTML = '<option value="">'+f[2]+'</option>' + keys.map(function(k){ return '<option value="'+esc(k)+'">'+esc(k)+' ('+fmt(cnt[k])+')</option>'; }).join('');
       s.value = keys.indexOf(prev)>=0 ? prev : '';
@@ -635,11 +756,14 @@ var CONFIG = {
     });
   }
   function filtrar(){
-    var X = T[hoja], q = norm($('q').value.trim()), falta = $('fFalta').checked, w = {};
+    var X = T[hoja], QS = $('q').value.split(',').map(function(t){ return norm(t.trim()); }).filter(Boolean), falta = $('fFalta').checked, w = {};
+    var q = QS.length ? QS[0] : '';
+    function hay(s){ for(var i=0;i<QS.length;i++) if(s.indexOf(QS[i])>=0) return true; return false; }
     FIL.forEach(function(f){ w[f[1]] = $(f[0]).value; });
+    var we = w.ests, wc = w.cats;
     var mcs = X.mc.filter(function(o){
-      for(var k in w){ if(w[k] && (o[k]||'')!==w[k]) return false; }
-      if(q && o.k.indexOf(q)<0) return false;
+      for(var k in w){ if(w[k] && valsDe(o,k).indexOf(w[k])<0) return false; }
+      if(QS.length && !hay(o.k)) return false;
       if(falta && !(o.nu>0 || (modo==='pf' && o.st))) return false;
       return true;
     });
@@ -648,7 +772,8 @@ var CONFIG = {
       lista = [];
       mcs.forEach(function(o){
         if(o.st){ lista.push({ o:o, r:null }); return; }
-        o.r.forEach(function(r){ if(falta && r[0]) return; if(q && o.k.indexOf(q)>=0 && norm(o.mc+' '+o.d+' '+o.c).indexOf(q)<0 && norm(r[0]+' '+r[1]).indexOf(q)<0) return; lista.push({ o:o, r:r }); });
+        o.r.forEach(function(r){ if(falta && r[0]) return; if(we && r[X.ix.est]!==we) return; if(wc && r[X.ix.cat]!==wc) return;
+          if(QS.length && !hay(norm(o.mc+' '+o.d+' '+o.c)) && !hay(norm(r[0]+' '+r[1]))) return; lista.push({ o:o, r:r }); });
       });
     }
     var nmc = mcs.length, nsku = mcs.reduce(function(a,o){ return a+(o.st?0:o.r.length); },0), nu = mcs.reduce(function(a,o){ return a+o.nu; },0), nst = mcs.filter(function(o){ return o.st; }).length;
@@ -656,27 +781,30 @@ var CONFIG = {
     $('sum').innerHTML = '<b>'+esc(X.tag)+'</b> · '+pl(nmc,'modelo-color','modelos-color')+' · '+fmt(nsku)+' SKU'+(nu?' · <span style="color:#A63A2B;font-weight:600">'+fmt(nu)+' sin UPC</span>':'')+(nst?' · '+fmt(nst)+' sin tallas':'')+(modo==='pf'?' · '+pl(lista.length,'renglón','renglones'):'');
     pintarTabla(true);
   }
-  function fotoSrc(mc){ var f = FOT[mc]; return f ? 'data:image/jpeg;base64,'+f : null; }
+  function fotoSrc(mc){ var f = FOT27[mc]; return f ? 'data:image/jpeg;base64,'+f : null; }
   function celdaFoto(mc){ var s = fotoSrc(mc); return '<td class="fo"><span>'+(s?'<img loading="lazy" alt="" src="'+s+'">':ZAP)+'</span></td>'; }
+  function pillR(e){ var c = e==='En Elastic' ? 'ok' : /^Solo/.test(e) ? 't' : /^Talla/.test(e) ? 'w' : 'no'; return '<span class="pill '+c+'">'+esc(e||'—')+'</span>'; }
+  function pillE(o){ var t = o.r.length; if(o.enE===t) return o.ests.length===1 && /^Solo/.test(o.ests[0]) ? '<span class="pill t">Solo en Elastic (Value)</span>' : '<span class="pill ok">En Elastic</span>';
+    return o.enE ? '<span class="pill w">'+fmt(o.enE)+' de '+fmt(t)+' tallas</span>' : '<span class="pill no">No está en Elastic</span>'; }
   function rango(t){ if(!t.length) return ''; return t.length<=3 ? t.join(', ') : t[0]+' – '+t[t.length-1]; }
   function pintarTabla(reset){
     var X = T[hoja];
     if(reset){ mostrados = 0; $('tb').innerHTML=''; }
     if(modo==='ll'){
-      $('th').innerHTML = '<tr><th>Foto</th><th>Modelo-color</th><th>Descripción</th><th>Color</th><th>Género</th><th>Silueta</th><th>Franchise</th><th>CO/NPI</th><th>Tallas</th><th>UPC</th></tr>';
+      $('th').innerHTML = '<tr><th>Foto</th><th>Modelo-color</th><th>Descripción</th><th>Color</th><th>Grupo</th><th>Silueta</th><th>Franchise</th><th>CO/NPI</th><th>Tallas</th><th>Elastic</th><th>Catálogo</th><th>UPC</th></tr>';
     } else {
-      $('th').innerHTML = '<tr><th>Foto</th><th>UPC</th><th>SKU</th><th>Modelo-color</th><th>Descripción</th><th>Talla</th><th>Género</th><th>Silueta</th><th>CO/NPI</th></tr>';
+      $('th').innerHTML = '<tr><th>Foto</th><th>UPC</th><th>SKU</th><th>Modelo-color</th><th>Descripción</th><th>Talla</th><th>Grupo</th><th>Silueta</th><th>CO/NPI</th><th>Estatus Elastic</th><th>Catálogo</th></tr>';
     }
     var fin = Math.min(lista.length, mostrados+PAG), html = '';
     for(var i=mostrados;i<fin;i++){
       var it = lista[i], o = it.o;
       if(modo==='ll'){
         var upc = o.st ? '<span class="pill t">Sin tallas</span>' : (o.nu ? '<span class="pill no">'+fmt(o.nu)+' de '+fmt(o.r.length)+' sin UPC</span>' : '<span class="pill ok">Completo</span>');
-        html += '<tr>'+celdaFoto(o.mc)+'<td class="mcx">'+esc(o.mc)+'</td><td class="wrapc">'+v(o.d)+'</td><td>'+v(o.c)+'</td><td>'+v(o.gen)+'</td><td>'+v(o.sil)+'</td><td>'+v(o.fra)+'</td><td>'+v(o.co)+'</td><td>'+(o.st?'<span class="muted">—</span>':esc(rango(o.tallas))+' <span class="muted">('+o.tallas.length+')</span>')+'</td><td>'+upc+'</td></tr>';
+        html += '<tr>'+celdaFoto(o.mc)+'<td class="mcx">'+esc(o.mc)+'</td><td class="wrapc">'+v(o.d)+'</td><td>'+v(o.c)+'</td><td>'+v(o.g)+'</td><td>'+v(o.sil)+'</td><td>'+v(o.fra)+'</td><td>'+v(o.co)+'</td><td>'+esc(rango(o.tallas))+' <span class="muted">('+o.tallas.length+')</span></td><td>'+pillE(o)+'</td><td>'+v(o.cats.join(' · '))+'</td><td>'+upc+'</td></tr>';
       } else {
         var r = it.r;
         if(!r){ html += '<tr>'+celdaFoto(o.mc)+'<td colspan="2"><span class="pill t">Sin tallas</span></td><td class="mcx">'+esc(o.mc)+'</td><td class="wrapc">'+v(o.d)+'</td><td><span class="muted">—</span></td><td>'+v(o.gen)+'</td><td>'+v(o.sil)+'</td><td>'+v(o.co)+'</td></tr>'; continue; }
-        html += '<tr>'+celdaFoto(o.mc)+'<td class="upc">'+(r[0]?esc(r[0]):'<span class="pill no">FALTA UPC</span>')+'</td><td>'+v(r[1])+'</td><td class="mcx">'+esc(o.mc)+'</td><td class="wrapc">'+v(o.d)+'</td><td>'+v(r[X.ix.sz])+'</td><td>'+v(o.gen)+'</td><td>'+v(o.sil)+'</td><td>'+v(o.co)+'</td></tr>';
+        html += '<tr>'+celdaFoto(o.mc)+'<td class="upc">'+(r[0]?esc(r[0]):'<span class="pill no">FALTA UPC</span>')+'</td><td>'+v(r[1])+'</td><td class="mcx">'+esc(o.mc)+'</td><td class="wrapc">'+v(o.d)+'</td><td>'+v(r[X.ix.sz])+'</td><td>'+v(o.g)+'</td><td>'+v(o.sil)+'</td><td>'+v(o.co)+'</td><td>'+pillR(r[X.ix.est])+'</td><td>'+v(r[X.ix.cat])+'</td></tr>';
       }
     }
     $('tb').insertAdjacentHTML('beforeend', html);
@@ -698,15 +826,15 @@ var CONFIG = {
   }
   var DIM = {};
   function medir(mcs){
-    var pend = mcs.filter(function(mc){ return FOT[mc] && !DIM[mc]; });
-    return Promise.all(pend.map(function(mc){ return new Promise(function(ok){ var im=new Image(); im.onload=function(){ DIM[mc]=[im.naturalWidth||1,im.naturalHeight||1]; ok(); }; im.onerror=ok; im.src='data:image/jpeg;base64,'+FOT[mc]; }); }));
+    var pend = mcs.filter(function(mc){ return FOT27[mc] && !DIM[mc]; });
+    return Promise.all(pend.map(function(mc){ return new Promise(function(ok){ var im=new Image(); im.onload=function(){ DIM[mc]=[im.naturalWidth||1,im.naturalHeight||1]; ok(); }; im.onerror=ok; im.src='data:image/jpeg;base64,'+FOT27[mc]; }); }));
   }
   $('xls').onclick = function(){
     if(!lista.length){ toast('No hay renglones para descargar con esos filtros.'); return; }
     var X = T[hoja];
-    var cols = modo==='ll' ? X.ll.map(function(p){ return p[0]; }) : X.cols;
+    var cols = modo==='ll' ? X.ll.map(function(p){ return p[0]; }).concat(['Tallas','Tallas en Elastic','Catálogo','SKU sin UPC']) : X.cols;
     var filas = lista.map(function(it){
-      if(modo==='ll') return { mc: it.o.mc, v: X.ll.map(function(p){ return it.o.b[p[1]]; }) };
+      if(modo==='ll') return { mc: it.o.mc, v: X.ll.map(function(p){ return it.o.b[p[1]]; }).concat([it.o.tallas.join(', '), it.o.enE+' de '+it.o.r.length, it.o.cats.join(' / '), it.o.nu]) };
       if(!it.r) return { mc: it.o.mc, v: it.o.b.map(function(x,j){ return j===0||j===1||j===X.ix.sz ? '' : x; }) };
       return { mc: it.o.mc, v: it.r };
     });
@@ -726,7 +854,7 @@ var CONFIG = {
     var hr = ws.getRow(1); hr.font = { bold:true, color:{ argb:'FFFFFFFF' } }; hr.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF2F2F2F' } }; hr.alignment = { vertical:'middle' }; hr.height = 22;
     ws.autoFilter = { from:{ row:1, column:1 }, to:{ row:1, column:cols.length+1 } };
     var img = {}, i = 0, fotosN = 0;
-    function addImg(mc){ if(!FOT[mc]) return null; if(img[mc]==null) img[mc] = wb.addImage({ base64:FOT[mc], extension:'jpeg' }); return img[mc]; }
+    function addImg(mc){ if(!FOT27[mc]) return null; if(img[mc]==null) img[mc] = wb.addImage({ base64:FOT27[mc], extension:'jpeg' }); return img[mc]; }
     function lote(){
       var fin = Math.min(filas.length, i+400);
       for(; i<fin; i++){
@@ -757,23 +885,63 @@ var CONFIG = {
     });
   }
 
-  /* Ayudas compartidas con el módulo de seguimiento */
-  window.HYD = { cargando:cargando, avance:avance, listo:listo, toast:toast, cargarExcelJS:cargarExcelJS, fot:function(){ return FOT; } };
+  /* ---------- Candado FH27 (heydude/fh27.bin) ---------- */
+  function normP(p){ return String(p||'').toUpperCase().replace(/\s+/g,''); }
+  function hh(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<str.length;i++){var ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');}
+  function pwdOk(p){ return hh('ACCESO|'+normP(p)) === CONFIG.accHash; }
+  async function llave(p, salt, uso){ var km = await crypto.subtle.importKey('raw', new TextEncoder().encode(normP(p)), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name:'PBKDF2', salt:salt, iterations:CONFIG.iter, hash:'SHA-256' }, km, { name:'AES-GCM', length:256 }, false, [uso]); }
+  async function gz(t){ return new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); }
+  async function ungz(b){ return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+  async function cifrar(t, p){ var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)); var ct = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv:iv }, await llave(p, salt, 'encrypt'), await gz(t))); var o = new Uint8Array(32+ct.length); o.set(new TextEncoder().encode('HYD1'),0); o.set(salt,4); o.set(iv,20); o.set(ct,32); return o; }
+  async function descifrar(buf, p){ var u = new Uint8Array(buf); if(new TextDecoder().decode(u.slice(0,4))!=='HYD1') throw new Error('fh27.bin no tiene el formato esperado'); var pt; try{ pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv:u.slice(20,32) }, await llave(p, u.slice(4,20), 'decrypt'), u.slice(32)); }catch(e){ throw new Error('La contraseña no abre fh27.bin'); } return ungz(pt); }
+  function abrirLockFh(){
+    $('fhLkT').textContent = destFh==='cap' ? 'Compra FH27' : destFh==='pf' ? 'PreForm FH27' : 'Line List FH27';
+    ver('vFhLock'); $('fhErr').textContent = '';
+    if(window.HYD && window.HYD.pwd){ $('fhPwd').value = window.HYD.pwd; entrarFh(); return; }
+    setTimeout(function(){ $('fhPwd').focus(); }, 60);
+  }
+  async function entrarFh(){
+    var p = $('fhPwd').value;
+    if(!pwdOk(p)){ $('fhErr').textContent = 'Contraseña incorrecta'; $('fhPwd').select(); return; }
+    cargando('Abriendo FH27', 'Descifrando Line List, PreForm y fotos…');
+    try{
+      var r = await fetch(CONFIG.fh27, { cache:'no-cache' });
+      if(!r.ok) throw new Error('Todavía no está heydude/fh27.bin en el repo ('+r.status+')');
+      var d = JSON.parse(await descifrar(await r.arrayBuffer(), p));
+      D = d; FOT27 = d.fotos || {}; prep(); pintarInicio();
+      window.HYD.pwd = p; $('fhPwd').value = '';
+      document.querySelectorAll('#hLL .lockb,#hPF .lockb,#hCompra .lockb').forEach(function(b){ b.classList.add('ok'); b.innerHTML = '✓ Abierto'; });
+      await listo(); ir(destFh);
+    }catch(e){ await listo(); $('fhErr').textContent = e.message; window.HYD.pwd = window.HYD.pwd===p ? null : window.HYD.pwd; }
+  }
+  $('fhGo').onclick = entrarFh;
+  $('fhPwd').addEventListener('keydown', function(e){ if(e.key==='Enter') entrarFh(); });
+  $('fhBack0').onclick = function(){ location.hash = ''; };
+  $('fhAdmT').onclick = function(){ $('fhAdmP').classList.toggle('on'); };
+  $('fhAdmGo').onclick = async function(){
+    var f = $('fhAdmF').files[0], p = $('fhPwd').value; $('fhAdmErr').style.color = ''; $('fhAdmErr').textContent = '';
+    if(!f){ $('fhAdmErr').textContent = 'Elige el archivo heydude_fh27.json'; return; }
+    if(!pwdOk(p)){ $('fhAdmErr').textContent = 'Escribe arriba la contraseña de Compras Crocs (la correcta)'; return; }
+    try{
+      var t = await f.text(), j = JSON.parse(t);
+      if(j.temporada!=='FH27' || !j.rows || !j.fotos) throw new Error('Ese archivo no es heydude_fh27.json');
+      var b = await cifrar(t, p), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], { type:'application/octet-stream' })); a.download = 'fh27.bin';
+      document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      $('fhAdmErr').style.color = 'var(--ok)'; $('fhAdmErr').textContent = 'Listo: se descargó fh27.bin ('+fmt(b.length)+' bytes). Súbelo a heydude/.';
+    }catch(e){ $('fhAdmErr').textContent = e.message; }
+  };
+
+  /* Ayudas compartidas con los módulos de seguimiento y compra */
+  window.HYD = { cargando:cargando, avance:avance, listo:listo, toast:toast, cargarExcelJS:cargarExcelJS, fot:function(){ return FOT; }, fh27:function(){ return D ? { cols:D.cols, rows:D.rows, fotos:FOT27 } : null; }, pwd:null };
 
   /* ---------- Entrada ---------- */
   if(desdePortal) $('toHome').textContent = '← Portal Supply';
-  cargando('Abriendo Hey Dude', 'Line List y PreForm de SS27, FH26 y FH27…');
-  getJSON(CONFIG.datos).then(function(d){
-    D = d; prep(); pintarInicio();
-    avance('Trayendo las fotos…');
-    return getJSON(CONFIG.fotos).then(function(f){ FOT = f.fotos||{}; }).catch(function(){ FOT = {}; });
-  }).then(function(){
-    var m = /(^|[?&])ir=(ll|pf|compra|estatus)(&|$)/.exec(location.search);
+  pintarInicio();
+  cargando('Abriendo Hey Dude', 'Compra FH27 y seguimiento…');
+  getJSON(CONFIG.fotos).then(function(f){ FOT = f.fotos||{}; }).catch(function(){ FOT = {}; }).then(function(){
+    var m = /(^|[?&])ir=(ll|pf|cap|compra|estatus)(&|$)/.exec(location.search);
     if(m && !location.hash) location.hash = m[2]; else onHash();
     return listo();
-  }).catch(function(e){
-    $('lmsg').textContent = 'No se pudieron leer los datos de Hey Dude';
-    $('lsub').textContent = e.message+'. Revisa que exista consulta/heydude.json en el repo.';
   });
 })();
 </script>
@@ -853,9 +1021,11 @@ var CONFIG = {
   /* ---------- Candado ---------- */
   function abrir(m){
     destino = m;
-    ['vHome','vTab','vSegLock','vCom','vEst'].forEach(function(id){ var e = $(id); if(e) e.classList.remove('on'); });
+    ['vHome','vTab','vSegLock','vCom','vEst','vFhLock','vCap'].forEach(function(id){ var e = $(id); if(e) e.classList.remove('on'); });
     window.scrollTo(0,0);
-    if(!S){ $('lkT').textContent = m==='compra' ? 'Compra consolidada' : 'Estatus y envíos'; $('vSegLock').classList.add('on'); $('lkErr').textContent=''; setTimeout(function(){ $('lkPwd').focus(); }, 60); return; }
+    if(!S){ $('lkT').textContent = m==='compra' ? 'Compra consolidada' : 'Estatus y envíos'; $('vSegLock').classList.add('on'); $('lkErr').textContent='';
+      if(H.pwd){ $('lkPwd').value = H.pwd; entrar(); return; }
+      setTimeout(function(){ $('lkPwd').focus(); }, 60); return; }
     if(m==='compra'){ $('vCom').classList.add('on'); pintarCompra(); }
     else { $('vEst').classList.add('on'); pintarEst(); }
   }
@@ -867,8 +1037,8 @@ var CONFIG = {
       var r = await fetch(SEGCFG.bin, { cache:'no-cache' });
       if(!r.ok) throw new Error('Todavía no está heydude/seguimiento.bin en el repo ('+r.status+')');
       S = await descifrar(await r.arrayBuffer(), p);
-      prep(); $('lkPwd').value = '';
-      document.querySelectorAll('.hcard .lockb').forEach(function(b){ b.classList.add('ok'); b.innerHTML = '✓ Abierto'; });
+      prep(); H.pwd = p; $('lkPwd').value = '';
+      document.querySelectorAll('#hSegC .lockb,#hSegE .lockb').forEach(function(b){ b.classList.add('ok'); b.innerHTML = '✓ Abierto'; });
       await H.listo(); abrir(destino);
     }catch(e){ await H.listo(); $('lkErr').textContent = e.pwd ? 'La contraseña no abre este archivo' : e.message; }
   }
@@ -1171,6 +1341,351 @@ var CONFIG = {
 
   window.SEG = { abrir:abrir };
   ['hSegC','hSegE'].forEach(function(id){ var b = $(id); if(b) b.onclick = function(){ if(id==='hSegE'){ location.href = 'bi-heydude.html'; return; } location.hash = 'compra'; }; });
+})();
+</script>
+<script>
+/* =================== COMPRA FH27 · acumulado vs catálogos Elastic ===================
+   Todo corre en el navegador: el acumulado y los catálogos no se suben a ningún lado.
+   De los catálogos se descartan Wholesale Price y Retail Price al leerlos. */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var H = window.HYD;
+  var CAPCFG = {
+    temporada: 'FH27',
+    deadline: '2026-12-09',
+    sheetjs: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+    jszip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+    canales: [ [/^e-?comm?(erce)?$/, 'ECM'], [/^e-?tail$/, 'ETL'], [/^wholesale$/, 'WHL'], [/^(ecm|etl|whl)$/, null] ],
+    prioridad: ['YFTP','RS','Value','Bundles','RS Bundles'],
+    precios: ['wholesale price','retail price']
+  };
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function fmt(n){ return Number(n||0).toLocaleString('es-MX'); }
+  function K(s){ return String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9.]/g,''); }      /* modelo-color o talla sin guiones */
+  function low(s){ return String(s==null?'':s).toLowerCase().replace(/\s+/g,' ').trim(); }
+  function cargarJS(url, glob){ if(window[glob]) return Promise.resolve(); return new Promise(function(ok,ko){ var s=document.createElement('script'); s.src=url; s.onload=ok; s.onerror=function(){ ko(new Error('No se pudo cargar '+url.split('/').pop())); }; document.head.appendChild(s); }); }
+  function leer(f){ return cargarJS(CAPCFG.sheetjs,'XLSX').then(function(){ return f.arrayBuffer(); }).then(function(b){ return XLSX.read(b, { type:'array', cellDates:false }); }); }   /* fechas como número de Excel: se escriben igual */
+  function filas(ws){ if(!ws || !ws['!ref']) return []; var rg = XLSX.utils.decode_range(ws['!ref']); rg.s.r = 0; rg.s.c = 0; return XLSX.utils.sheet_to_json(ws, { header:1, raw:true, defval:null, blankrows:true, range:rg }); }   /* desde A1: la fila i es la fila i+1 de Excel */
+  function num(x){ if(typeof x==='number') return x; var n = parseFloat(String(x==null?'':x).replace(/,/g,'')); return isNaN(n) ? 0 : n; }
+  function txt(x){ if(x==null) return ''; if(x instanceof Date) return x.toISOString().slice(0,10); if(typeof x==='number') return String(Math.round(x)===x ? x : x); return String(x).trim(); }
+
+  /* ---------- Estado ---------- */
+  var ACU = null, CATS = {}, RES = null, fEst = '', lista = [], mostr = 0, PAG = 100;
+
+  var EST = {
+    ok:  { t:'OK', c:'#2F7D4F', carga:true },
+    eq:  { t:'Talla equivalente', c:'#4E86C5', carga:true },
+    tno: { t:'Talla no ofrecida en Elastic', c:'#D49B12', carga:false },
+    nel: { t:'No está en Elastic', c:'#A63A2B', carga:false },
+    cor: { t:'Corrida sin composición', c:'#7A5600', carga:false }
+  };
+  var AVISOS = ['UPC distinto','No es múltiplo de 6','No está en PreForm','Talla no está en PreForm'];
+
+  /* ---------- 1. Acumulado ---------- */
+  function canalDe(nombre){
+    var n = low(nombre);
+    for(var i=0;i<CAPCFG.canales.length;i++){ var c = CAPCFG.canales[i]; if(c[0].test(n)) return c[1] || n.toUpperCase(); }
+    return null;
+  }
+  function analizarHoja(nombre, F){
+    for(var r=0; r<Math.min(F.length, 40); r++){
+      var row = F[r] || [], cols = row.map(function(x){ return low(x); });
+      var vent = [];
+      cols.forEach(function(c, j){ var m = /^(.+?)\s+ventana\s*(\d+)$/.exec(c); if(m && !/^total/.test(m[1])){ var can = canalDe(m[1]); vent.push({ col:j, nombre:String(row[j]).trim(), canal:can, v:+m[2] }); } });
+      if(!vent.length) continue;
+      var ix = function(nn){ for(var k=0;k<nn.length;k++){ var p = cols.indexOf(nn[k]); if(p>=0) return p; } return -1; };
+      var h = { sheet:nombre, fila:r, vent:vent, upc:ix(['upc','upc/ean']), sku:ix(['sku']), style:ix(['style','modelo-color','modelo color','colorway code','material#']), size:ix(['size','talla']), desc:ix(['description','style color name','descripcion','descripción']) };
+      if(h.size < 0 && h.sku < 0) continue;
+      vent.forEach(function(v){ v.pares = 0; for(var i=r+1;i<F.length;i++){ v.pares += num((F[i]||[])[v.col]); } });
+      h.tot = vent.reduce(function(a,v){ return a+v.pares; },0);
+      return h;
+    }
+    return null;
+  }
+  function partirSku(sku){ var p = String(sku||'').trim().split('-'); if(p.length>=3) return { mc:p[0]+'-'+p[1], size:p.slice(2).join('-') }; return null; }
+  function cargarAcu(f){
+    H.cargando('Leyendo el acumulado', f.name);
+    return leer(f).then(function(wb){
+      var hojas = [];
+      wb.SheetNames.forEach(function(n){ var F = filas(wb.Sheets[n]); var h = analizarHoja(n, F); if(h){ h.F = F; hojas.push(h); } });
+      if(!hojas.length) throw new Error('No encontré columnas "<Canal> Ventana <n>" en ninguna pestaña');
+      ACU = { file:f.name, hojas:hojas, sel:0 };
+      pintarAcu(); listoRun();
+      return H.listo();
+    }).catch(function(e){ H.listo(); ACU = null; $('dAcu').classList.remove('ok'); $('sAcu').innerHTML = '<span class="er">'+esc(e.message)+'</span>'; listoRun(); });
+  }
+  function pintarAcu(){
+    var h = ACU.hojas[ACU.sel];
+    var sinCanal = h.vent.filter(function(v){ return !v.canal; });
+    $('dAcu').classList.add('ok');
+    $('sAcu').innerHTML = '<b>'+esc(ACU.file)+'</b><br>'+
+      (ACU.hojas.length>1 ? 'Pestaña: <select id="acuSel">'+ACU.hojas.map(function(x,i){ return '<option value="'+i+'"'+(i===ACU.sel?' selected':'')+'>'+esc(x.sheet)+' · '+fmt(x.tot)+' pares</option>'; }).join('')+'</select><br>' : 'Pestaña: <b>'+esc(h.sheet)+'</b> · ')+
+      'encabezados en la fila '+(h.fila+1)+' · <b>'+fmt(h.tot)+' pares</b>'+
+      '<div class="chips">'+h.vent.map(function(v){ return '<span class="chip'+(v.canal?' ok':'')+'">'+esc(v.nombre)+' → '+(v.canal ? CAPCFG.temporada+'-'+v.canal+'-'+v.v+'V-EL' : 'canal desconocido')+' · '+fmt(v.pares)+'</span>'; }).join('')+'</div>'+
+      (h.style<0 && h.sku>=0 ? '<div>Sin columna Style: el modelo-color y la talla salen del SKU.</div>' : '')+
+      (sinCanal.length ? '<div class="er">No reconozco el canal de: '+esc(sinCanal.map(function(v){ return v.nombre; }).join(', '))+'. Esas columnas no se validan.</div>' : '')+
+      (ACU.hojas.length>1 ? '<div>Hay '+ACU.hojas.length+' pestañas con ventanas: se valida solo la elegida para no contar doble.</div>' : '');
+    var s = $('acuSel'); if(s) s.onchange = function(){ ACU.sel = +s.value; pintarAcu(); };
+  }
+
+  /* ---------- 2. Catálogos ---------- */
+  function tipoCat(sheet, file){
+    var a = (String(sheet)+' '+String(file)).toUpperCase().replace(/[^A-Z]/g,'');
+    if(/VALUE/.test(a)) return 'Value';
+    if(/RSBUNDLES/.test(a)) return 'RS Bundles';
+    if(/BUNDLES/.test(a)) return 'Bundles';
+    if(/YFTPRS/.test(a)) return 'RS';
+    if(/YFTP/.test(a)) return 'YFTP';
+    return null;
+  }
+  function cargarCat(f){
+    return leer(f).then(function(wb){
+      var n = wb.SheetNames[0], F = filas(wb.Sheets[n]);
+      var hr = -1; for(var r=0;r<Math.min(F.length,10);r++){ var c = (F[r]||[]).map(low); if(c.indexOf('upc/ean')>=0 && c.indexOf('quantity requested')>=0){ hr = r; break; } }
+      if(hr<0) throw new Error(f.name+': no tiene las columnas UPC/EAN y Quantity Requested');
+      var tipo = tipoCat(n, f.name); if(!tipo) throw new Error(f.name+': no reconozco el catálogo (YFTP, RS, Value o Bundles)');
+      var head = F[hr].map(function(x){ return x==null ? '' : String(x); }), cl = head.map(low);
+      var ci = function(nm){ return cl.indexOf(nm); };
+      var ix = { style:ci('style number'), ccode:ci('color code'), size:ci('size'), alt:ci('alt size'), upc:ci('upc/ean'), sku:ci('sku'), qty:ci('quantity requested'), drop:ci('dropped from catalog'), mat:ci('material#') };
+      var quitar = CAPCFG.precios.map(ci).filter(function(i){ return i>=0; });
+      var rows = [];
+      for(var i=hr+1;i<F.length;i++){
+        var v = (F[i]||[]).slice(0, head.length); if(!v.length || v.every(function(x){ return x==null||x===''; })) continue;
+        quitar.forEach(function(q){ v[q] = null; });                 /* precios fuera */
+        var st = txt(v[ix.style]), corr = st.indexOf('-')>=0;
+        var mc = corr ? st : (ix.mat>=0 && v[ix.mat] ? txt(v[ix.mat]) : st+'-'+txt(v[ix.ccode]));
+        rows.push({ v:v, mc:mc, mk:K(mc), size:txt(v[ix.size]), alt:ix.alt>=0 ? txt(v[ix.alt]) : '', upc:txt(v[ix.upc]), sku:txt(v[ix.sku]), corr:corr, drop:ix.drop>=0 && low(v[ix.drop])==='yes' });
+      }
+      if(CATS[tipo]) CATS[tipo].dup = true;
+      CATS[tipo] = { tipo:tipo, file:f.name, sheet:n, head:head, ix:ix, quitar:quitar, rows:rows };
+    });
+  }
+  function cargarCats(files){
+    H.cargando('Leyendo catálogos de Elastic', files.length+' archivo(s)');
+    var errs = [];
+    return files.reduce(function(p, f){ return p.then(function(){ H.avance(f.name); return cargarCat(f).catch(function(e){ errs.push(e.message); }); }); }, Promise.resolve())
+      .then(function(){ pintarCats(errs); listoRun(); return H.listo(); });
+  }
+  function pintarCats(errs){
+    var ts = CAPCFG.prioridad.filter(function(t){ return CATS[t]; });
+    if(ts.length) $('dCat').classList.add('ok');
+    $('sCat').innerHTML = (ts.length ? '<div class="chips">'+ts.map(function(t){ var c = CATS[t], nt = c.rows.filter(function(r){ return !r.corr; }).length, nc = c.rows.length-nt;
+        return '<span class="chip ok" title="'+esc(c.file)+'">'+esc(t)+' · '+fmt(nt)+' SKU'+(nc?' + '+fmt(nc)+' corridas':'')+'</span>'; }).join('')+'</div>'+
+        '<div>Faltan: '+(CAPCFG.prioridad.filter(function(t){ return !CATS[t]; }).join(', ')||'ninguno')+' · precios descartados'+(ts.length?' ('+CATS[ts[0]].quitar.length+' columnas)':'')+'</div>' : 'Todavía no los cargas.')+
+      (errs && errs.length ? '<div class="er">'+errs.map(esc).join('<br>')+'</div>' : '');
+  }
+  function listoRun(){
+    var ok = ACU && CAPCFG.prioridad.some(function(t){ return CATS[t]; });
+    $('capRun').disabled = !ok;
+    $('capRunS').textContent = ok ? 'Listo para validar. Si cambias un archivo, vuelve a validar.' : 'Carga el acumulado y al menos un catálogo.';
+  }
+
+  /* ---------- 3. Validación ---------- */
+  function equivalentes(sz){
+    var s = K(sz), out = [], m;
+    if((m = /^M(\d+(?:\.5)?)W\d+(?:\.5)?$/.exec(s))) out.push('M'+m[1]);
+    return out;
+  }
+  function validar(){
+    var h = ACU.hojas[ACU.sel], F = h.F;
+    var D = H.fh27(), pfMC = {}, pfK = {}, pfFoto = D ? D.fotos : {};
+    if(D){ var c = D.cols, im = c.indexOf('Colorway Code'), is = c.indexOf('Size'); D.rows.forEach(function(r){ pfMC[K(r[im])] = r; pfK[K(r[im])+'|'+K(r[is])] = r; }); }
+    var TAL = {}, TALMC = {}, BUN = {}, eqM = {};
+    CAPCFG.prioridad.forEach(function(t){ var C = CATS[t]; if(!C) return;
+      C.rows.forEach(function(r, i){
+        if(r.corr){ BUN[r.mk+'|'+K(r.size)] = BUN[r.mk+'|'+K(r.size)] || { t:t, i:i }; return; }
+        TALMC[r.mk] = 1; if(r.drop) return;
+        var k = r.mk+'|'+K(r.size);
+        if(!TAL[k]) TAL[k] = [];
+        TAL[k].push({ t:t, i:i, r:r });
+        var m = /^M(\d+(?:\.5)?)W\d+(?:\.5)?$/.exec(K(r.size)); if(m){ eqM[r.mk+'|M'+m[1]] = eqM[r.mk+'|M'+m[1]] || k; }
+      });
+    });
+    var L = [];
+    for(var i=h.fila+1;i<F.length;i++){
+      var row = F[i] || [];
+      var mc = h.style>=0 ? txt(row[h.style]) : '', sz = h.size>=0 ? txt(row[h.size]) : '';
+      if((!mc || !sz) && h.sku>=0){ var p = partirSku(row[h.sku]); if(p){ mc = mc || p.mc; sz = sz || p.size; } }
+      if(!mc && !sz) continue;
+      var upcA = h.upc>=0 ? txt(row[h.upc]) : '', desc = h.desc>=0 ? txt(row[h.desc]) : '', skuA = h.sku>=0 ? txt(row[h.sku]) : '';
+      h.vent.forEach(function(v){
+        if(!v.canal) return;
+        var q = num(row[v.col]); if(!q) return;
+        var mk = K(mc), k = mk+'|'+K(sz), hit = TAL[k], est, carga, eqSz = '';
+        if(hit){ est = 'ok'; }
+        else {
+          var alt = equivalentes(sz).map(function(e){ return mk+'|'+e; }).filter(function(e){ return TAL[e]; })[0] || eqM[k];
+          if(alt && TAL[alt]){ hit = TAL[alt]; est = 'eq'; eqSz = hit[0].r.size; }
+          else if(BUN[k]) est = 'cor';
+          else if(TALMC[mk]) est = 'tno';
+          else est = 'nel';
+        }
+        var h0 = hit ? hit[0] : null, av = [];
+        if(h0 && upcA && upcA !== h0.r.upc) av.push('UPC distinto');
+        if(q % 6) av.push('No es múltiplo de 6');
+        if(D){ if(!pfMC[mk]) av.push('No está en PreForm'); else if(!pfK[k] && !(eqSz && pfK[mk+'|'+K(eqSz)])) av.push('Talla no está en PreForm'); }
+        var po = CAPCFG.temporada+'-'+v.canal+'-'+v.v+'V-EL';
+        L.push({ fila:i+1, po:po, canal:v.canal, v:v.v, mc:mc, sz:sz, eqSz:eqSz, sku:skuA, upcA:upcA, upcE:h0 ? h0.r.upc : '', skuE:h0 ? h0.r.sku : '', cat:h0 ? h0.t : '', tamb:hit ? hit.slice(1).map(function(x){ return x.t; }).join(', ') : '', ci:h0 ? h0.i : -1,
+                 q:q, est:est, carga:EST[est].carga, av:av, d:desc || (pfMC[mk] ? pfMC[mk][D.cols.indexOf('Style Color Name')] : ''), foto:!!pfFoto[mc] });
+      });
+    }
+    var RK = { nel:0, tno:1, cor:2, eq:3, ok:4 };   /* primero lo que no se carga, luego lo que trae aviso */
+    L.sort(function(x,y){ return (RK[x.est]-RK[y.est]) || ((y.av.length?1:0)-(x.av.length?1:0)) || x.po.localeCompare(y.po) || x.fila-y.fila; });
+    /* resumen por PO */
+    var P = {};
+    L.forEach(function(l){ var p = P[l.po] || (P[l.po] = { po:l.po, canal:l.canal, v:l.v, n:0, q:0, qc:0, qn:0, av:0 }); p.n++; p.q += l.q; if(l.carga) p.qc += l.q; else p.qn += l.q; if(l.av.length) p.av++; });
+    var pos = Object.keys(P).sort(function(a,b){ var x=P[a], y=P[b]; return x.canal===y.canal ? x.v-y.v : x.canal.localeCompare(y.canal); }).map(function(k){ return P[k]; });
+    /* archivos de carga: PO × catálogo, sumando el mismo SKU */
+    var T = {};
+    L.forEach(function(l){ if(!l.carga) return; var k = l.po+'|'+l.cat, t = T[k] || (T[k] = { po:l.po, cat:l.cat, filas:{}, q:0 }); t.filas[l.ci] = (t.filas[l.ci]||0) + l.q; t.q += l.q; });
+    var vent = h.vent.filter(function(v){ return v.canal; });
+    RES = { L:L, pos:pos, T:T, totAcu:vent.reduce(function(a,v){ return a+v.pares; },0), hoja:h.sheet, file:ACU.file };
+    fEst = ''; $('capQ').value = '';
+  }
+
+  /* ---------- 4. Resultados ---------- */
+  function kpi(t, n, m, c){ return '<div class="kpi" style="--kc:'+c+'"><div class="t">'+esc(t)+'</div><div class="n">'+fmt(n)+'</div>'+(m?'<div class="m">'+m+'</div>':'')+'</div>'; }
+  function pintar(){
+    $('capRes').hidden = false;
+    var L = RES.L, q = 0, qc = 0, qn = 0, av = 0; L.forEach(function(l){ q += l.q; if(l.carga) qc += l.q; else qn += l.q; if(l.av.length) av++; });
+    var cuadra = q === qc + qn && q === RES.totAcu;
+    $('capK').innerHTML = kpi('Pares en el acumulado', q, fmt(L.length)+' renglones SKU-PO · pestaña '+esc(RES.hoja), 'var(--gold)') +
+      kpi('A cargar en Elastic', qc, (q?Math.round(qc/q*1000)/10:0)+'% de los pares', 'var(--ok)') +
+      kpi('No cargables', qn, 'Van a revisión o alta pendiente', 'var(--no)') +
+      kpi('Renglones con aviso', av, 'Se cargan, pero hay que revisarlos', '#D49B12');
+    /* PO */
+    $('poTh').innerHTML = '<tr><th>PO</th><th>Canal</th><th>Ventana</th><th>Renglones</th><th>Pares acumulado</th><th>A cargar</th><th>No cargables</th><th>Con aviso</th><th>Cuadra</th></tr>';
+    var tot = { n:0, q:0, qc:0, qn:0, av:0 };
+    $('poTb').innerHTML = RES.pos.map(function(p){ ['n','q','qc','qn','av'].forEach(function(k){ tot[k] += p[k]; });
+      return '<tr><td class="mcx">'+esc(p.po)+'</td><td>'+esc(p.canal)+'</td><td>'+p.v+'</td><td>'+fmt(p.n)+'</td><td>'+fmt(p.q)+'</td><td>'+fmt(p.qc)+'</td><td>'+fmt(p.qn)+'</td><td>'+fmt(p.av)+'</td><td>'+(p.q===p.qc+p.qn?'<span class="cuadra">✓</span>':'<span class="cuadra no">✗</span>')+'</td></tr>'; }).join('');
+    $('poTf').innerHTML = '<tr><th colspan="3">Total</th><th>'+fmt(tot.n)+'</th><th>'+fmt(tot.q)+'</th><th>'+fmt(tot.qc)+'</th><th>'+fmt(tot.qn)+'</th><th>'+fmt(tot.av)+'</th><th>'+(cuadra?'<span class="cuadra">✓ al par</span>':'<span class="cuadra no">✗ revisar</span>')+'</th></tr>';
+    /* plantillas */
+    var byPo = {}; Object.keys(RES.T).forEach(function(k){ var t = RES.T[k]; (byPo[t.po] = byPo[t.po] || []).push(t); });
+    var tk = Object.keys(RES.T);
+    $('capTpl').innerHTML = tk.length ? RES.pos.filter(function(p){ return byPo[p.po]; }).map(function(p){
+        return '<div class="po"><b>'+esc(p.po)+'</b>'+CAPCFG.prioridad.filter(function(c){ return byPo[p.po].some(function(t){ return t.cat===c; }); }).map(function(c){
+          var t = RES.T[p.po+'|'+c]; return '<button class="ghost2 sm" type="button" data-k="'+esc(p.po+'|'+c)+'">'+esc(c)+' · '+fmt(Object.keys(t.filas).length)+' SKU · '+fmt(t.q)+' pares ⬇</button>'; }).join('')+'</div>'; }).join('') +
+        '<div class="po"><button class="btn" type="button" id="capZip">Descargar todos (.zip)</button></div>'
+      : '<div class="sub">No hay renglones para cargar.</div>';
+    $('capTplN').textContent = 'Cada archivo trae los renglones del catálogo con la cantidad en la columna N; K y L (precios) van vacías. Cada catálogo se carga por separado en su PO.';
+    $('capTpl').querySelectorAll('button[data-k]').forEach(function(b){ b.onclick = function(){ bajarTpl([b.getAttribute('data-k')]); }; });
+    if($('capZip')) $('capZip').onclick = function(){ bajarTpl(tk); };
+    /* estatus */
+    var cnt = {}; L.forEach(function(l){ var c = cnt[l.est] || (cnt[l.est] = { n:0, q:0 }); c.n++; c.q += l.q; });
+    $('capEst').innerHTML = '<button class="estb" type="button" data-e="" style="--ec:var(--coal)" aria-pressed="'+(fEst==='')+'"><b>Todos</b><span>'+fmt(L.length)+' renglones · '+fmt(q)+' pares</span></button>' +
+      Object.keys(EST).filter(function(k){ return cnt[k]; }).map(function(k){ return '<button class="estb" type="button" data-e="'+k+'" style="--ec:'+EST[k].c+'" aria-pressed="'+(fEst===k)+'"><b>'+esc(EST[k].t)+'</b><span>'+fmt(cnt[k].n)+' renglones · '+fmt(cnt[k].q)+' pares · '+(EST[k].carga?'se carga':'no se carga')+'</span></button>'; }).join('');
+    $('capEst').querySelectorAll('.estb').forEach(function(b){ b.onclick = function(){ fEst = b.getAttribute('data-e'); $('capEst').querySelectorAll('.estb').forEach(function(x){ x.setAttribute('aria-pressed', String(x===b)); }); filtrar(); }; });
+    var sp = $('capPo'), cur = sp.value; sp.innerHTML = '<option value="">PO: todos</option>'+RES.pos.map(function(p){ return '<option'+(p.po===cur?' selected':'')+'>'+esc(p.po)+'</option>'; }).join('');
+    var avc = {}; L.forEach(function(l){ l.av.forEach(function(a){ avc[a] = (avc[a]||0)+1; }); });
+    $('capAv').innerHTML = '<option value="">Avisos: todos</option><option value="*">Con algún aviso ('+fmt(L.filter(function(l){ return l.av.length; }).length)+')</option>'+AVISOS.filter(function(a){ return avc[a]; }).map(function(a){ return '<option value="'+esc(a)+'">'+esc(a)+' ('+fmt(avc[a])+')</option>'; }).join('');
+    filtrar();
+  }
+  function terms(q){ return q.split(',').map(function(s){ return s.trim().toLowerCase(); }).filter(Boolean); }
+  function filtrar(){
+    var T = terms($('capQ').value), po = $('capPo').value, av = $('capAv').value;
+    lista = RES.L.filter(function(l){
+      if(fEst && l.est!==fEst) return false;
+      if(po && l.po!==po) return false;
+      if(av==='*' && !l.av.length) return false;
+      if(av && av!=='*' && l.av.indexOf(av)<0) return false;
+      if(T.length){ var s = (l.mc+' '+l.sku+' '+l.skuE+' '+l.upcA+' '+l.upcE+' '+l.d).toLowerCase(); if(!T.some(function(t){ return s.indexOf(t)>=0; })) return false; }
+      return true;
+    });
+    var q = lista.reduce(function(a,l){ return a+l.q; },0);
+    $('capSum').innerHTML = fmt(lista.length)+' renglones · '+fmt(q)+' pares';
+    tabla(true);
+  }
+  var ZAP = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 28c0-6 4-9 9-9l7-1c3 0 5 2 8 3l6 2c2 1 3 2 3 4v1H4z"/><path d="M4 31h33"/></svg>';
+  function tabla(reset){
+    var D = H.fh27(), FO = D ? D.fotos : {};
+    if(reset){ mostr = 0; $('capTb').innerHTML = ''; }
+    $('capTh').innerHTML = '<tr><th>Foto</th><th>PO</th><th>Modelo-color</th><th>Descripción</th><th>Talla</th><th>Pares</th><th>Estatus</th><th>Catálogo</th><th>UPC Elastic</th><th>Avisos</th><th>Fila</th></tr>';
+    var fin = Math.min(lista.length, mostr+PAG), html = '';
+    for(var i=mostr;i<fin;i++){
+      var l = lista[i], e = EST[l.est];
+      html += '<tr><td class="fo"><span>'+(FO[l.mc]?'<img loading="lazy" alt="" src="data:image/jpeg;base64,'+FO[l.mc]+'">':ZAP)+'</span></td><td>'+esc(l.po)+'</td><td class="mcx">'+esc(l.mc)+'</td><td class="wrapc">'+esc(l.d||'—')+'</td><td>'+esc(l.sz)+(l.eqSz?' → <b>'+esc(l.eqSz)+'</b>':'')+'</td><td><b>'+fmt(l.q)+'</b></td>'+
+        '<td><span class="bdg" style="--bb:'+e.c+'22;--bc:'+e.c+'">'+esc(e.t)+'</span></td><td>'+esc(l.cat||'—')+(l.tamb?' <span class="muted">(también '+esc(l.tamb)+')</span>':'')+'</td><td class="upc">'+esc(l.upcE||'—')+'</td><td class="av">'+esc(l.av.join(' · ') + (l.av.indexOf('UPC distinto')>=0 ? ' (acumulado: '+l.upcA+')' : ''))+'</td><td class="muted">'+l.fila+'</td></tr>';
+    }
+    $('capTb').insertAdjacentHTML('beforeend', html); mostr = fin;
+    $('capEmpty').hidden = lista.length>0;
+    $('capMoreB').hidden = mostr >= lista.length;
+    $('capMore').textContent = 'Ver '+Math.min(PAG, lista.length-mostr)+' más ('+fmt(lista.length-mostr)+' restantes)';
+  }
+
+  /* ---------- 5. Descargas ---------- */
+  function guardar(blob, nombre){ var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+  var XMIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  function libroTpl(t){
+    var C = CATS[t.cat], wb = new ExcelJS.Workbook(); wb.creator = 'Portal Supply';
+    var ws = wb.addWorksheet(String(C.sheet).slice(0,31));
+    ws.addRow(C.head);
+    ws.getRow(1).font = { bold:true };
+    Object.keys(t.filas).map(Number).sort(function(a,b){ return a-b; }).forEach(function(i){
+      var v = C.rows[i].v.slice(); while(v.length < C.head.length) v.push(null);
+      C.quitar.forEach(function(q){ v[q] = null; });
+      v[C.ix.qty] = t.filas[i];
+      ws.addRow(v.map(function(x){ return x==null ? null : x; }));
+    });
+    C.head.forEach(function(hh, j){ ws.getColumn(j+1).width = Math.max(10, Math.min(36, String(hh).length+4)); if(/date/i.test(hh)) ws.getColumn(j+1).numFmt = 'dd/mm/yyyy'; });
+    [C.ix.upc, C.ix.sku].forEach(function(j){ if(j>=0) ws.getColumn(j+1).numFmt = '@'; });
+    return wb.xlsx.writeBuffer();
+  }
+  function nombreTpl(t){ return t.po+'_'+t.cat.replace(/\s+/g,'')+'.xlsx'; }
+  function bajarTpl(keys){
+    H.cargando(keys.length>1 ? 'Armando los archivos de carga' : 'Armando el archivo de carga', keys.length+' archivo(s)');
+    var p = H.cargarExcelJS();
+    if(keys.length>1) p = p.then(function(){ return cargarJS(CAPCFG.jszip,'JSZip'); });
+    p.then(function(){
+      if(keys.length===1){ var t = RES.T[keys[0]]; return libroTpl(t).then(function(b){ guardar(new Blob([b],{type:XMIME}), nombreTpl(t)); }); }
+      var z = new JSZip();
+      return keys.reduce(function(pr, k, i){ return pr.then(function(){ var t = RES.T[k]; H.avance(nombreTpl(t), (i+1)/keys.length*90); return libroTpl(t).then(function(b){ z.file(nombreTpl(t), b); }); }); }, Promise.resolve())
+        .then(function(){ return z.generateAsync({ type:'blob' }); })
+        .then(function(b){ guardar(b, 'Carga_Elastic_'+CAPCFG.temporada+'_HeyDude.zip'); });
+    }).then(H.listo).catch(function(e){ H.listo(); H.toast('No se pudo armar: '+e.message); });
+  }
+  function bajarValidacion(){
+    H.cargando('Armando la validación', 'Preparando el generador…');
+    H.cargarExcelJS().then(function(){
+      var wb = new ExcelJS.Workbook(); wb.creator = 'Portal Supply';
+      function hoja(nom, cols, rows){
+        var ws = wb.addWorksheet(nom, { views:[{ state:'frozen', ySplit:1 }] });
+        ws.addRow(cols); var hr = ws.getRow(1); hr.font = { bold:true, color:{ argb:'FFFFFFFF' } }; hr.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF2F2F2F' } };
+        rows.forEach(function(r){ ws.addRow(r); });
+        cols.forEach(function(c, j){ var w = String(c).length; rows.forEach(function(r){ var l = r[j]==null?0:String(r[j]).length; if(l>w) w = l; }); ws.getColumn(j+1).width = Math.max(9, Math.min(46, w+2)); });
+        ws.autoFilter = { from:{ row:1, column:1 }, to:{ row:1, column:cols.length } };
+      }
+      hoja('Resumen por PO', ['PO','Canal','Ventana','Renglones','Pares acumulado','A cargar','No cargables','Con aviso'],
+        RES.pos.map(function(p){ return [p.po, p.canal, p.v, p.n, p.q, p.qc, p.qn, p.av]; }));
+      hoja('Detalle', ['PO','Canal','Ventana','Modelo-color','Descripción','Talla acumulado','Talla Elastic','SKU acumulado','SKU Elastic','UPC acumulado','UPC Elastic','Catálogo','También en','Pares','Estatus','Se carga','Avisos','Fila acumulado'],
+        RES.L.map(function(l){ return [l.po, l.canal, l.v, l.mc, l.d, l.sz, l.eqSz || (l.carga ? l.sz : ''), l.sku, l.skuE, l.upcA, l.upcE, l.cat, l.tamb, l.q, EST[l.est].t, l.carga ? 'Sí' : 'No', l.av.join(' · '), l.fila]; }));
+      ['Detalle'].forEach(function(n){ var ws = wb.getWorksheet(n); [8,9,10,11].forEach(function(c){ ws.getColumn(c).numFmt = '@'; }); });
+      return wb.xlsx.writeBuffer();
+    }).then(function(b){ guardar(new Blob([b],{type:XMIME}), 'Validacion_Compra_'+CAPCFG.temporada+'_HeyDude.xlsx'); return H.listo(); })
+      .catch(function(e){ H.listo(); H.toast('No se pudo generar: '+e.message); });
+  }
+
+  /* ---------- Eventos ---------- */
+  $('capFAcu').onchange = function(){ var f = this.files[0]; if(f) cargarAcu(f); };
+  $('capFCat').onchange = function(){ var fs = Array.prototype.slice.call(this.files); if(fs.length) cargarCats(fs); };
+  ['dAcu','dCat'].forEach(function(id){ var d = $(id), inp = d.querySelector('input[type=file]');
+    d.addEventListener('dragover', function(e){ e.preventDefault(); d.classList.add('on'); });
+    d.addEventListener('dragleave', function(){ d.classList.remove('on'); });
+    d.addEventListener('drop', function(e){ e.preventDefault(); d.classList.remove('on'); var fs = Array.prototype.slice.call(e.dataTransfer.files); if(!fs.length) return; if(id==='dAcu') cargarAcu(fs[0]); else cargarCats(fs); });
+  });
+  $('capRun').onclick = function(){
+    H.cargando('Validando la compra', 'Cruzando por modelo-color y talla…');
+    setTimeout(function(){ try{ validar(); pintar(); H.listo(); $('capRes').scrollIntoView({ behavior:'smooth', block:'start' }); }catch(e){ H.listo(); H.toast('No se pudo validar: '+e.message); } }, 40);
+  };
+  var tq; $('capQ').addEventListener('input', function(){ clearTimeout(tq); tq = setTimeout(filtrar, 220); });
+  $('capPo').onchange = filtrar; $('capAv').onchange = filtrar;
+  $('capLimpiar').onclick = function(){ $('capQ').value=''; $('capPo').value=''; $('capAv').value=''; fEst=''; pintar(); };
+  $('capMore').onclick = function(){ tabla(false); };
+  $('capXls').onclick = bajarValidacion;
+  $('capBack').onclick = function(){ location.hash = ''; };
+  (function(){ var d = new Date(), hoy = new Date(d.getFullYear(), d.getMonth(), d.getDate()), p = CAPCFG.deadline.split('-'), dl = new Date(+p[0], +p[1]-1, +p[2]), n = Math.round((dl-hoy)/864e5);
+    $('capDl').textContent = 'Fecha límite Elastic: 9-dic-2026' + (n>0 ? ' · faltan '+n+' día'+(n===1?'':'s') : n===0 ? ' · es hoy' : ''); })();
+
+  window.FHC = { abrir:function(){}, _cfg:CAPCFG };
 })();
 </script>
 </body>
