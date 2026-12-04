@@ -599,7 +599,7 @@
     <header class="ctop">
       <img class="logo-ce js-ce" alt="Comercio Excelente"><span class="logo-vsep"></span>
       <span class="cplate"><img src="consulta/img/logo_heydude.png" alt="Hey Dude"></span>
-      <div class="ctitle">Captura de pedido · FH27<small>Hey Dude HYD MX · versión 03-dic-2026 C</small></div>
+      <div class="ctitle">Captura de pedido · FH27<small>Hey Dude HYD MX · versión 04-dic-2026</small></div>
       <div class="cven" id="capVen"><span class="l">TEMPORADA</span><span class="o on">● FH27<small>en curso</small></span></div>
       <span class="sp"></span>
       <button class="cbtn" id="capHome" type="button">🏠 Menú</button>
@@ -682,7 +682,7 @@
           <li><b>Corrida sin composición</b>: la talla del acumulado es un código de corrida. FALTA la composición por código (archivo C8 BOX SUMMARY): no se carga.</li>
           <li><b>Avisos</b> (no frenan la carga): UPC distinto al de Elastic, cantidad que no es múltiplo de 6, modelo-color o talla que no están en el PreForm.</li>
           <li><b>Catálogo</b>: si el SKU está en varios, se carga en el primero de este orden: YFTP, RS, Value, Bundles (por talla), RS Bundles (por talla).</li>
-          <li><b>PO</b>: FH27-&lt;canal&gt;-&lt;ventana&gt;V-EL. Canal: Ecomm → ECM, Etail → ETL, Wholesale → WHL.</li>
+          <li><b>PO</b>: FH27-&lt;canal&gt;-&lt;ventana&gt;V-EL. Canal: Ecomm → ECM, Etail → ETL, Wholesale → WHL, Bulk → BLK (almacén NB005).</li>
           <li><b>Template</b>: los renglones del catálogo con cantidad en la columna N (Quantity Requested); K y L (precios) vacías. Cada catálogo se carga por separado en su PO.</li>
           <li><b>Catálogos</b>: bájalos de Elastic el mismo día que validas o cargas (Explorar › Catálogos › Menú › Exportar XLSX · catálogo completo + todos los datos de producto). Hey Dude los actualiza sin avisar.</li>
           <li><b>Puntos</b>: verde = listo · amarillo = revisar · rojo = problema · gris = pendiente o solo informativo.</li>
@@ -815,7 +815,7 @@
 <script>
 /* =================== CONFIG =================== */
 var CONFIG = {
-  version: 'v1.7 · 03-dic-2026',
+  version: 'v1.9 · 04-dic-2026',
   fh27: 'heydude/fh27.bin',   /* Line List, PreForm y fotos FH27, cifrados con la contraseña de Compras Crocs */
   iter: 250000, accHash: 'c5aa0ddbec3700e8',
   fotos: 'consulta/fotos_heydude.json',
@@ -1116,7 +1116,7 @@ var CONFIG = {
   };
 
   /* Ayudas compartidas con los módulos de seguimiento y compra */
-  window.HYD = { cargando:cargando, avance:avance, listo:listo, toast:toast, cargarExcelJS:cargarExcelJS, fot:function(){ return FOT; }, fh27:function(){ return D ? { cols:D.cols, rows:D.rows, fotos:FOT27, precios:D.precios||null } : null; }, pwd:null };
+  window.HYD = { cargando:cargando, avance:avance, listo:listo, toast:toast, cargarExcelJS:cargarExcelJS, fot:function(){ return FOT; }, fh27:function(){ return D ? { cols:D.cols, rows:D.rows, fotos:FOT27, precios:D.precios||null } : null; }, cifrar:cifrar, descifrar:descifrar, pwd:null };
 
   /* ---------- Entrada ---------- */
   if(desdePortal) $('toHome').textContent = '← Portal Supply';
@@ -1540,12 +1540,21 @@ var CONFIG = {
     deadline: '2026-12-09',
     sheetjs: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
     jszip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
-    canales: [ [/^e-?com+(erce)?$/, 'ECM'], [/^e-?tail$/, 'ETL'], [/^wholesale$/, 'WHL'], [/^(ecm|etl|whl)$/, null] ],
-    nombreCanal: { ECM:'Ecomm', ETL:'Etail', WHL:'Wholesale' },
+    canales: [ [/^e-?com+(erce)?$/, 'ECM'], [/^e-?tail$/, 'ETL'], [/^wholesale$/, 'WHL'], [/^bulk$/, 'BLK'], [/^(ecm|etl|whl|blk)$/, null] ],
+    nombreCanal: { ECM:'Ecomm', ETL:'Etail', WHL:'Wholesale', BLK:'Bulk · NB005' },
     prioridad: ['YFTP','RS','Value','Bundles','RS Bundles'],
     precios: ['wholesale price','retail price'],
     lsSubido: 'HYD:elasticSubido:FH27',
-    lsUlt: 'HYD:acuUltimo:FH27', lsAnt: 'HYD:acuAnterior:FH27'
+    lsUlt: 'HYD:acuUltimo:FH27', lsAnt: 'HYD:acuAnterior:FH27',
+    spListo: true,
+    /* Flujos de Power Automate de Hey Dude (carpeta SharePoint Compra 2027/Captura Hey Dude; lo borrado se mueve a _Borrados).
+       Todo lo que se guarda va cifrado con la contraseña de Compras Crocs. */
+    flujo: {
+      guardar: 'https://defaulta6d59cf9013d4ffa81460e5ee3a2d3.0b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/26/workflows/888414e30dbc4b7cb9da3508e36f0dc8/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=FQd7y6pFNrbj4N6m3EP_it8nWxeIbbmrP0uyEAgDyxs',
+      leer:    'https://defaulta6d59cf9013d4ffa81460e5ee3a2d3.0b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/762e869df1c246b7bd417710ba453e1a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=D0S7ACbTrrpb2BOFAqSmUcTFfVXm6CPRLUtL0PDF2x0',
+      borrar:  'https://defaulta6d59cf9013d4ffa81460e5ee3a2d3.0b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/19/workflows/968cf40d47d548e093579c0dc91688cd/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=CS-u14uT_Tg7ASXR58kHqbehGOEc6Uf68WswhcjgWFQ'
+    },
+    spPfx: 'HYD_FH27_'
   };
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function fmt(n){ return Number(n||0).toLocaleString('es-MX'); }
@@ -1566,6 +1575,7 @@ var CONFIG = {
   function foto(mc){ var D = H.fh27(), f = D && D.fotos[mc]; return '<td class="fo"><span>'+(f?'<img loading="lazy" alt="" src="data:image/jpeg;base64,'+f+'">':ZAP)+'</span></td>'; }
 
   /* ---------- Estado ---------- */
+  var ARCH = null;
   var ACU = null, CATS = {}, RES = null, PF = null, fEst = 'x', lista = [], mostr = 0, PAG = 100, pane = 'res';
   var EST = {
     ok:  { t:'OK', c:'#1E7B45', carga:true },
@@ -1618,7 +1628,8 @@ var CONFIG = {
       wb.SheetNames.forEach(function(n){ var F = filas(wb.Sheets[n]), h = analizarHoja(n, F); if(h){ h.F = F; hojas.push(h); } });
       if(!hojas.length) throw new Error('No encontré columnas "<Canal> Ventana <n>" en ninguna pestaña');
       var pref = hojas.findIndex(function(x){ var n = low(x.sheet); return /captura/.test(n) && !/no captura/.test(n); });
-      ACU = { file:f.name, hojas:hojas, sel:pref>=0 ? pref : 0, at:new Date() }; RES = null;
+      ACU = { file:f.name, hojas:hojas, sel:pref>=0 ? pref : 0, at:new Date() }; RES = null; ARCH = null;
+      Object.keys(CATS).forEach(function(t){ if(CATS[t].archivo) delete CATS[t]; }); pintarCats([]);
       pintarAcu(); listoRun(); pintarTodo();
       return H.listo();
     }).catch(function(e){ H.listo(); ACU = null; $('sAcu').innerHTML = '<span class="er">'+esc(e.message)+'</span>'; listoRun(); });
@@ -1673,9 +1684,10 @@ var CONFIG = {
     H.cargando('Leyendo catálogos de Elastic', files.length+' archivo(s)');
     var errs = [];
     return files.reduce(function(p, f){ return p.then(function(){ H.avance(f.name); return cargarCat(f).catch(function(e){ errs.push(e.message); }); }); }, Promise.resolve())
-      .then(function(){ RES = null; pintarCats(errs); listoRun(); pintarTodo(); return H.listo(); });
+      .then(function(){ if(ARCH){ ARCH = null; RES = null; } RES = null; pintarCats(errs); listoRun(); pintarTodo(); return H.listo(); });
   }
-  function viejos(){ var h = new Date().toDateString(); return catsListos().filter(function(t){ var b = CATS[t].bajado; return !b || b.toDateString() !== h; }); }
+  function guardada(){ return catsListos().some(function(t){ return CATS[t].archivo; }); }
+  function viejos(){ if(ARCH || guardada()) return []; var h = new Date().toDateString(); return catsListos().filter(function(t){ var b = CATS[t].bajado; return !b || b.toDateString() !== h; }); }
   function catsListos(){ return CAPCFG.prioridad.filter(function(t){ return CATS[t]; }); }
   function pintarCats(errs){
     var ts = catsListos();
@@ -1773,6 +1785,83 @@ var CONFIG = {
     }).catch(function(e){ H.listo(); H.toast('No se pudo comparar: '+e.message); });
   }
 
+  /* ---------- SharePoint (flujos HYD): cada validación se guarda cifrada como una versión; al abrir se lee la última ---------- */
+  var SP = { estado:'off', at:null, msg:'', vers:[], ult:null, cargado:false, pend:null };
+  function b64(u8){ var s = '', i, n = 0x8000; for(i=0;i<u8.length;i+=n) s += String.fromCharCode.apply(null, u8.subarray(i, i+n)); return btoa(s); }
+  function unb64(t){ var b = atob(t), u = new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i] = b.charCodeAt(i); return u.buffer; }
+  function spPost(url, body){
+    return fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) }).then(function(r){
+      if(!r.ok) throw new Error('SharePoint respondió '+r.status); return r.text(); });
+  }
+  function stamp(d){ var z = function(n){ return (n<10?'0':'')+n; }; return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds()); }
+  function pintarSP(){ if($('pRes').classList.contains('on') || RES) pRes(); pSal(); }
+  function spGuardar(nombre, obj, intento){
+    intento = intento || 1; SP.estado = 'guardando'; pintarSP();
+    return H.cifrar(JSON.stringify(obj), H.pwd).then(function(u8){ return spPost(CAPCFG.flujo.guardar, { filename:nombre, contentBase64:b64(u8) }); })
+      .then(function(){ SP.estado = 'ok'; SP.at = new Date(); SP.msg = ''; SP.pend = null; pintarSP(); })
+      .catch(function(e){
+        if(intento < 3) return new Promise(function(ok){ setTimeout(ok, 2000*intento); }).then(function(){ return spGuardar(nombre, obj, intento+1); });
+        SP.estado = 'error'; SP.msg = e.message; SP.pend = [nombre, obj]; pintarSP(); H.toast('No se pudo guardar en SharePoint. Se queda en este navegador; dale "Reintentar".');
+      });
+  }
+  function snap(estado){
+    var cats = {};
+    Object.keys(RES.T).forEach(function(k){ var t = RES.T[k], C = CATS[t.cat]; if(!C) return;
+      var c = cats[t.cat] || (cats[t.cat] = { file:C.file, sheet:C.sheet, head:C.head, ix:C.ix, quitar:C.quitar, bajado:C.bajado, rows:{} });
+      Object.keys(t.filas).forEach(function(i){ var v = C.rows[i].v.slice(); C.quitar.forEach(function(q){ v[q] = null; }); c.rows[i] = v; }); });
+    var R = {}; Object.keys(RES).forEach(function(k){ if(k!=='cmp') R[k] = RES[k]; });
+    return { tipo:'HYD_COMPRA', temporada:CAPCFG.temporada, estado:estado, at:new Date().toISOString(), RES:R, cats:cats,
+      catsInfo:catsListos().map(function(t){ return { tipo:t, file:CATS[t].file, bajado:CATS[t].bajado, n:CATS[t].rows.length }; }) };
+  }
+  function firma(R){ return foto_(R.L, '', '').firma + '|' + R.L.map(function(l){ return l.est+(l.cat||''); }).join(''); }
+  function restaurar(o){
+    RES = o.RES; RES.at = o.RES.at; ARCH = o.estado==='cerrada' ? { estado:'cerrada', archivado:o.at } : null;
+    Object.keys(CATS).forEach(function(t){ delete CATS[t]; });
+    Object.keys(o.cats).forEach(function(t){ var c = o.cats[t], rows = []; Object.keys(c.rows).forEach(function(i){ rows[+i] = { v:c.rows[i] }; });
+      CATS[t] = { tipo:t, file:c.file, sheet:c.sheet, head:c.head, ix:c.ix, quitar:c.quitar, rows:rows, bajado:c.bajado ? new Date(c.bajado) : null, archivo:true }; });
+    $('salSt').textContent = 'Desde SharePoint · '+(o.estado==='cerrada'?'compra archivada':'guardada')+' '+hm(o.at);
+    $('sAcu').innerHTML = '<span class="ok">✓ '+esc(RES.file)+'</span> <span class="mut">(guardado en SharePoint '+esc(hm(o.at))+')</span>';
+    $('sCat').innerHTML = '<span class="ok">✓ Catálogos de la versión guardada</span><div class="chips">'+(o.catsInfo||[]).map(function(c){ return '<span class="chip ok">'+esc(c.tipo)+' · '+esc(c.file)+'</span>'; }).join('')+'</div>';
+  }
+  function spCargar(){
+    SP.estado = 'leyendo'; pintarSP();
+    return spPost(CAPCFG.flujo.leer, {}).then(function(t){
+      var d = null; try{ d = JSON.parse(t); }catch(e){}
+      for(var k=0;k<3 && typeof d==='string';k++){ try{ d = JSON.parse(d); }catch(e){ break; } }
+      var arr = Array.isArray(d) ? d : (d && (d.value || d.body || d.files)) || [];
+      arr = arr.filter(function(f){ return f && f.name && String(f.name).indexOf(CAPCFG.spPfx)===0; });
+      var vers = arr.filter(function(f){ return /_v\d{8}-\d{6}/.test(f.name); }).sort(function(a,b){ return a.name < b.name ? 1 : -1; });
+      var marcas = arr.filter(function(f){ return /_elastic(\.hyd)?$/.test(f.name); })[0];
+      var dec = function(f){ return H.descifrar(unb64(f.contentBase64), H.pwd).then(JSON.parse); };
+      return Promise.all([vers[0] ? dec(vers[0]) : null, vers[1] ? dec(vers[1]) : null, marcas ? dec(marcas) : null]).then(function(x){
+        SP.vers = vers.map(function(f, i){ return { name:String(f.name).replace(/\.hyd$/,''), at:f.lastModifiedDateTime, o:i===0 ? x[0] : i===1 ? x[1] : null }; });
+        SP.ult = x[0]; SP.cargado = true; SP.estado = 'ok'; SP.at = new Date();
+        if(x[2] && x[2].subidos) lsSet(CAPCFG.lsSubido, x[2].subidos);
+        if(x[0] && !ACU){ restaurar(x[0]); if(x[1]) RES.cmp = comparar(foto_(x[1].RES.L, x[1].RES.file, x[1].RES.hoja), foto_(RES.L, RES.file, RES.hoja)); }
+        pintarTodo();
+      });
+    }).catch(function(e){ SP.estado = 'error'; SP.msg = e.message; SP.cargado = true; pintarSP(); });
+  }
+  function spDespuesDeValidar(){
+    var prev = SP.ult;
+    if(prev && prev.RES){ RES.cmp = comparar(foto_(prev.RES.L, prev.RES.file, prev.RES.hoja), foto_(RES.L, RES.file, RES.hoja)); if(!RES.cmp.ch.length) RES.cmp = RES.cmp; }
+    if(prev && prev.RES && firma(prev.RES)===firma(RES) && catsListos().length===(prev.catsInfo||[]).length){ SP.estado = 'ok'; pintarSP(); H.toast('Sin cambios contra la versión guardada en SharePoint: no se guarda otra.'); return; }
+    var o = snap('trabajo'), nombre = CAPCFG.spPfx+'v'+stamp(new Date())+'.hyd';
+    return spGuardar(nombre, o).then(function(){ if(SP.estado==='ok'){ SP.vers.unshift({ name:nombre.replace(/\.hyd$/,''), at:o.at, o:o }); SP.ult = o; ARCH = null; pintarTodo(); } });
+  }
+  function archivar(){
+    if(!RES || !H.pwd) return;
+    if(!confirm('¿Archivar la compra FH27 como final? Queda en SharePoint como consulta para todos.')) return;
+    var o = snap('cerrada'), nombre = CAPCFG.spPfx+'v'+stamp(new Date())+'.hyd';
+    spGuardar(nombre, o).then(function(){ if(SP.estado==='ok'){ SP.vers.unshift({ name:nombre.replace(/\.hyd$/,''), at:o.at, o:o }); SP.ult = o; ARCH = { estado:'cerrada', archivado:o.at }; pintarTodo(); H.toast('Compra FH27 archivada en SharePoint.'); } });
+  }
+  function spQuitar(nombre){
+    if(!confirm('¿Quitar '+nombre+' de la herramienta? En SharePoint se mueve a _Borrados, no se pierde.')) return;
+    SP.estado = 'guardando'; pintarSP();
+    spPost(CAPCFG.flujo.borrar, { filename:nombre+'.hyd' }).then(function(){ SP.vers = SP.vers.filter(function(v){ return v.name!==nombre; }); SP.estado = 'ok'; SP.at = new Date(); pintarSP(); })
+      .catch(function(e){ SP.estado = 'error'; SP.msg = e.message; pintarSP(); });
+  }
+
   /* ---------- Agregados ---------- */
   function tot(){ var o = { q:0, qc:0, qn:0, av:0, qav:0, n:0, est:{}, cat:{} }; RES.L.forEach(function(l){ o.n++; o.q += l.q; if(l.carga){ o.qc += l.q; o.cat[l.cat] = (o.cat[l.cat]||0) + l.q; } else o.qn += l.q; if(l.av.length){ o.av++; o.qav += l.q; } var e = o.est[l.est] || (o.est[l.est] = { n:0, q:0, mc:{} }); e.n++; e.q += l.q; e.mc[l.mc] = 1; }); return o; }
   function avCount(a){ var n = 0, q = 0; RES.L.forEach(function(l){ if(l.av.indexOf(a)>=0){ n++; q += l.q; } }); return { n:n, q:q }; }
@@ -1782,20 +1871,24 @@ var CONFIG = {
 
   /* ---------- Pantallas ---------- */
   function vacio(msg){ return '<div class="rs-empty"><span class="rs-empty-i">📥</span><b>'+(msg||'Todavía no hay compra validada')+'</b><span>Sube el acumulado de Demand Planning y los catálogos de Elastic en <b>Salidas y archivos</b>, y dale <b>Validar compra</b>.</span><button class="pc-b" type="button" data-act="p:sal">📁 Ir a Salidas y archivos</button></div>'; }
+  function ventanas(){ var v = RES ? RES.pos.map(function(p){ return p.v; }) : ACU ? ACU.hojas[ACU.sel].vent.filter(function(x){ return x.canal; }).map(function(x){ return x.v; }) : []; return v.filter(function(x,i,a){ return a.indexOf(x)===i; }).sort(); }
   function banner(){
-    var n = diasDl();
-    return '<div class="cban hdimg">🛒 <span><b>Compra FH27 en validación</b> · fecha límite para colocar en Elastic: <b>9-dic-2026</b>'+(n>0?' · faltan '+n+' día'+(n===1?'':'s'):n===0?' · es hoy':' · ya pasó')+'. Ventanas FH27: '+(ACU ? esc(ACU.hojas[ACU.sel].vent.filter(function(v){ return v.canal; }).map(function(v){ return v.v; }).filter(function(v,i,a){ return a.indexOf(v)===i; }).join(', ')) : 'FALTA (salen del acumulado)')+'.</span>'+(RES?'<button class="pc-b sec" type="button" data-act="p:sal">📁 Ver archivos de carga</button>':'')+'</div>';
+    var n = diasDl(), vv = ventanas();
+    if(ARCH) return '<div class="cban hdimg">🗄️ <span><b>Compra FH27 '+(ARCH.estado==='cerrada'?'archivada':'publicada como avance')+'</b> el '+esc(hm(ARCH.archivado))+' · solo consulta. Para trabajar con archivos nuevos súbelos en Salidas y archivos.</span><button class="pc-b sec" type="button" data-act="p:sal">📁 Ver archivos de carga</button></div>';
+    return '<div class="cban hdimg">🛒 <span><b>Compra FH27 en validación</b> · fecha límite para colocar en Elastic: <b>9-dic-2026</b>'+(n>0?' · faltan '+n+' día'+(n===1?'':'s'):n===0?' · es hoy':' · ya pasó')+'. Ventanas FH27: '+(vv.length ? esc(vv.join(', ')) : 'FALTA (salen del acumulado)')+'.</span>'+(RES?'<button class="pc-b sec" type="button" data-act="p:sal">📁 Ver archivos de carga</button>':'')+'</div>';
   }
   var DOTT = { g:'Verde: listo', a:'Amarillo: revisar', r:'Rojo: hay un problema', n:'Gris: pendiente o solo informativo' };
   function dot(c, t, act){ return '<span class="rs-dot" title="'+DOTT[c]+(act?' · clic para ir':'')+'"'+(act?' data-act="'+act+'" style="cursor:pointer"':'')+'><i class="'+c+'"></i>'+t+'</span>'; }
   function strip(){
     var ts = catsListos(), E = RES ? elasticEstado() : null;
     return '<div class="rs-strip">'+
-      (ACU ? '<span class="rs-file" title="'+esc(ACU.file)+'">📄 <b>'+esc(ACU.file)+'</b> <small class="rs-z">'+hm(ACU.at)+'</small></span>' : dot('n','Sin acumulado','p:sal'))+
-      dot(ts.length===5?'g':(ts.length?'a':'n'), 'Catálogos Elastic: '+ts.length+' de 5', 'p:sal')+
+      (ACU ? '<span class="rs-file" title="'+esc(ACU.file)+'">📄 <b>'+esc(ACU.file)+'</b> <small class="rs-z">'+hm(ACU.at)+'</small></span>' : RES ? '<span class="rs-file">📄 <b>'+esc(RES.file)+'</b></span>' : dot('n','Sin acumulado','p:sal'))+
+      (guardada() ? dot('g','Catálogos de la versión guardada') : dot(ts.length===5?'g':(ts.length?'a':'n'), 'Catálogos Elastic: '+ts.length+' de 5', 'p:sal'))+
       (RES ? dot('g','Validado · '+hm(RES.at)) : dot(ACU&&ts.length?'a':'n','Sin validar','p:sal'))+
       (E ? dot(E.n && E.up===E.n ? 'g' : (E.up ? 'a' : 'n'), 'Elastic: '+E.up+' de '+E.n+' archivos subidos', 'p:sal') : '')+
-      dot('n','Guardado solo en este navegador')+
+      (SP.estado==='ok' ? dot('g', (ARCH ? 'Archivada en SharePoint · '+hm(ARCH.archivado) : 'SharePoint al día · '+hm(SP.at))) :
+       SP.estado==='guardando' ? dot('a','Guardando en SharePoint…') : SP.estado==='leyendo' ? dot('a','Leyendo SharePoint…') :
+       SP.estado==='error' ? '<span class="rs-dot" title="'+esc(SP.msg)+'"><i class="r"></i>No se guardó en SharePoint <button class="clink" type="button" data-act="sp:retry">Reintentar</button></span>' : dot('n','SharePoint sin conectar'))+
       '<span class="rs-leg"><i class="g"></i>listo <i class="a"></i>revisar <i class="n"></i>pendiente</span></div>';
   }
   function pRes(){
@@ -1816,7 +1909,7 @@ var CONFIG = {
     var m6 = avCount('No es múltiplo de 6'); if(m6.n) P.push({ w:'pab', t:'Revisar <b>'+fmt(m6.n)+' renglones</b> que no son múltiplo de 6', pz:m6.q, a:[['exc:av:No es múltiplo de 6','Ver']] });
     var npf = avCount('No está en PreForm'), tpf = avCount('Talla no está en PreForm');
     if(npf.n + tpf.n) P.push({ w:'pab', t:'<b>'+fmt(npf.n+tpf.n)+' renglones</b> piden algo que no está en el PreForm FH27', pz:npf.q+tpf.q, a:[['exc:av:'+(npf.n?'No está en PreForm':'Talla no está en PreForm'),'Ver']] });
-    var faltan = CAPCFG.prioridad.filter(function(t){ return !CATS[t]; });
+    var faltan = guardada() ? [] : CAPCFG.prioridad.filter(function(t){ return !CATS[t]; });
     var vj = viejos(); if(vj.length) P.push({ w:'ale', t:'Catálogos que no son de hoy: <b>'+esc(vj.join(', '))+'</b>. Vuelve a bajarlos de Elastic antes de cargar', pz:null, a:[['p:sal','Subir catálogos']] });
     if(faltan.length) P.push({ w:'ale', t:'Faltan catálogos de Elastic: <b>'+esc(faltan.join(', '))+'</b>. Lo que solo esté ahí sale como no ofrecido', pz:null, a:[['p:sal','Subir catálogos']] });
     var E = elasticEstado(); if(E.n && E.up < E.n) P.push({ w:'ale', t:'Subir a Elastic <b>'+fmt(E.n-E.up)+' de '+fmt(E.n)+' archivos</b> de carga (uno por PO y catálogo)', pz:null, a:[['p:sal','Ir a descargar','go']] });
@@ -1979,7 +2072,15 @@ var CONFIG = {
           '</tbody><tfoot><tr><td>Total · '+fmt(C.ch.length)+' SKU-PO cambiaron · '+fmt(C.mcs)+' modelos-color</td><td class="num">'+fmt(C.ta)+'</td><td class="num">'+fmt(C.tb)+'</td><td class="num">'+(C.tb-C.ta>0?'+':'')+fmt(C.tb-C.ta)+'</td></tr></tfoot></table></div>'+
           (C.ch.length ? '<div class="ctw" style="margin-top:10px;max-height:420px;overflow:auto"><table class="rs-tbl"><thead><tr><th>PO</th><th>Modelo-color</th><th>Talla</th><th class="num">Antes</th><th class="num">Ahora</th><th class="num">Diferencia</th><th>Cambio</th></tr></thead><tbody>'+
             C.ch.slice(0,300).map(function(c){ return '<tr><td class="mono">'+esc(c.po)+'</td><td><b>'+esc(c.mc)+'</b></td><td>'+esc(c.sz)+'</td><td class="num">'+fmt(c.a)+'</td><td class="num">'+fmt(c.b)+'</td><td class="num">'+(c.d>0?'+':'')+fmt(c.d)+'</td><td><span class="rs-st '+(c.t==='Bajó'||c.t==='Quitado'?'r':'g')+'">'+c.t+'</span></td></tr>'; }).join('')+'</tbody></table></div>'+(C.ch.length>300?'<div class="rs-idle">Se muestran 300 de '+fmt(C.ch.length)+'; descarga el archivo para verlos todos.</div>':'') : '<div class="rs-ok" style="margin-top:8px">✓ Sin cambios por SKU contra la versión anterior.</div>'))+'</div>';
-    $('salOut').innerHTML = g1 + t1 + cu + cmp;
+    var g0 = '<div class="cc-grp"><div class="cc-grp-h">🗄️ SharePoint · Compra 2027/Captura Hey Dude</div><div class="cc-grid">'+
+      '<div class="cc-big" style="cursor:default"><b>'+(SP.estado==='ok' ? '✓ Guardado automático' : SP.estado==='error' ? '✗ No se pudo guardar' : '… '+(SP.estado==='leyendo'?'Leyendo':'Guardando'))+'</b><span>Cada validación se guarda cifrada como una versión. Quien abra la página con la contraseña ve la última.</span></div>'+
+      '<button class="cc-big" type="button" data-act="sp:leer"><b>🔄 Volver a leer SharePoint</b><span>Trae la última versión guardada'+(SP.at?' · leído '+esc(hm(SP.at)):'')+'.</span></button>'+
+      '<button class="cc-big" type="button" data-act="arch"'+(ARCH?' disabled':'')+'><b>🗄️ Archivar compra final</b><span>'+(ARCH ? 'Archivada '+esc(hm(ARCH.archivado))+': queda como consulta.' : 'Cuando la compra quede colocada en Elastic: queda como consulta.')+'</span></button>'+
+      (SP.estado==='error' ? '<button class="cc-big" type="button" data-act="sp:retry"><b>↻ Reintentar guardado</b><span>'+esc(SP.msg)+'</span></button>' : '<div></div>')+'</div>'+
+      (SP.vers.length ? '<div class="ctw" style="margin-top:10px"><table class="rs-tbl"><thead><tr><th>Versión guardada</th><th>Fecha</th><th>Acumulado</th><th class="num">Pares</th><th>Estado</th><th></th></tr></thead><tbody>'+
+        SP.vers.map(function(v, i){ var o = v.o, q = o ? o.RES.L.reduce(function(a,l){ return a+l.q; },0) : null;
+          return '<tr><td class="mono">'+esc(v.name)+(i===0?' <span class="rs-st g">vigente</span>':'')+'</td><td>'+esc(hm(v.at))+'</td><td>'+(o?esc(o.RES.file):'<span class="rs-z">—</span>')+'</td><td class="num">'+(q!=null?fmt(q):'<span class="rs-z">—</span>')+'</td><td>'+(o?(o.estado==='cerrada'?'<span class="rs-st b">Archivada</span>':'<span class="rs-st n">Trabajo</span>'):'<span class="rs-z">—</span>')+'</td><td>'+(i>0?'<button class="clink" type="button" data-act="sp:del:'+esc(v.name)+'">Quitar</button>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>' : '')+'</div>';
+    $('salOut').innerHTML = g0 + g1 + t1 + cu + cmp;
     var cf = $('cmpF'); if(cf) cf.onchange = function(){ var f = this.files[0]; if(f) cmpConArchivo(f); this.value = ''; };
   }
   function pMoq(){ $('pMoq').innerHTML = '<div class="rs-h">Consolidación MOQ</div><div class="soon"><b>🔗 Fase siguiente</b>FALTA la regla de mínimo de compra (MOQ) de Hey Dude: mínimo por modelo-color o por talla y qué pasa con lo que no lo cumple.<br>En SS27 Hey Dude rechazó pares por MOQ después de colocar (se ven en Compra consolidada y en el BI como "Rechazado MOQ").<br>Mientras: las cantidades que no son múltiplo de 6 salen como aviso en <button class="clink" type="button" data-act="exc:av:No es múltiplo de 6">Excepciones</button>.</div>'; }
@@ -2073,7 +2174,7 @@ var CONFIG = {
   });
   $('capRun').onclick = function(){
     H.cargando('Validando la compra', 'Cruzando por modelo-color y talla…');
-    setTimeout(function(){ try{ validar(); pintarTodo(); H.listo(); verPane('res'); window.scrollTo(0,0); }catch(e){ H.listo(); H.toast('No se pudo validar: '+e.message); } }, 40);
+    setTimeout(function(){ try{ validar(); pintarTodo(); H.listo(); verPane('res'); window.scrollTo(0,0); spDespuesDeValidar(); }catch(e){ H.listo(); H.toast('No se pudo validar: '+e.message); } }, 40);
   };
   var tq; $('capQ').addEventListener('input', function(){ clearTimeout(tq); tq = setTimeout(filtrar, 220); });
   $('capPo').onchange = filtrar; $('capAv').onchange = filtrar;
@@ -2100,10 +2201,14 @@ var CONFIG = {
     if(a==='dl:pablo') return bajarPablo();
     if(a==='dl:altas') return bajarAltas();
     if(a==='dl:rep') return bajarRep();
+    if(a==='arch') return archivar();
+    if(a==='sp:leer'){ ACU = null; return spCargar(); }
+    if(a==='sp:retry'){ if(SP.pend) return spGuardar(SP.pend[0], SP.pend[1]); return spCargar(); }
+    if(a.indexOf('sp:del:')===0) return spQuitar(a.slice(7));
     if(a==='go:cmp'){ verPane('sal'); setTimeout(function(){ var c = $('salCmp'); if(c) c.scrollIntoView({ behavior:'smooth' }); }, 60); return; }
     if(a==='dl:cmp'){ var C = RES.cmp; return libro('Cambios_Acumulado_'+CAPCFG.temporada+'_HeyDude.xlsx', [{ n:'Por PO', c:['PO','Antes','Ahora','Diferencia'], r:C.pos.map(function(p){ return [p.po, p.a, p.b, p.b-p.a]; }) }, { n:'Por SKU', c:['PO','Modelo-color','Talla','Antes','Ahora','Diferencia','Cambio'], r:C.ch.map(function(c){ return [c.po, c.mc, c.sz, c.a, c.b, c.d, c.t]; }) }]); }
     if(a==='go:cuadre'){ var c = $('salCuadre'); if(c) c.scrollIntoView({ behavior:'smooth' }); return; }
-    if(a.indexOf('up:')===0){ var k = a.slice(3), S = subidos(); if(S[k]) delete S[k]; else S[k] = new Date().toISOString(); lsSet(CAPCFG.lsSubido, S); pSal(); pRes(); pCan(); return; }
+    if(a.indexOf('up:')===0){ var k = a.slice(3), S = subidos(); if(S[k]) delete S[k]; else S[k] = new Date().toISOString(); lsSet(CAPCFG.lsSubido, S); pSal(); pRes(); pCan(); spGuardar(CAPCFG.spPfx+'elastic.hyd', { tipo:'HYD_ELASTIC', subidos:S, at:new Date().toISOString() }); return; }
   });
   (function(){ var n = diasDl(); $('capDl').textContent = 'Fecha límite Elastic: 9-dic-2026' + (n>0 ? ' · faltan '+n+' día'+(n===1?'':'s') : n===0 ? ' · es hoy' : ''); })();
   pintarTodo();
@@ -2164,7 +2269,7 @@ var CONFIG = {
       .catch(function(e){ H.listo(); H.toast('No se pudo generar: '+e.message); });
   };
 
-  window.FHC = { abrir:function(){ if(!PF) prepPF(); pintarTodo(); verPane(pane); }, precios:prAbrir, _cfg:CAPCFG };
+  window.FHC = { abrir:function(){ if(!PF) prepPF(); pintarTodo(); verPane(pane); if(!SP.cargado && H.pwd) spCargar(); }, precios:prAbrir, _cfg:CAPCFG };
 })();
 </script>
 </body>
