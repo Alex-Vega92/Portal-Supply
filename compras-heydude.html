@@ -535,7 +535,7 @@
         <button class="hm-card" id="hPR" type="button"><span class="hm-head"><span class="hm-node">3</span><span class="hm-ph-m">Planear</span></span><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5 11 5h8v8l-7.5 7.5z"/><circle cx="15.5" cy="8.5" r="1.3"/><path d="M8.5 13.5h4.5"/></svg></span><h2>Lista de precios</h2><p>Lista de precios FH27 aprobada: MSRP, wholesale, costos, landed, precio al público y márgenes por modelo-color. Con filtros y descarga a Excel.</p><span class="hm-acc lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Con contraseña</span></span></button>
         <button class="hm-card" id="hCompra" type="button"><span class="hm-head"><span class="hm-node">4</span><span class="hm-ph-m">Comprar</span></span><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H6.6"/><circle cx="9.5" cy="18.8" r="1.3"/><circle cx="17" cy="18.8" r="1.3"/></svg></span><h2>Proceso Compra Supply</h2><p>Acumulado de Demand Planning validado contra los catálogos de Elastic y el PreForm, cuadre por PO, excepciones y archivos para cargar en Elastic.</p><span class="hm-acc lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Con contraseña</span></span></button>
         <button class="hm-card" id="hSegC" type="button"><span class="hm-head"><span class="hm-node">5</span><span class="hm-ph-m">Comprar</span></span><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5 12 4l8 4.5v8L12 21l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v8"/></svg></span><h2>Compra consolidada</h2><p>Cada temporada por separado (SS27, FH26 y SS26), tal cual se cargó: por PO, modelo-color o SKU, con canal, ventana y fecha requerida.</p><span class="hm-acc lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Con contraseña</span></span></button>
-        <button class="hm-card" id="hSegE" type="button"><span class="hm-head"><span class="hm-node">6</span><span class="hm-ph-m">Seguimiento</span></span><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-2.5 5h-13z"/><path d="M6 15V9h12v6"/><path d="M12 9V4l5 3"/></svg></span><h2>BI Reporte de llegadas</h2><p>El BI Compra Hey Dude: estatus de la mercancía en camino (origen, tránsito, aduana e ingreso a SAP), semáforo, OTIF y Lead Time.</p><span class="hm-acc lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Con contraseña</span></span></button>
+        <button class="hm-card" id="hSegE" type="button"><span class="hm-head"><span class="hm-node">6</span><span class="hm-ph-m">Seguimiento</span></span><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-2.5 5h-13z"/><path d="M6 15V9h12v6"/><path d="M12 9V4l5 3"/></svg></span><h2>Reporte de llegadas y estatus</h2><p>Estatus de la mercancía en camino (origen, tránsito, aduana e ingreso a SAP), semáforo, OTIF y Lead Time.</p><span class="hm-acc lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Con contraseña</span></span></button>
       </div>
     </div>
     <div class="hm-foot">Herramienta interna de Compras de Comercio Excelente</div>
@@ -744,8 +744,8 @@
 
   <!-- ===================== COMPRA CONSOLIDADA ===================== -->
   <section class="view" id="vCom" aria-label="Compra consolidada">
-    <div class="vt"><button class="back" id="segBack1" type="button">← Menú Hey Dude</button><span class="sp"></span><button class="link" id="toEst" type="button" style="color:#CFE0F3">Ir a Estatus y envíos →</button></div>
-    <div class="shead"><div><h1>Compra consolidada</h1><p class="lead">Lo que se colocó por temporada, tal cual se cargó. Las cancelaciones y los rechazos se ven en Estatus y envíos.</p></div><span class="sp"></span><span class="corte" id="cCorte"></span></div>
+    <div class="vt"><button class="back" id="segBack1" type="button">← Menú Hey Dude</button><span class="sp"></span><button class="link" id="toEst" type="button" style="color:#CFE0F3">Ir a Reporte de llegadas y estatus →</button></div>
+    <div class="shead"><div><h1>Compra consolidada</h1><p class="lead">Lo que se colocó por temporada, tal cual se cargó. Las cancelaciones y los rechazos se ven en el Reporte de llegadas y estatus.</p></div><span class="sp"></span><span class="corte" id="cCorte"></span></div>
     <div class="panel">
       <div class="tabs" id="cTabs" role="group" aria-label="Temporada"></div>
       <div class="kpis" id="cKpis"></div>
@@ -815,7 +815,7 @@
 <script>
 /* =================== CONFIG =================== */
 var CONFIG = {
-  version: 'v1.9 · 04-dic-2026',
+  version: 'v1.10 · 07-dic-2026',
   fh27: 'heydude/fh27.bin',   /* Line List, PreForm y fotos FH27, cifrados con la contraseña de Compras Crocs */
   iter: 250000, accHash: 'c5aa0ddbec3700e8',
   fotos: 'consulta/fotos_heydude.json',
@@ -1510,7 +1510,7 @@ var CONFIG = {
     var f4 = fase(sv?(sv.zarpe?'ok':'wa'):(l.e==='SAP'?'ok':'na'), 'Zarpe · ETA puerto', sv?(sv.etaP?fC(sv.etaP):'FALTA ETA'):(l.e==='SAP'?'Arribó':'—'), sv?esc(sv.pto)+' · zarpe '+(sv.zarpe?fC(sv.zarpe):sv.zarpeEst?'est. '+fC(sv.zarpeEst):'—')+'<br>'+esc(sv.src):(l.rf?esc(l.rf):''));
     var f5 = fase(l.e==='SAP'?'ok':k==='ret'?'ba':k==='rie'?'wa':l.ee?'ok':'na', 'Disponible en CEDIS', I.ee?'Sem '+wk(I.ee):'—', l.e==='SAP'?'En almacén (SAP)':(I.ee?'Semana estimada · '+fF(I.ee):'')+(tot!=null?' · '+(tot>0?'+':'')+tot+' d vs plan':''));
     var tall = G.slice().sort(function(a,b){ return a.mc.localeCompare(b.mc) || a.ta.localeCompare(b.ta, 'es', { numeric:true }); }).map(function(x){ return '<span>'+esc(I.mcs.length>1?x.mc+' ':'')+'<b>'+esc(x.ta)+'</b> · '+fmt(x.q)+(x.e==='Cancelado'?' ✕':'')+'</span>'; }).join('');
-    return '<div class="xbox">'+head+'<div class="tramo">'+f1+f2+f3+f4+f5+'</div><div class="sub" style="margin-bottom:6px">Sales Document '+esc(l.sd||'—')+' · '+fmt(G.length)+' SKU-talla'+(l.co?' · Comentario del BI: '+esc(l.co):'')+'</div><div class="tallas">'+tall+'</div></div>';
+    return '<div class="xbox">'+head+'<div class="tramo">'+f1+f2+f3+f4+f5+'</div><div class="sub" style="margin-bottom:6px">Sales Document '+esc(l.sd||'—')+' · '+fmt(G.length)+' SKU-talla'+(l.co?' · Comentario del reporte de llegadas: '+esc(l.co):'')+'</div><div class="tallas">'+tall+'</div></div>';
   }
   $('eMore').onclick = function(){ E.n += 100; tablaEst(); };
   $('eQ').addEventListener('input', function(){ clearTimeout(E.tq); E.tq = setTimeout(filtrarEst, 180); });
@@ -2083,7 +2083,7 @@ var CONFIG = {
     $('salOut').innerHTML = g0 + g1 + t1 + cu + cmp;
     var cf = $('cmpF'); if(cf) cf.onchange = function(){ var f = this.files[0]; if(f) cmpConArchivo(f); this.value = ''; };
   }
-  function pMoq(){ $('pMoq').innerHTML = '<div class="rs-h">Consolidación MOQ</div><div class="soon"><b>🔗 Fase siguiente</b>FALTA la regla de mínimo de compra (MOQ) de Hey Dude: mínimo por modelo-color o por talla y qué pasa con lo que no lo cumple.<br>En SS27 Hey Dude rechazó pares por MOQ después de colocar (se ven en Compra consolidada y en el BI como "Rechazado MOQ").<br>Mientras: las cantidades que no son múltiplo de 6 salen como aviso en <button class="clink" type="button" data-act="exc:av:No es múltiplo de 6">Excepciones</button>.</div>'; }
+  function pMoq(){ $('pMoq').innerHTML = '<div class="rs-h">Consolidación MOQ</div><div class="soon"><b>🔗 Fase siguiente</b>FALTA la regla de mínimo de compra (MOQ) de Hey Dude: mínimo por modelo-color o por talla y qué pasa con lo que no lo cumple.<br>En SS27 Hey Dude rechazó pares por MOQ después de colocar (se ven en Compra consolidada y en el Reporte de llegadas y estatus como "Rechazado MOQ").<br>Mientras: las cantidades que no son múltiplo de 6 salen como aviso en <button class="clink" type="button" data-act="exc:av:No es múltiplo de 6">Excepciones</button>.</div>'; }
   function pMan(){ $('pMan').innerHTML = '<div class="rs-h">Compra manual</div><div class="soon"><b>✍️ Fase siguiente</b>FALTA el layout de carga manual (sales order) de Hey Dude.<br>Mientras: lo que no está en Elastic sale en <button class="clink" type="button" data-act="dl:altas">Altas para Hey Dude</button> (Salidas y archivos), con sus pares por PO.</div>'; }
   function pintarTodo(){ pRes(); pEst(); pCan(); pExc(); pMod(); pSal(); pMoq(); pMan(); listoRun(); }
   function verPane(p){

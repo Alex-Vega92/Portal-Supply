@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BI Compra Hey Dude</title>
+<title>Reporte de llegadas y estatus · Hey Dude</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* Layout: barra fija con pestañas → filtros en una fila → resumen (tarjetas + "qué se movió y de quién") → semanas → tabla por Sales Document con ficha desplegable */
@@ -928,13 +928,13 @@ table.main thead th{padding-top:7px;padding-bottom:7px}
 <div class="hero">
   <div class="hero-in">
     <div class="brand"><span class="logo-slot" id="logoSlot" aria-hidden="true"></span><span class="eyebrow">Supply Planning – Hey Dude México</span><a class="hdtop" href="compras-heydude.html">← Compras Hey Dude</a></div>
-    <h1>BI Compra <span>Hey Dude</span></h1>
+    <h1>Reporte de llegadas y estatus <span>Hey Dude</span></h1>
     <div class="stamp"><span class="dot"></span><span id="stamp"></span></div>
   </div>
 </div>
 <header class="top">
   <div class="cbar" id="cbar"><div class="cbar-in">
-    <span class="cb-logo" id="cbLogo"></span><b class="cb-t">BI Compra <span>Hey Dude</span></b>
+    <span class="cb-logo" id="cbLogo"></span><b class="cb-t">Reporte de llegadas y estatus <span>Hey Dude</span></b>
     <span class="cb-st" id="cbSt"></span>
     <div class="cb-fb" data-fb hidden></div>
   </div></div>
@@ -1071,7 +1071,7 @@ table.main thead th{padding-top:7px;padding-bottom:7px}
 
 <!-- ================= CÓMO SE CALCULA ================= -->
 <section id="v-calc" role="tabpanel" aria-labelledby="t-calc" hidden>
-  <div class="zone"><span class="zn">i</span><div><h2>Lineamientos</h2><span class="zs">Las reglas con las que se calcula y se publica todo lo que ves en BI Compra.</span></div></div>
+  <div class="zone"><span class="zn">i</span><div><h2>Lineamientos</h2><span class="zs">Las reglas con las que se calcula y se publica todo lo que ves en el Reporte de llegadas y estatus.</span></div></div>
 
 
 
@@ -1122,15 +1122,24 @@ window.BGTILE="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAACYCAAAAAAT7F5
   .hero.bh::before{background:var(--hero-img) right 2% center/auto 100% no-repeat !important;opacity:1 !important}
   .hero.bh::after{display:none !important}
 </style>
-<div id="hdLock" role="dialog" aria-label="Candado BI Compra Hey Dude"><div class="c">
+<div id="hdLock" role="dialog" aria-label="Candado Reporte de llegadas y estatus Hey Dude"><div class="c">
   <img class="lg" id="hdLg" alt="Hey Dude">
-  <h2>BI Compra Hey Dude</h2>
+  <h2>Reporte de llegadas y estatus · Hey Dude</h2>
   <p>Arribos, compra general y OTIF de Hey Dude. Escribe la contraseña de <b>Compras Crocs</b>.</p>
   <input id="hdPwd" type="password" autocomplete="off" placeholder="Contraseña" aria-label="Contraseña">
   <button class="b" id="hdGo" type="button">Abrir</button>
   <div class="e" id="hdErr" role="alert"></div>
   <a class="lk" href="compras-heydude.html">← Regresar a Compras Hey Dude</a>
-  <div class="adm"><button type="button" id="hdAdmT">Actualizar los datos (administrador)</button></div>
+  <div class="adm"><button type="button" id="hdSSt">Actualizar SS27 desde el Compra HYD (administrador)</button></div>
+  <div class="ap" id="hdSSp">
+    <ol><li>Escribe arriba la contraseña de Compras Crocs.</li><li>Elige el Excel del <b>Compra HYD</b> (el reporte completo o solo SS27).</li><li>Revisa los totales y dale <b>Guardar en SharePoint</b>: se guarda cifrado y todos lo ven al abrir el reporte. No se sube nada a GitHub.</li></ol>
+    <input type="file" id="hdSSf" accept=".xlsx,.xlsm,.xls">
+    <button class="b" id="hdSSgo" type="button">Revisar archivo</button>
+    <div id="hdSSr" style="margin-top:10px;font-size:13px;line-height:1.55"></div>
+    <button class="b" id="hdSSok" type="button" style="display:none;margin-top:8px">Guardar en SharePoint</button>
+    <div class="e" id="hdSSe"></div>
+  </div>
+  <div class="adm"><button type="button" id="hdAdmT">Actualizar la base completa · bi.bin (administrador)</button></div>
   <div class="ap" id="hdAdmP">
     <ol><li>Elige <b>datos_heydude.js o .txt</b> (te lo entrega Claude; nunca se sube a GitHub).</li><li>Escribe arriba la contraseña de Compras Crocs.</li><li>Se descarga <b>bi.bin</b>: súbelo dentro de la carpeta <b>heydude</b> del repo Portal-Supply.</li></ol>
     <input type="file" id="hdAdmF" accept=".js,.txt,text/plain,text/javascript">
@@ -1138,6 +1147,193 @@ window.BGTILE="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAACYCAAAAAAT7F5
     <div class="e" id="hdAdmE"></div>
   </div>
 </div></div>
+<script>
+/* ===== PORTAL SUPPLY HD · SS27 desde el Compra HYD (SharePoint) =====
+   La base (FH26, SS26 y lo fijo de SS27) viene en heydude/bi.bin. Lo que cambia de SS27 (estatus, fechas,
+   contenedor, referencia y comentarios) se carga desde el Excel "Compra HYD" con el botón de administrador,
+   se guarda cifrado en SharePoint (Compra 2027/Captura Hey Dude, archivos HYD_LLEG_SS27_v*.hyd) y se aplica
+   al abrir el reporte. Solo Hey Dude: no lee ni escribe nada de Crocs. */
+var LLEG = {
+  pfx: 'HYD_LLEG_SS27_',
+  bodd: 25,                                                    /* puerto → CEDIS: 20 de traslado + 5 de margen */
+  tot: { Vietnam: 65, China: 60, Cambodia: 75, Indonesia: 70 }, /* fábrica → CEDIS estándar Hey Dude SS27 */
+  flujo: {
+    guardar: 'https://defaulta6d59cf9013d4ffa81460e5ee3a2d3.0b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/26/workflows/888414e30dbc4b7cb9da3508e36f0dc8/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=FQd7y6pFNrbj4N6m3EP_it8nWxeIbbmrP0uyEAgDyxs',
+    leer:    'https://defaulta6d59cf9013d4ffa81460e5ee3a2d3.0b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/762e869df1c246b7bd417710ba453e1a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=D0S7ACbTrrpb2BOFAqSmUcTFfVXm6CPRLUtL0PDF2x0'
+  },
+  sheetjs: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+  cols: { sd:'sales document', pc:'purchase order number', mc:'material-color', d:'material description', ta:'grid value', obb:'estatus obb',
+          ps:'po', q:'validacion cantidad', ex:'exfactory date', o:'origen', ct:'contenedor', rf:'referencia', ee:'tiempo estimado de arribo',
+          e:'estatus', co:'comentarios', t:'temporada' },
+  oblig: ['sd','pc','mc','ta','q','ex','o','ct','rf','ee','e','co','t']
+};
+(function(){
+  var DIA = 864e5;
+  function low(s){ return String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,' '); }
+  /* fechas como número de día (UTC) para que no les afecte la zona horaria */
+  function dn(iso){ if(!iso) return null; var p = String(iso).split('-'); return Math.round(Date.UTC(+p[0], +p[1]-1, +p[2]) / DIA); }
+  function iso(n){ if(n==null) return ''; var d = new Date(n*DIA); return d.toISOString().slice(0,10); }
+  function dow(n){ return new Date(n*DIA).getUTCDay(); }
+  function domingo(n){ return n - dow(n); }
+  function wn(n){ var y = new Date(n*DIA).getUTCFullYear(), j = Math.round(Date.UTC(y,0,1)/DIA); return Math.floor(((n-j) + dow(j))/7) + 1; }
+  function fechaCelda(v){
+    if(v==null || v==='') return null;
+    if(typeof v === 'number') return iso(Math.round(v) - 25569);                     /* serial de Excel */
+    if(v instanceof Date) return iso(Math.round(Date.UTC(v.getFullYear(), v.getMonth(), v.getDate())/DIA));
+    var s = String(v).trim(), m;
+    if((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s))) return m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2);
+    if((m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(s))){ var y = m[3].length===2 ? '20'+m[3] : m[3]; return y+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2); }
+    return null;
+  }
+  function estd(s){ var x = low(s);
+    if(x.indexOf('cancel')===0 || x==='rejected') return 'Cancelado';
+    if(x==='sap') return 'SAP'; if(x.indexOf('adu')===0) return 'Aduana';
+    if(x.indexOf('tr')>=0 && x.indexOf('ns')>=0) return 'Tránsito';
+    if(x==='confirmed' || x==='origen') return 'Origen';
+    return String(s||'—'); }
+  function canalDe(po){ var p = String(po||'').toUpperCase();
+    if(p.indexOf('WLS-ECM-ETL')>=0) return 'Mixto';
+    if(p.indexOf('ECM')>=0 || p.indexOf('.COM')>=0) return 'Ecommerce';
+    if(p.indexOf('ETL')>=0 || p.indexOf('MELI')>=0) return 'Etail';
+    if(p.indexOf('WHL')>=0 || p.indexOf('WLS')>=0 || p.indexOf('SEARS')>=0 || p.indexOf(' PH')>=0) return 'Wholesale';
+    return '—'; }
+  function ventanaDe(po){ var m = /-(\d)V(M?)/.exec(String(po||'').toUpperCase()); return m ? m[1]+'V'+(m[2]?' M':'') : '—'; }
+  function txt(v){ return v==null ? '' : String(v).trim(); }
+  function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+
+  /* ---------- Excel → filas SS27 ---------- */
+  LLEG.leerExcel = function(wb){
+    var hoja = null, F = null, hr = -1, ix = null;
+    for(var s=0; s<wb.SheetNames.length && !hoja; s++){
+      var ws = wb.Sheets[wb.SheetNames[s]]; if(!ws || !ws['!ref']) continue;
+      var rg = XLSX.utils.decode_range(ws['!ref']); rg.s.r = 0; rg.s.c = 0; ws['!ref'] = XLSX.utils.encode_range(rg);
+      var A = XLSX.utils.sheet_to_json(ws, { header:1, raw:true, defval:null });
+      for(var r=0; r<Math.min(A.length, 15); r++){
+        var c = (A[r]||[]).map(low), m = {}, ok = true;
+        Object.keys(LLEG.cols).forEach(function(k){ m[k] = c.indexOf(LLEG.cols[k]); });
+        LLEG.oblig.forEach(function(k){ if(m[k] < 0) ok = false; });
+        if(ok){ hoja = wb.SheetNames[s]; F = A; hr = r; ix = m; break; }
+      }
+    }
+    if(!hoja) throw new Error('No encontré la hoja del Compra HYD: faltan columnas como "Sales Document", "Estatus" o "Tiempo Estimado de Arribo".');
+    var rows = [];
+    for(var r2=hr+1; r2<F.length; r2++){
+      var v = F[r2]; if(!v || v[ix.sd]==null || v[ix.sd]==='') continue;
+      if(txt(v[ix.t]).toUpperCase() !== 'SS27') continue;
+      var g = function(k){ return ix[k] >= 0 ? v[ix[k]] : null; };
+      rows.push([ txt(g('sd')), txt(g('pc')), txt(g('mc')), txt(g('ta')), txt(g('ps')), num(g('q')), fechaCelda(g('ex')), txt(g('o')),
+                  txt(g('ct')), txt(g('rf')), fechaCelda(g('ee')), txt(g('e')), txt(g('co')), txt(g('obb')), txt(g('d')) ]);
+    }
+    if(!rows.length) throw new Error('La hoja "'+hoja+'" no tiene renglones con TEMPORADA = SS27.');
+    return { hoja:hoja, rows:rows };
+  };
+  LLEG.resumen = function(rows){
+    var R = { filas:rows.length, pares:0, est:{}, mc:{}, sinFecha:0 };
+    rows.forEach(function(x){ var e = x[13]==='Rejected' ? 'Rejected' : estd(x[11]); R.pares += x[5]; R.est[e] = (R.est[e]||0) + x[5]; R.mc[x[2]] = 1; if(!x[10] && e!=='Cancelado' && e!=='Rejected') R.sinFecha += x[5]; });
+    R.mc = Object.keys(R.mc).length; return R;
+  };
+
+  /* ---------- aplicar al reporte (mismo cálculo que el armado de bi.bin) ---------- */
+  var RAW = { qty:1, fase:1, d_fab:1, d_car:1, d_tr:1, etad:1, d_pu:1 };
+  var NEG = { Ecommerce:'ECM', Etail:'ETL', Wholesale:'WHL', Mixto:'MIX' };
+  LLEG.aplicar = function(P){
+    var D = window.D, HX = window.HX, n = D.n, cols = D.cols, filas = [], i, c;
+    for(i=0; i<n; i++){ var o = {}; for(var k=0; k<cols.length; k++){ c = cols[k]; o[c] = RAW[c] ? D.enc[c][i] : D.dicts[c][D.enc[c][i]]; } filas.push(o); }
+    var base = {}, otras = [];
+    filas.forEach(function(f){ if(f.Temporada==='SS27') base[f.sd+'|'+f.SKU+'|'+f.pon] = f; else otras.push(f); });
+    var B = LLEG.bodd, TR = {}, s = 0, nn = 0;
+    Object.keys(LLEG.tot).forEach(function(o){ TR[o] = LLEG.tot[o] - B; s += TR[o]; nn++; });
+    var av = s/nn, fl = Math.floor(av), TRGEN = (av - fl === 0.5) ? (fl % 2 === 0 ? fl : fl + 1) : Math.round(av);   /* redondeo igual que el armado de bi.bin */
+    var nuevas = P.rows.map(function(x){
+      var sd = x[0], pc = x[1], mc = x[2], ta = x[3], ps = x[4], q = x[5], exf = dn(x[6]), o = x[7], ct = x[8], rf = x[9], ee = dn(x[10]), co = x[12];
+      var st = x[13]==='Rejected' ? 'Cancelado' : estd(x[11]);
+      var sku = mc+'-'+ta, b = base[sd+'|'+sku+'|'+pc] || {};
+      var vent = dn(b.vent), oo = TR[o]!=null ? o : '';
+      var eta = (st==='Tránsito' || st==='Aduana') && ee!=null ? ee - B : null;
+      var estado, eact, fase;
+      if(st==='Cancelado'){ estado = 'Cancelado / rechazado'; eact = 'Rejected'; fase = -2; }
+      else if(st==='SAP'){ estado = 'Recibido en Cedis'; eact = 'SAP'; fase = 1; }
+      else if(st==='Aduana'){ estado = 'En aduana'; eact = 'Aduana'; fase = eta!=null ? 3 : (/retenid/i.test(co) ? -1 : 1); }
+      else if(st==='Tránsito'){ estado = 'En tránsito'; eact = 'En Transito'; fase = eta!=null ? 3 : 1; }
+      else { var listo = !!rf; estado = listo ? 'Listo en origen' : (exf!=null ? 'Confirmado en fábrica' : 'Por confirmar'); eact = listo ? 'Origen' : 'Confirmed'; fase = exf!=null ? 1 : (vent!=null ? 0 : -1); }
+      var etad = oo ? TR[oo] : TRGEN;
+      var plan = vent!=null ? vent + (oo ? TR[oo] : TRGEN) + B : null;
+      var farr = st==='SAP' ? ee : null, bod;
+      if(st==='SAP') bod = farr;
+      else if(fase===-2 || fase===-1) bod = null;
+      else if(fase===3) bod = domingo(eta + B);
+      else if(fase===1 && exf!=null) bod = domingo(exf + etad + B);
+      else if(vent!=null) bod = domingo(vent + TRGEN + B);
+      else bod = null;
+      var csd = dn(b.csd), hx = b.exf1_src==='OB';
+      var canal = canalDe(pc), key = sd || ('PO '+pc+'-'+ps);
+      return { key:key, sd:sd, pon:pc, Temporada:'SS27', Ventana:ventanaDe(pc), canal:canal, Negocio:NEG[canal]||'', Cliente:'',
+        Container: (ct==='LCL' || ct==='Pendiente' || ct==='#N/A') ? '' : ct, SKU:sku, UPC:b.UPC||'', 'Material Description': x[14] || b['Material Description'] || '',
+        'Grid Value':ta, 'Material Group': b['Material Group'] || 'FOOTWEAR', 'PO Number':ps, estado:estado, 'Estatus Actualizado':eact, Origin:o,
+        Comentarios:co, lic:'', sp_mes:b.sp_mes||'', sp_hist:b.sp_hist||'',
+        'Semana Arribo Original': plan!=null ? String(wn(plan)) : '', 'Semana arribo Actualizada': bod!=null ? String(wn(bod)) : '',
+        'Fecha ventana':iso(vent), 'Original Request Date':iso(vent), 'ExFact Date':iso(exf), csd:iso(csd), ETA:iso(eta), eta_vig:iso(eta),
+        bod:iso(bod), plan:iso(plan), farr:iso(farr), qty:q, fase:fase,
+        d_fab: (exf!=null && vent!=null && fase!==-2) ? exf - vent : null, d_car: (csd!=null && exf!=null) ? csd - exf : null,
+        d_tr: (fase===3 && eta!=null && exf!=null) ? eta - (exf + etad) : null, etad:etad, cls: b.cls || 'Sin info LL', vent:iso(vent),
+        exf_src: exf!=null ? 'OB' : '', pu:'', d_pu:null, vent_src: vent!=null ? 'b' : '',
+        exf1: hx ? b.exf1 : iso(exf), exf1_src: hx ? 'OB' : (exf!=null ? 'actual' : ''),
+        _s: b._s || 'Sin dato', _g: b._g || 'Sin dato', _mc: mc };
+    });
+    nuevas.forEach(function(f){ if(!HX[f.key]) HX[f.key] = { c:null, e:[], v:[] }; });
+    var L = otras.concat(nuevas), enc = {}, dicts = {};
+    cols.forEach(function(c){
+      if(RAW[c]){ enc[c] = L.map(function(l){ return l[c]==null ? null : l[c]; }); return; }
+      var vals = {}; L.forEach(function(l){ l[c] = l[c]==null ? '' : String(l[c]); vals[l[c]] = 1; });
+      var arr = Object.keys(vals).sort(), m = {}; arr.forEach(function(v,j){ m[v] = j; });
+      dicts[c] = arr; enc[c] = L.map(function(l){ return m[l[c]]; });
+    });
+    var SEP = '\u0001', cube = {}, sg = {}, mat = {};
+    L.forEach(function(l){
+      var k1 = [l.Temporada, l.canal, l['Material Group'], l.estado, l['Estatus Actualizado'], l.Ventana, l.cls].join(SEP);
+      (cube[k1] = cube[k1] || [0,0]); cube[k1][0] += l.qty; cube[k1][1] += 1;
+      var k2 = [l.Temporada, l.canal, l['Material Group'], l._s, l._g, l.Ventana, l['Estatus Actualizado'], l.cls].join(SEP); sg[k2] = (sg[k2]||0) + l.qty;
+      var k3 = [l._mc, l['Material Description'], l.Temporada, l.canal, l['Material Group']].join(SEP); mat[k3] = (mat[k3]||0) + l.qty;
+    });
+    var corteAnt = D.corte;
+    D.n = L.length; D.enc = enc; D.dicts = dicts;
+    D.cube = Object.keys(cube).sort().map(function(k){ var p = k.split(SEP); return [p[0],p[1],p[2],p[3],cube[k][0],cube[k][1],p[4],p[5],p[6]]; });
+    D.sg = Object.keys(sg).sort().map(function(k){ var p = k.split(SEP); return [p[0],p[1],p[2],p[3],p[4],sg[k],p[5],p[6],p[7]]; });
+    D.mat = Object.keys(mat).sort().map(function(k){ var p = k.split(SEP); return [p[0],p[1],p[2],p[3],p[4],mat[k]]; });
+    D.totales = { lineas:L.length, piezas:L.reduce(function(a,l){ return a + l.qty; }, 0) };
+    D.bodd = B; D.tr = TR; D.trgen = TRGEN;
+    D.hoy = P.hoy || D.hoy; D.corte = P.corte || D.corte;
+    D.cambios = { base:corteAnt, al:D.corte, sem:[], sap:[], nue:[] };
+    D.fwd = 'Compra_HYD_LLEGADASBI.xlsx (pestaña Compra HYD) · SharePoint';
+    return D;
+  };
+
+  /* ---------- SharePoint ---------- */
+  function b64(u8){ var s = '', k = 0x8000; for(var i=0; i<u8.length; i+=k) s += String.fromCharCode.apply(null, u8.subarray(i, i+k)); return btoa(s); }
+  function deB64(s){ var b = atob(s), u = new Uint8Array(b.length); for(var i=0; i<b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function post(url, body){ return fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) })
+    .then(function(r){ if(!r.ok) throw new Error('SharePoint respondió '+r.status); return r.text(); }); }
+  LLEG.ultimo = function(descifrar, pwd){
+    return post(LLEG.flujo.leer, {}).then(function(t){
+      var arr = []; try{ arr = JSON.parse(t || '[]'); }catch(e){ arr = []; }
+      arr = (Array.isArray(arr) ? arr : []).filter(function(f){ return f && f.name && String(f.name).indexOf(LLEG.pfx)===0 && f.contentBase64; })
+        .sort(function(a,b){ return String(b.name).localeCompare(String(a.name)); });
+      if(!arr.length) return null;
+      return descifrar(deB64(arr[0].contentBase64).buffer, pwd).then(function(txt){ var P = JSON.parse(txt); P._nombre = arr[0].name; return P; });
+    });
+  };
+  LLEG.guardar = function(cifrar, pwd, P){
+    var z = function(n){ return (n<10?'0':'')+n; }, d = new Date();
+    var nombre = LLEG.pfx+'v'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.hyd';
+    return cifrar(JSON.stringify(P), pwd).then(function(u8){ return post(LLEG.flujo.guardar, { filename:nombre, contentBase64:b64(u8) }); }).then(function(){ return nombre; });
+  };
+  LLEG.cargarSheetJS = function(){
+    if(window.XLSX) return Promise.resolve();
+    return new Promise(function(ok, no){ var s = document.createElement('script'); s.src = LLEG.sheetjs; s.onload = ok; s.onerror = function(){ no(new Error('No se pudo cargar el lector de Excel')); }; document.head.appendChild(s); });
+  };
+  LLEG._fechas = { dn:dn, iso:iso, wn:wn, domingo:domingo };
+})();
+</script>
 <script>
 /* PORTAL SUPPLY HD · candado: pide la entrada del Portal y la contraseña de Compras Crocs (solo su huella, nunca el texto) */
 (function(){
@@ -1161,8 +1357,14 @@ window.BGTILE="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAACYCAAAAAAT7F5
     $('hdGo').disabled=true; $('hdGo').textContent='Abriendo…';
     try{
       var r=await fetch(CFG.bin,{cache:'no-cache'}); if(!r.ok) throw new Error('Todavía no está heydude/bi.bin en el repo ('+r.status+')');
-      correr(await descifrar(await r.arrayBuffer(),p)); $('hdPwd').value='';
+      correr(await descifrar(await r.arrayBuffer(),p));
+      var aviso='';
+      try{ $('hdGo').textContent='Leyendo SS27 de SharePoint…'; var P=await LLEG.ultimo(descifrar,p); if(P) LLEG.aplicar(P); else aviso='Todavía no hay una carga de SS27 en SharePoint: se muestra el corte base.'; }
+      catch(e){ aviso='No se pudo leer SharePoint ('+e.message+'): se muestra el corte base '+(window.D&&window.D.corte||'')+'.'; }
+      try{ var hoy=new Date(); window.D.hoy=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0'); }catch(e){}
+      $('hdPwd').value='';
       document.documentElement.classList.remove('hdl');
+      if(aviso){ var av=document.createElement('div'); av.setAttribute('role','status'); av.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9998;background:#2F2F2F;color:#fff;font:13px/1.45 "IBM Plex Sans",system-ui,sans-serif;padding:10px 16px;border-radius:12px;max-width:min(560px,92vw);box-shadow:0 12px 30px -12px rgba(0,0,0,.6)'; av.textContent=aviso; document.body.appendChild(av); setTimeout(function(){ av.remove(); },9000); }
       document.querySelectorAll('script[type="text/x-bi"]').forEach(function(x){ correr(x.textContent); });
     }catch(e){ $('hdErr').textContent=e.message; $('hdGo').disabled=false; $('hdGo').textContent='Abrir'; }
   }
@@ -1176,6 +1378,32 @@ window.BGTILE="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAACYCAAAAAAT7F5
       var b=await cifrar(t,p); var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([b],{type:'application/octet-stream'})); a.download='bi.bin'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000);
       $('hdAdmE').style.color='#2F7D4F'; $('hdAdmE').textContent='Listo: se descargó bi.bin ('+b.length.toLocaleString('es-MX')+' bytes). Súbelo a la carpeta heydude.';
     }catch(e){ $('hdAdmE').textContent=e.message; }
+  };
+  var SSP=null;
+  $('hdSSt').onclick=function(){ $('hdSSp').classList.toggle('on'); };
+  $('hdSSgo').onclick=async function(){
+    var f=$('hdSSf').files[0], p=$('hdPwd').value; SSP=null; $('hdSSok').style.display='none'; $('hdSSr').innerHTML=''; $('hdSSe').style.color=''; $('hdSSe').textContent='';
+    if(!ok(p)){ $('hdSSe').textContent='Escribe arriba la contraseña de Compras Crocs (la correcta)'; return; }
+    if(!f){ $('hdSSe').textContent='Elige el Excel del Compra HYD'; return; }
+    try{
+      $('hdSSgo').disabled=true; $('hdSSgo').textContent='Leyendo…';
+      await LLEG.cargarSheetJS();
+      var wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:false});
+      var X=LLEG.leerExcel(wb), R=LLEG.resumen(X.rows), fm=function(n){ return Math.round(n).toLocaleString('es-MX'); };
+      var est=Object.keys(R.est).map(function(k){ return '<li>'+k+': <b>'+fm(R.est[k])+'</b> pares</li>'; }).join('');
+      $('hdSSr').innerHTML='<b>'+f.name+'</b> · hoja "'+X.hoja+'"<br>SS27: <b>'+fm(R.pares)+'</b> pares · '+fm(R.filas)+' renglones · '+R.mc+' modelos-color<ul style="margin:4px 0;padding-left:18px">'+est+'</ul>'+(R.sinFecha?'<span style="color:#A63A2B">Sin fecha de arribo: '+fm(R.sinFecha)+' pares</span>':'');
+      var d=new Date(), MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+      SSP={ v:1, archivo:f.name, hoja:X.hoja, cargado:d.toISOString(), corte:'Compra HYD · '+d.getDate()+' '+MES[d.getMonth()]+' '+d.getFullYear()+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'), resumen:R, rows:X.rows };
+      $('hdSSok').style.display='';
+    }catch(e){ $('hdSSe').textContent=e.message; }
+    $('hdSSgo').disabled=false; $('hdSSgo').textContent='Revisar archivo';
+  };
+  $('hdSSok').onclick=async function(){
+    var p=$('hdPwd').value; if(!SSP || !ok(p)) return;
+    $('hdSSok').disabled=true; $('hdSSok').textContent='Guardando…'; $('hdSSe').style.color=''; $('hdSSe').textContent='';
+    try{ var nom=await LLEG.guardar(cifrar,p,SSP); $('hdSSe').style.color='#2F7D4F'; $('hdSSe').textContent='Listo: se guardó '+nom+' en SharePoint. Dale "Abrir" para verlo.'; $('hdSSok').style.display='none'; }
+    catch(e){ $('hdSSe').textContent='No se pudo guardar en SharePoint: '+e.message+'. Vuelve a intentar.'; }
+    $('hdSSok').disabled=false; $('hdSSok').textContent='Guardar en SharePoint';
   };
   setTimeout(function(){ $('hdPwd').focus(); },60);
 })();
