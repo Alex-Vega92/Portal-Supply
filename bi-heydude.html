@@ -1155,7 +1155,6 @@ window.BGTILE="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAACYCAAAAAAT7F5
    al abrir el reporte. Solo Hey Dude: no lee ni escribe nada de Crocs. */
 var LLEG = {
   pfx: 'HYD_LLEG_SS27_',
-  pfxCompra: 'HYD_FH27_',                                      /* compra cerrada en Proceso Compra (Compras Hey Dude) */
   bodd: 25,                                                    /* puerto → CEDIS: 20 de traslado + 5 de margen */
   tot: { Vietnam: 65, China: 60, Cambodia: 75, Indonesia: 70 }, /* fábrica → CEDIS estándar Hey Dude SS27 */
   flujo: {
@@ -1237,16 +1236,15 @@ var LLEG = {
   /* ---------- aplicar al reporte (mismo cálculo que el armado de bi.bin) ---------- */
   var RAW = { qty:1, fase:1, d_fab:1, d_car:1, d_tr:1, etad:1, d_pu:1 };
   var NEG = { Ecommerce:'ECM', Etail:'ETL', Wholesale:'WHL', Mixto:'MIX' };
-  LLEG.aplicar = function(P, F){
+  LLEG.aplicar = function(P){
     var D = window.D, HX = window.HX, n = D.n, cols = D.cols, filas = [], i, c;
     for(i=0; i<n; i++){ var o = {}; for(var k=0; k<cols.length; k++){ c = cols[k]; o[c] = RAW[c] ? D.enc[c][i] : D.dicts[c][D.enc[c][i]]; } filas.push(o); }
     var base = {}, otras = [];
-    var tF = F ? (F.temporada || 'FH27') : null;
-    filas.forEach(function(f){ if(P && f.Temporada==='SS27') base[f.sd+'|'+f.SKU+'|'+f.pon] = f; else if(tF && f.Temporada===tF) return; else otras.push(f); });
+    filas.forEach(function(f){ if(f.Temporada==='SS27') base[f.sd+'|'+f.SKU+'|'+f.pon] = f; else otras.push(f); });
     var B = LLEG.bodd, TR = {}, s = 0, nn = 0;
     Object.keys(LLEG.tot).forEach(function(o){ TR[o] = LLEG.tot[o] - B; s += TR[o]; nn++; });
     var av = s/nn, fl = Math.floor(av), TRGEN = (av - fl === 0.5) ? (fl % 2 === 0 ? fl : fl + 1) : Math.round(av);   /* redondeo igual que el armado de bi.bin */
-    var nuevas = (P ? P.rows : []).map(function(x){
+    var nuevas = P.rows.map(function(x){
       var sd = x[0], pc = x[1], mc = x[2], ta = x[3], ps = x[4], q = x[5], exf = dn(x[6]), o = x[7], ct = x[8], rf = x[9], ee = dn(x[10]), co = x[12];
       var st = x[13]==='Rejected' ? 'Cancelado' : estd(x[11]);
       var sku = mc+'-'+ta, b = base[sd+'|'+sku+'|'+pc] || {};
@@ -1282,23 +1280,6 @@ var LLEG = {
         exf1: hx ? b.exf1 : iso(exf), exf1_src: hx ? 'OB' : (exf!=null ? 'actual' : ''),
         _s: b._s || 'Sin dato', _g: b._g || 'Sin dato', _mc: mc };
     });
-    if(F && F.RES && F.RES.L){   /* compra cerrada en Proceso Compra: entra como Colocado hasta que llegue el OOB */
-      var R = F.RES, SAPm = {}, ELAm = {}, CAN = { ECM:'Ecommerce', ETL:'Etail', WHL:'Wholesale', BLK:'Bulk' }, NEG2 = { Ecommerce:'ECM', Etail:'ETL', Wholesale:'WHL', Bulk:'BLK' };
-      (R.sap ? R.sap.rows : []).forEach(function(r){ SAPm[r[0]+'|'+r[1]+'|'+r[2]] = r; });
-      (R.ela ? R.ela.rows : []).forEach(function(r){ ELAm[r[0]+'|'+r[1]] = r; });
-      R.L.forEach(function(l){ if(!l.carga) return;
-        var sku = String(l.skuE||''), sz = sku.indexOf(l.mc)===0 ? sku.slice(l.mc.length).replace(/^-/,'') : l.sz, s = SAPm[l.po+'|'+l.mc+'|'+sz], e = ELAm[l.po+'|'+sku];
-        var vent = dn((s && s[5]) || (e && e[3]) || null), plan = vent!=null ? vent + TRGEN + B : null, bod = vent!=null ? domingo(vent + TRGEN + B) : null;
-        var canal = CAN[l.canal] || canalDe(l.po), sd = (s && s[4]) || '', co = String(l.co||'');
-        nuevas.push({ key: sd || ('PO '+l.po), sd:sd, pon:l.po, Temporada:tF, Ventana:ventanaDe(l.po), canal:canal, Negocio:NEG2[canal]||'', Cliente:'', Container:'', SKU:l.mc+'-'+sz, UPC:l.upcE||'',
-          'Material Description':l.d||'', 'Grid Value':sz, 'Material Group':'FOOTWEAR', 'PO Number':'', estado:'Por confirmar', 'Estatus Actualizado':'Colocado', Origin:'',
-          Comentarios:'Colocado en Elastic'+(e && e[4] ? ' (orden #'+e[4]+')' : '')+(sd ? ' · pedido SAP '+sd : '')+' · se confirma con el OOB', lic:'', sp_mes:'', sp_hist:'',
-          'Semana Arribo Original': plan!=null ? String(wn(plan)) : '', 'Semana arribo Actualizada': bod!=null ? String(wn(bod)) : '',
-          'Fecha ventana':iso(vent), 'Original Request Date':iso(vent), 'ExFact Date':'', csd:'', ETA:'', eta_vig:'', bod:iso(bod), plan:iso(plan), farr:'', qty:l.q,
-          fase: vent!=null ? 0 : -1, d_fab:null, d_car:null, d_tr:null, etad:TRGEN, cls: /npi/i.test(co) ? 'NPI' : (/^co$|carry/i.test(co) ? 'Carry Over' : 'Sin info LL'), vent:iso(vent),
-          exf_src:'', pu:'', d_pu:null, vent_src: vent!=null ? 'b' : '', exf1:'', exf1_src:'', _s:l.sil||'Sin dato', _g:l.grp||'Sin dato', _mc:l.mc });
-      });
-    }
     nuevas.forEach(function(f){ if(!HX[f.key]) HX[f.key] = { c:null, e:[], v:[] }; });
     var L = otras.concat(nuevas), enc = {}, dicts = {};
     cols.forEach(function(c){
@@ -1321,33 +1302,35 @@ var LLEG = {
     D.mat = Object.keys(mat).sort().map(function(k){ var p = k.split(SEP); return [p[0],p[1],p[2],p[3],p[4],mat[k]]; });
     D.totales = { lineas:L.length, piezas:L.reduce(function(a,l){ return a + l.qty; }, 0) };
     D.bodd = B; D.tr = TR; D.trgen = TRGEN;
-    if(P){ D.hoy = P.hoy || D.hoy; D.corte = P.corte || D.corte;
-      D.cambios = { base:corteAnt, al:D.corte, sem:[], sap:[], nue:[] };
-      D.fwd = 'Compra_HYD_LLEGADASBI.xlsx (pestaña Compra HYD) · SharePoint'; }
+    D.hoy = P.hoy || D.hoy; D.corte = P.corte || D.corte;
+    D.cambios = { base:corteAnt, al:D.corte, sem:[], sap:[], nue:[] };
+    D.fwd = 'Compra_HYD_LLEGADASBI.xlsx (pestaña Compra HYD) · SharePoint';
     return D;
   };
 
   /* ---------- SharePoint ---------- */
   function b64(u8){ var s = '', k = 0x8000; for(var i=0; i<u8.length; i+=k) s += String.fromCharCode.apply(null, u8.subarray(i, i+k)); return btoa(s); }
   function deB64(s){ var b = atob(s), u = new Uint8Array(b.length); for(var i=0; i<b.length; i++) u[i] = b.charCodeAt(i); return u; }
-  function post(url, body){ return fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) })
-    .then(function(r){ if(!r.ok) throw new Error('SharePoint respondió '+r.status); return r.text(); }); }
+  /* PORTAL SUPPLY · clave de flujos (08-dic-2026): huella de la contraseña en cada llamada; el flujo la valida. */
+  function claveFlujo(p){ var t = 'PS-FLUJOS|' + String(p||'').toUpperCase().replace(/\s+/g,'');
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function(b){
+      return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
+  function post(url, body, pwd){ return claveFlujo(pwd).then(function(k){ var b = {}; Object.keys(body||{}).forEach(function(x){ b[x] = body[x]; }); b.clave = k;
+      return fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(b) }); })
+    .then(function(r){ if(r.status===401) throw new Error('SharePoint rechazó la clave (401)'); if(!r.ok) throw new Error('SharePoint respondió '+r.status); return r.text(); }); }
   LLEG.ultimo = function(descifrar, pwd){
-    return post(LLEG.flujo.leer, {}).then(function(t){
+    return post(LLEG.flujo.leer, {}, pwd).then(function(t){
       var arr = []; try{ arr = JSON.parse(t || '[]'); }catch(e){ arr = []; }
-      arr = Array.isArray(arr) ? arr : [];
-      var desc = function(a,b){ return String(b.name).localeCompare(String(a.name)); };
-      var ss = arr.filter(function(f){ return f && f.name && String(f.name).indexOf(LLEG.pfx)===0 && f.contentBase64; }).sort(desc);
-      var cp = arr.filter(function(f){ return f && f.name && String(f.name).indexOf(LLEG.pfxCompra)===0 && /_v\d{8}-\d{6}/.test(f.name) && f.contentBase64; }).sort(desc);
-      var dec = function(f){ return descifrar(deB64(f.contentBase64).buffer, pwd).then(function(txt){ var o = JSON.parse(txt); o._nombre = f.name; return o; }); };
-      return Promise.all([ ss.length ? dec(ss[0]) : null, cp.length ? dec(cp[0]).catch(function(){ return null; }) : null ])
-        .then(function(x){ return { P:x[0], F:(x[1] && x[1].estado==='cerrada') ? x[1] : null }; });
+      arr = (Array.isArray(arr) ? arr : []).filter(function(f){ return f && f.name && String(f.name).indexOf(LLEG.pfx)===0 && f.contentBase64; })
+        .sort(function(a,b){ return String(b.name).localeCompare(String(a.name)); });
+      if(!arr.length) return null;
+      return descifrar(deB64(arr[0].contentBase64).buffer, pwd).then(function(txt){ var P = JSON.parse(txt); P._nombre = arr[0].name; return P; });
     });
   };
   LLEG.guardar = function(cifrar, pwd, P){
     var z = function(n){ return (n<10?'0':'')+n; }, d = new Date();
     var nombre = LLEG.pfx+'v'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.hyd';
-    return cifrar(JSON.stringify(P), pwd).then(function(u8){ return post(LLEG.flujo.guardar, { filename:nombre, contentBase64:b64(u8) }); }).then(function(){ return nombre; });
+    return cifrar(JSON.stringify(P), pwd).then(function(u8){ return post(LLEG.flujo.guardar, { filename:nombre, contentBase64:b64(u8) }, pwd); }).then(function(){ return nombre; });
   };
   LLEG.cargarSheetJS = function(){
     if(window.XLSX) return Promise.resolve();
@@ -1381,7 +1364,7 @@ var LLEG = {
       var r=await fetch(CFG.bin,{cache:'no-cache'}); if(!r.ok) throw new Error('Todavía no está heydude/bi.bin en el repo ('+r.status+')');
       correr(await descifrar(await r.arrayBuffer(),p));
       var aviso='';
-      try{ $('hdGo').textContent='Leyendo SharePoint…'; var RS=await LLEG.ultimo(descifrar,p); if(RS.P || RS.F) LLEG.aplicar(RS.P, RS.F); if(!RS.P) aviso='Todavía no hay una carga de SS27 en SharePoint: se muestra el corte base.'; }
+      try{ $('hdGo').textContent='Leyendo SS27 de SharePoint…'; var P=await LLEG.ultimo(descifrar,p); if(P) LLEG.aplicar(P); else aviso='Todavía no hay una carga de SS27 en SharePoint: se muestra el corte base.'; }
       catch(e){ aviso='No se pudo leer SharePoint ('+e.message+'): se muestra el corte base '+(window.D&&window.D.corte||'')+'.'; }
       try{ var hoy=new Date(); window.D.hoy=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0'); }catch(e){}
       $('hdPwd').value='';

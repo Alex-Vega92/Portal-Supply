@@ -815,7 +815,7 @@
 <script>
 /* =================== CONFIG =================== */
 var CONFIG = {
-  version: 'v1.14 · 08-dic-2026',
+  version: 'v1.13 · 07-dic-2026',
   fh27: 'heydude/fh27.bin',   /* Line List, PreForm y fotos FH27, cifrados con la contraseña de Compras Crocs */
   iter: 250000, accHash: 'c5aa0ddbec3700e8',
   fotos: 'consulta/fotos_heydude.json',
@@ -1223,7 +1223,6 @@ var CONFIG = {
       if(!r.ok) throw new Error('Todavía no está heydude/seguimiento.bin en el repo ('+r.status+')');
       S = await descifrar(await r.arrayBuffer(), p);
       prep(); H.pwd = p; $('lkPwd').value = '';
-      try{ if(window.FHC && window.FHC.cerrada){ var oc = await window.FHC.cerrada(); if(oc) agregarCerrada(oc); } }catch(e){ console.warn('Compra cerrada de SharePoint:', e); }
       if(window.HYDmarcar) window.HYDmarcar('#hSegC .hm-acc');
       await H.listo(); abrir(destino);
     }catch(e){ await H.listo(); $('lkErr').textContent = e.pwd ? 'La contraseña no abre este archivo' : e.message; }
@@ -1251,23 +1250,6 @@ var CONFIG = {
 
   /* ---------- Preparación ---------- */
   var TEMPS = ['SS27','FH26','SS26'];
-  /* Compra cerrada en Proceso Compra (SharePoint) → Compra consolidada */
-  function agregarCerrada(o){
-    var t = o.temporada || 'FH27', R = o.RES; if(!R || !R.L || S.compra.some(function(r){ return r.t===t; })) return;
-    var SAPm = {}, ELAm = {}, CAN = { ECM:'Ecommerce', ETL:'Etail', WHL:'Wholesale', BLK:'Bulk' }, col = 0, can = 0;
-    (R.sap ? R.sap.rows : []).forEach(function(r){ SAPm[r[0]+'|'+r[1]+'|'+r[2]] = r; });
-    (R.ela ? R.ela.rows : []).forEach(function(r){ ELAm[r[0]+'|'+r[1]] = r; });
-    R.L.forEach(function(l){
-      if(!l.carga){ can += l.q; return; }
-      var sku = String(l.skuE||''), sz = sku.indexOf(l.mc)===0 ? sku.slice(l.mc.length).replace(/^-/,'') : l.sz, s = SAPm[l.po+'|'+l.mc+'|'+sz], e = ELAm[l.po+'|'+sku];
-      var m = /-(\d)V/.exec(l.po||''), r = { t:t, v:m ? m[1]+'V' : '—', pc:l.po, c:CAN[l.canal] || l.canal, mc:l.mc, d:l.d, ta:sz, sku:sku, upc:l.upcE||'', q:l.q,
-        fr:(s && s[5]) || (e && e[3]) || '', en:'Colocado'+(e && e[4] ? ' · Elastic #'+e[4] : '')+(s && s[4] ? ' · SAP '+s[4] : '') };
-      r._s = [r.pc, r.mc, r.sku, r.upc, r.d, r.en].join(' | ').toLowerCase(); S.compra.push(r); col += l.q;
-    });
-    S.resumen[t] = { colocado:col, cancelado:can, motivo:'No se cargó en Elastic' };
-    if(S.transito && !S.transito[t]) S.transito[t] = S.transito.SS27;
-    if(TEMPS.indexOf(t) < 0) TEMPS.unshift(t); C.t = t;
-  }
   function prep(){
     S.compra = S.compra.map(function(r){ return { t:r[0], v:r[1], pc:r[2], c:r[3], mc:r[4], d:r[5], ta:r[6], sku:r[7], upc:r[8], q:r[9], fr:r[10], en:r[11] }; });
     S.compra.forEach(function(r){ r._s = [r.pc, r.mc, r.sku, r.upc, r.d].join(' | ').toLowerCase(); });
@@ -1594,7 +1576,7 @@ var CONFIG = {
 
   /* ---------- Estado ---------- */
   var ARCH = null;
-  var ELA_ULT = null, SAP_ULT = null;
+  var ELA_ULT = null;
   var ACU = null, CATS = {}, RES = null, PF = null, fEst = 'x', lista = [], mostr = 0, PAG = 100, pane = 'res';
   var EST = {
     ok:  { t:'OK', c:'#1E7B45', carga:true },
@@ -1771,7 +1753,7 @@ var CONFIG = {
     L.forEach(function(l){ if(!l.carga) return; var k = l.po+'|'+l.cat, t = T[k] || (T[k] = { k:k, po:l.po, canal:l.canal, cat:l.cat, filas:{}, q:0 }); t.filas[l.ci] = (t.filas[l.ci]||0) + l.q; t.q += l.q; });
     var vent = h.vent.filter(function(v){ return v.canal; });
     RES = { L:L, pos:pos, T:T, totAcu:vent.reduce(function(a,v){ return a+v.pares; },0), hoja:h.sheet, file:ACU.file, at:new Date() };
-    if(ELA_ULT) RES.ela = ELA_ULT; if(SAP_ULT) RES.sap = SAP_ULT;   /* el export de Elastic sigue valiendo contra la nueva validación */
+    if(ELA_ULT) RES.ela = ELA_ULT;   /* el export de Elastic sigue valiendo contra la nueva validación */
     var cur = foto_(L, ACU.file, h.sheet), ult = lsGet(CAPCFG.lsUlt);
     if(ult && ult.m && ult.firma !== cur.firma){ lsSet(CAPCFG.lsAnt, ult); }
     lsSet(CAPCFG.lsUlt, cur);
@@ -1809,8 +1791,15 @@ var CONFIG = {
   var SP = { estado:'off', at:null, msg:'', vers:[], ult:null, cargado:false, pend:null };
   function b64(u8){ var s = '', i, n = 0x8000; for(i=0;i<u8.length;i+=n) s += String.fromCharCode.apply(null, u8.subarray(i, i+n)); return btoa(s); }
   function unb64(t){ var b = atob(t), u = new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i] = b.charCodeAt(i); return u.buffer; }
+  /* PORTAL SUPPLY · clave de flujos (08-dic-2026): cada llamada a Power Automate lleva una huella de la contraseña de Compras.
+     El flujo la compara con la suya; sin la contraseña correcta, el flujo no hace nada. La contraseña nunca sale del navegador. */
+  function claveFlujo(p){ var t = 'PS-FLUJOS|' + String(p||'').toUpperCase().replace(/\s+/g,'');
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function(b){
+      return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
   function spPost(url, body){
-    return fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) }).then(function(r){
+    return claveFlujo(H.pwd).then(function(k){ var b = {}; Object.keys(body||{}).forEach(function(x){ b[x] = body[x]; }); b.clave = k;
+      return fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(b) }); }).then(function(r){
+      if(r.status===401) throw new Error('SharePoint rechazó la clave (401)');
       if(!r.ok) throw new Error('SharePoint respondió '+r.status); return r.text(); });
   }
   function stamp(d){ var z = function(n){ return (n<10?'0':'')+n; }; return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds()); }
@@ -1835,7 +1824,7 @@ var CONFIG = {
   }
   function firma(R){ return foto_(R.L, '', '').firma + '|' + R.L.map(function(l){ return l.est+(l.cat||''); }).join(''); }
   function restaurar(o){
-    RES = o.RES; RES.at = o.RES.at; if(RES.ela) ELA_ULT = RES.ela; if(RES.sap) SAP_ULT = RES.sap; ARCH = o.estado==='cerrada' ? { estado:'cerrada', archivado:o.at } : null;
+    RES = o.RES; RES.at = o.RES.at; if(RES.ela) ELA_ULT = RES.ela; ARCH = o.estado==='cerrada' ? { estado:'cerrada', archivado:o.at } : null;
     Object.keys(CATS).forEach(function(t){ delete CATS[t]; });
     Object.keys(o.cats).forEach(function(t){ var c = o.cats[t], rows = []; Object.keys(c.rows).forEach(function(i){ rows[+i] = { v:c.rows[i] }; });
       CATS[t] = { tipo:t, file:c.file, sheet:c.sheet, head:c.head, ix:c.ix, quitar:c.quitar, rows:rows, bajado:c.bajado ? new Date(c.bajado) : null, archivo:true }; });
@@ -1871,14 +1860,9 @@ var CONFIG = {
   }
   function archivar(){
     if(!RES || !H.pwd) return;
-    var X = cruceEla(), falta = [];
-    if(!RES.ela) falta.push('el export de Elastic'); if(!RES.sap) falta.push('el export de SAP de Hey Dude');
-    var okc = X && X.T.car===X.T.ela && !X.T.dif && !X.T.extra && (!RES.sap || (X.T.sap===X.T.ela && !X.T.sapDif));
-    var msg = falta.length ? 'Falta '+falta.join(' y ')+'. ¿Cerrar la compra '+CAPCFG.temporada+' de todos modos?' : !okc ? 'La validación tiene diferencias. ¿Cerrar la compra '+CAPCFG.temporada+' de todos modos?' :
-      '¿Cerrar la compra '+CAPCFG.temporada+'? Pasa a Compra consolidada y al Reporte de llegadas y estatus como "Colocado"; se confirma cuando llegue el OOB.';
-    if(!confirm(msg)) return;
+    if(!confirm('¿Archivar la compra FH27 como final? Queda en SharePoint como consulta para todos.')) return;
     var o = snap('cerrada'), nombre = CAPCFG.spPfx+'v'+stamp(new Date())+'.hyd';
-    spGuardar(nombre, o).then(function(){ if(SP.estado==='ok'){ SP.vers.unshift({ name:nombre.replace(/\.hyd$/,''), at:o.at, o:o }); SP.ult = o; ARCH = { estado:'cerrada', archivado:o.at }; pintarTodo(); H.toast('Compra '+CAPCFG.temporada+' cerrada: ya está en Compra consolidada y en el Reporte de llegadas y estatus.'); } });
+    spGuardar(nombre, o).then(function(){ if(SP.estado==='ok'){ SP.vers.unshift({ name:nombre.replace(/\.hyd$/,''), at:o.at, o:o }); SP.ult = o; ARCH = { estado:'cerrada', archivado:o.at }; pintarTodo(); H.toast('Compra FH27 archivada en SharePoint.'); } });
   }
   function spQuitar(nombre){
     if(!confirm('¿Quitar '+nombre+' de la herramienta? En SharePoint se mueve a _Borrados, no se pierde.')) return;
@@ -2075,8 +2059,7 @@ var CONFIG = {
       '<button class="cc-big" type="button" data-act="dl:zip"'+(ks.length?'':' disabled')+'><b>⬇️ Descargar todos los templates</b><span>'+fmt(ks.length)+' archivos (.zip), uno por PO y catálogo, listos para MENU › IMPORT A FILE.</span></button>'+
       '<button class="cc-big" type="button" data-act="go:cuadre"><b>🧮 Cuadre de templates</b><span>Pares del acumulado = se carga + fuera, por PO. '+(o.q===o.qc+o.qn && o.q===RES.totAcu?'✓ Cuadra al par.':'✗ No cuadra.')+'</span></button>'+
       '<button class="cc-big" type="button" data-act="p:can"><b>📊 Avance por canal</b><span>Elastic: '+E.up+' de '+E.n+' archivos marcados como subidos.</span></button>'+
-      '<label class="cc-big" style="cursor:pointer"><b>✅ Validar contra Elastic</b><span>'+(RES.ela ? 'Último export: '+esc(RES.ela.file)+' · '+esc(hm(RES.ela.at))+'. Sube otro para volver a validar.' : 'Sube el export de órdenes de Elastic (elastic-orders.xlsx) y compara pedido → cargado → Elastic.')+'</span><input type="file" id="elaF" accept=".xlsx,.xlsm,.xls" hidden></label>'+
-      '<label class="cc-big" style="cursor:pointer"><b>🧾 Confirmar con SAP Hey Dude</b><span>'+(RES.sap ? 'Último export: '+esc(RES.sap.file)+' · '+esc(hm(RES.sap.at))+'. Sube otro para volver a confirmar.' : 'Sube el Order acknowledgment que manda Hey Dude y compara Elastic contra su SAP.')+'</span><input type="file" id="sapF" accept=".xlsx,.xlsm,.xls" hidden></label></div></div>'+
+      '<label class="cc-big" style="cursor:pointer"><b>✅ Validar contra Elastic</b><span>'+(RES.ela ? 'Último export: '+esc(RES.ela.file)+' · '+esc(hm(RES.ela.at))+'. Sube otro para volver a validar.' : 'Sube el export de órdenes de Elastic (elastic-orders.xlsx) y compara pedido → cargado → Elastic.')+'</span><input type="file" id="elaF" accept=".xlsx,.xlsm,.xls" hidden></label></div></div>'+
       '<div class="cc-grp"><div class="cc-grp-h">📑 Reportes</div><div class="cc-grid">'+
       '<button class="cc-big" type="button" data-act="dl:val"><b>📋 Validación de compra</b><span>Reporte completo del acumulado: qué se carga, qué no y por qué, por PO y por SKU. Para revisar antes de cargar.</span></button>'+
       '<button class="cc-big" type="button" data-act="dl:pablo"><b>⬇️ Excepciones para Pablo</b><span>Todo lo que no se carga o trae aviso, con su motivo y la acción, por PO.</span></button>'+
@@ -2102,14 +2085,13 @@ var CONFIG = {
     var g0 = '<div class="cc-grp"><div class="cc-grp-h">🗄️ SharePoint · Compra 2027/Captura Hey Dude</div><div class="cc-grid">'+
       '<div class="cc-big" style="cursor:default"><b>'+(SP.estado==='ok' ? '✓ Guardado automático' : SP.estado==='error' ? '✗ No se pudo guardar' : '… '+(SP.estado==='leyendo'?'Leyendo':'Guardando'))+'</b><span>Cada validación se guarda cifrada como una versión. Quien abra la página con la contraseña ve la última.</span></div>'+
       '<button class="cc-big" type="button" data-act="sp:leer"><b>🔄 Volver a leer SharePoint</b><span>Trae la última versión guardada'+(SP.at?' · leído '+esc(hm(SP.at)):'')+'.</span></button>'+
-      '<button class="cc-big" type="button" data-act="arch"'+(ARCH?' disabled':'')+'><b>🔒 Cerrar compra</b><span>'+(ARCH ? 'Cerrada '+esc(hm(ARCH.archivado))+': ya está en Compra consolidada y en el Reporte de llegadas y estatus como Colocado.' : 'Pasa la compra a Compra consolidada y al Reporte de llegadas y estatus como Colocado (se confirma con el OOB).')+'</span></button>'+
+      '<button class="cc-big" type="button" data-act="arch"'+(ARCH?' disabled':'')+'><b>🗄️ Archivar compra final</b><span>'+(ARCH ? 'Archivada '+esc(hm(ARCH.archivado))+': queda como consulta.' : 'Cuando la compra quede colocada en Elastic: queda como consulta.')+'</span></button>'+
       (SP.estado==='error' ? '<button class="cc-big" type="button" data-act="sp:retry"><b>↻ Reintentar guardado</b><span>'+esc(SP.msg)+'</span></button>' : '<div></div>')+'</div>'+
       (SP.vers.length ? '<div class="ctw" style="margin-top:10px"><table class="rs-tbl"><thead><tr><th>Versión guardada</th><th>Fecha</th><th>Acumulado</th><th class="num">Pares</th><th>Estado</th><th></th></tr></thead><tbody>'+
         SP.vers.map(function(v, i){ var o = v.o, q = o ? o.RES.L.reduce(function(a,l){ return a+l.q; },0) : null;
           return '<tr><td class="mono">'+esc(v.name)+(i===0?' <span class="rs-st g">vigente</span>':'')+'</td><td>'+esc(hm(v.at))+'</td><td>'+(o?esc(o.RES.file):'<span class="rs-z">—</span>')+'</td><td class="num">'+(q!=null?fmt(q):'<span class="rs-z">—</span>')+'</td><td>'+(o?(o.estado==='cerrada'?'<span class="rs-st b">Archivada</span>':'<span class="rs-st n">Trabajo</span>'):'<span class="rs-z">—</span>')+'</td><td>'+(i>0?'<button class="clink" type="button" data-act="sp:del:'+esc(v.name)+'">Quitar</button>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>' : '')+'</div>';
     $('salOut').innerHTML = g0 + g1 + secEla() + t1 + cu + cmp;
     var ef = $('elaF'); if(ef) ef.onchange = function(){ var f = this.files[0]; if(f) cargarEla(f); this.value = ''; };
-    var sf = $('sapF'); if(sf) sf.onchange = function(){ var f = this.files[0]; if(f) cargarSap(f); this.value = ''; };
     var cf = $('cmpF'); if(cf) cf.onchange = function(){ var f = this.files[0]; if(f) cmpConArchivo(f); this.value = ''; };
   }
   function pMoq(){ $('pMoq').innerHTML = '<div class="rs-h">Consolidación MOQ</div><div class="soon"><b>🔗 Fase siguiente</b>FALTA la regla de mínimo de compra (MOQ) de Hey Dude: mínimo por modelo-color o por talla y qué pasa con lo que no lo cumple.<br>En SS27 Hey Dude rechazó pares por MOQ después de colocar (se ven en Compra consolidada y en el Reporte de llegadas y estatus como "Rechazado MOQ").<br>Mientras: las cantidades que no son múltiplo de 6 salen como aviso en <button class="clink" type="button" data-act="exc:av:No es múltiplo de 6">Excepciones</button>.</div>'; }
@@ -2221,63 +2203,31 @@ var CONFIG = {
       return spGuardar(nombre, o).then(function(){ if(SP.estado==='ok'){ SP.vers.unshift({ name:nombre.replace(/\.hyd$/,''), at:o.at, o:o }); SP.ult = o; pintarTodo(); H.toast('Validación contra Elastic guardada en SharePoint.'); } });
     }).catch(function(e){ H.listo(); H.toast(e.message); });
   }
-  var SAP_COLS = { po:'purchase order number', mat:'material', gv:'grid value', q:'order quantity', sd:'sd document', rdd:'rdd (h)', av:'material avail. date', inc:'incompletion', rej:'rejected qty', rr:'reason for rejection' };
-  function cargarSap(f){
-    H.cargando('Leyendo '+f.name, 'Export de SAP Hey Dude');
-    return leer(f).then(function(wb){
-      var F = null, hr = -1, ix = null;
-      wb.SheetNames.some(function(n){ var A = filas(wb.Sheets[n]);
-        for(var r=0; r<Math.min(A.length, 12); r++){ var c = (A[r]||[]).map(low), m = {}, ok = true;
-          Object.keys(SAP_COLS).forEach(function(k){ m[k] = c.indexOf(SAP_COLS[k]); });
-          ['po','mat','gv','q'].forEach(function(k){ if(m[k] < 0) ok = false; });
-          if(ok){ F = A; hr = r; ix = m; return true; } }
-        return false; });
-      if(!F) throw new Error('No parece el export de SAP de Hey Dude (Order acknowledgment): faltan "Purchase order number", "Material", "Grid Value" u "Order quantity".');
-      var rows = [];
-      for(var i=hr+1; i<F.length; i++){ var v = F[i] || []; if(!v[ix.po] || !v[ix.mat]) continue;
-        var g = function(k){ return ix[k] >= 0 ? v[ix[k]] : null; };
-        rows.push([ txt(g('po')), txt(g('mat')), txt(g('gv')), num(g('q')), txt(g('sd')), isoSerial(g('rdd')), isoSerial(g('av')), txt(g('inc')), num(g('rej')), txt(g('rr')) ]); }
-      if(!rows.length) throw new Error('El export de SAP no trae renglones.');
-      RES.sap = { file:f.name, at:new Date().toISOString(), rows:rows }; SAP_ULT = RES.sap;
-      H.listo(); pintarTodo(); verPane('sal'); setTimeout(function(){ var x = $('salEla'); if(x) x.scrollIntoView({ behavior:'smooth', block:'start' }); }, 80);
-      var o = snap(ARCH ? 'cerrada' : 'trabajo'), nombre = CAPCFG.spPfx+'v'+stamp(new Date())+'.hyd';
-      return spGuardar(nombre, o).then(function(){ if(SP.estado==='ok'){ SP.vers.unshift({ name:nombre.replace(/\.hyd$/,''), at:o.at, o:o }); SP.ult = o; pintarTodo(); H.toast('Confirmación de SAP Hey Dude guardada en SharePoint.'); } });
-    }).catch(function(e){ H.listo(); H.toast(e.message); });
-  }
   /* Cruce por PO + SKU de Elastic. Lo que no se cargó (no está en Elastic) se queda con su motivo. */
   function cruceEla(){
     if(!RES || !RES.ela) return null;
     var E = {}, used = {}, fechas = {};
     RES.ela.rows.forEach(function(r){ var k = r[0]+'|'+K(r[1]), e = E[k] || (E[k] = { po:r[0], sku:r[1], q:0, ship:r[3], order:r[4], upc:r[5], mc:r[6], sz:r[7], nm:r[8] }); e.q += r[2]; fechas[r[3]] = (fechas[r[3]]||0) + r[2]; });
     var fBase = Object.keys(fechas).sort(function(a,b){ return fechas[b]-fechas[a]; })[0] || '';
-    var SP2 = {}, usedS = {}, rdds = {};
-    (RES.sap ? RES.sap.rows : []).forEach(function(r){ var k = r[0]+'|'+K(r[1])+'|'+K(r[2]), s = SP2[k] || (SP2[k] = { po:r[0], mc:r[1], sz:r[2], q:0, sd:r[4], rdd:r[5], av:r[6], inc:r[7], rej:0 }); s.q += r[3]; s.rej += r[8]; if(r[5]) rdds[r[5]] = (rdds[r[5]]||0) + r[3]; });
-    var fRdd = Object.keys(rdds).sort(function(a,b){ return rdds[b]-rdds[a]; })[0] || '';
     var L = [], P = {}, ord = {};
-    function pp(po){ return P[po] || (P[po] = { po:po, canal:'', ped:0, car:0, ela:0, otraF:0, order:'', sap:0, sds:{} }); }
-    function szDe(sku, mc){ sku = String(sku||''); return sku.indexOf(mc)===0 ? sku.slice(mc.length).replace(/^-/, '') : ''; }
+    function pp(po){ return P[po] || (P[po] = { po:po, canal:'', ped:0, car:0, ela:0, otraF:0, order:'' }); }
     RES.L.forEach(function(l){
       var k = l.carga ? l.po+'|'+K(l.skuE) : '', e = k ? E[k] : null, car = l.carga ? l.q : 0;
       var x = { po:l.po, canal:l.canal, mc:l.mc, d:l.d, grp:l.grp, sil:l.sil, co:l.co, sz:l.sz, szE:l.eqSz || (l.carga ? l.sz : ''), skuE:l.skuE, upcE:l.upcE, cat:l.cat, ped:l.q, car:car, ela:0, ship:'', order:'', upcEla:'', est:'' };
       if(e && !used[k]){ x.ela = e.q; x.ship = e.ship; x.order = e.order; x.upcEla = e.upc; used[k] = 1; }
       else if(e && used[k]){ x.ship = e.ship; x.order = e.order; x.upcEla = e.upc; }   /* mismo SKU repetido en la PO: Elastic lo junta en el primero */
       x.est = !l.carga ? 'No se cargó · '+EST[l.est].t : !e ? 'No está en Elastic' : (used[k] && x.ela===0 && e.q) ? 'Cuadra (SKU repetido en la PO)' : x.ela===x.car ? 'Cuadra' : (x.ela > x.car ? 'Elastic con más' : 'Elastic con menos');
-      x.sap = 0; x.sd = ''; x.rdd = ''; if(l.carga){ var ks = l.po+'|'+K(l.mc)+'|'+K(szDe(l.skuE, l.mc)), s = SP2[ks]; if(s){ x.sd = s.sd; x.rdd = s.rdd; if(!usedS[ks]){ x.sap = s.q; usedS[ks] = 1; } } }
-      L.push(x); var p = pp(l.po); p.canal = l.canal; p.ped += l.q; p.car += car; p.ela += x.ela; p.sap += x.sap; if(x.sd) p.sds[x.sd] = 1; if(x.order) p.order = x.order;
+      L.push(x); var p = pp(l.po); p.canal = l.canal; p.ped += l.q; p.car += car; p.ela += x.ela; if(x.order) p.order = x.order;
     });
     Object.keys(E).forEach(function(k){ if(used[k]) return; var e = E[k], sp = String(e.sku).replace(/^(\d+-[A-Z0-9]+)(.*)$/i, '$2');
-      var ks = e.po+'|'+K(e.mc)+'|'+K(e.sz || sp), s = SP2[ks], sq = 0; if(s && !usedS[ks]){ sq = s.q; usedS[ks] = 1; }
-      L.push({ po:e.po, canal:'', mc:e.mc, d:e.nm, grp:attr(e.mc,'grp'), sil:attr(e.mc,'sil'), co:attr(e.mc,'co'), sz:'', szE:e.sz || sp, skuE:e.sku, upcE:'', cat:'', ped:0, car:0, ela:e.q, ship:e.ship, order:e.order, upcEla:e.upc, est:'Extra en Elastic (no está en la compra)', sap:sq, sd:s?s.sd:'', rdd:s?s.rdd:'' });
-      var p = pp(e.po); p.ela += e.q; p.sap += sq; if(s && s.sd) p.sds[s.sd] = 1; if(e.order) p.order = e.order; });
-    Object.keys(SP2).forEach(function(k){ if(usedS[k]) return; var s = SP2[k];
-      L.push({ po:s.po, canal:'', mc:s.mc, d:'', grp:attr(s.mc,'grp'), sil:attr(s.mc,'sil'), co:attr(s.mc,'co'), sz:'', szE:s.sz, skuE:s.mc+s.sz, upcE:'', cat:'', ped:0, car:0, ela:0, ship:'', order:'', upcEla:'', est:'Solo en SAP Hey Dude', sap:s.q, sd:s.sd, rdd:s.rdd });
-      var p = pp(s.po); p.sap += s.q; if(s.sd) p.sds[s.sd] = 1; });
+      L.push({ po:e.po, canal:'', mc:e.mc, d:e.nm, grp:attr(e.mc,'grp'), sil:attr(e.mc,'sil'), co:attr(e.mc,'co'), sz:'', szE:e.sz || sp, skuE:e.sku, upcE:'', cat:'', ped:0, car:0, ela:e.q, ship:e.ship, order:e.order, upcEla:e.upc, est:'Extra en Elastic (no está en la compra)' });
+      var p = pp(e.po); p.ela += e.q; if(e.order) p.order = e.order; });
     L.forEach(function(x){ if(x.ela && x.ship && x.ship!==fBase) pp(x.po).otraF += x.ela; });
-    var T = { ped:0, car:0, ela:0, otraF:0, noCar:0, extra:0, dif:0, upc:0, sap:0, sapDif:0, conSap:!!RES.sap };
-    L.forEach(function(x){ T.sap += x.sap||0; if(RES.sap && (x.ela||x.sap) && (x.sap||0)!==x.ela && !/repetido/.test(x.est)) T.sapDif++; T.ped += x.ped; T.car += x.car; T.ela += x.ela; if(x.ela && x.ship && x.ship!==fBase) T.otraF += x.ela; if(/^No se cargó/.test(x.est)) T.noCar += x.ped; if(/^Extra/.test(x.est)) T.extra += x.ela;
+    var T = { ped:0, car:0, ela:0, otraF:0, noCar:0, extra:0, dif:0, upc:0 };
+    L.forEach(function(x){ T.ped += x.ped; T.car += x.car; T.ela += x.ela; if(x.ela && x.ship && x.ship!==fBase) T.otraF += x.ela; if(/^No se cargó/.test(x.est)) T.noCar += x.ped; if(/^Extra/.test(x.est)) T.extra += x.ela;
       if(/con más|con menos|No está en Elastic/.test(x.est)) T.dif++; if(x.upcEla && x.upcE && x.upcEla!==x.upcE) T.upc++; });
     var pos = Object.keys(P).sort().map(function(k){ return P[k]; });
-    return { L:L, pos:pos, T:T, fBase:fBase, fRdd:fRdd };
+    return { L:L, pos:pos, T:T, fBase:fBase };
   }
   /* ---------- Tablero en pantalla ---------- */
   var EV_COL = { BLK:'#5B4A8B', ECM:'#2B5F99', ETL:'#BC9831', WHL:'#1E7B45' };
@@ -2293,7 +2243,7 @@ var CONFIG = {
     '.ev-bar{height:22px;border-radius:6px;background:#F1EFEA;overflow:hidden}.ev-bar i{display:block;height:100%;border-radius:6px}'+
     '.ev-ok{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;padding:6px 10px;border-radius:8px;background:#E6F4EA;color:#1E7B45;font-weight:600}.ev-ok.no{background:#FBEAE8;color:#B42318}'+
     '.ev-dn{display:flex;gap:18px;align-items:center}.ev-dn svg{flex:none}.ev-lg{flex:1;min-width:0;display:grid;gap:8px}.ev-lg div{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;font-size:12.5px}.ev-lg i{width:12px;height:12px;border-radius:3px}.ev-lg em{font-style:normal;color:#8A8A8A;font-size:11.5px}'+
-    '.ev-po{display:grid;grid-template-columns:150px 1fr 240px;gap:10px 14px;align-items:center;font-size:13px}.ev-po .m{font-family:"IBM Plex Mono",monospace;font-size:12px}.ev-po .r{text-align:right;font-variant-numeric:tabular-nums}'+
+    '.ev-po{display:grid;grid-template-columns:150px 1fr 150px;gap:10px 14px;align-items:center;font-size:13px}.ev-po .m{font-family:"IBM Plex Mono",monospace;font-size:12px}.ev-po .r{text-align:right;font-variant-numeric:tabular-nums}'+
     '.ev-cvw{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}.ev-cv h4{margin:0 0 6px;font-size:13px}.ev-cv h4 small{font-weight:400;color:#8A8A8A}'+
     '.ev-cvz{display:flex;align-items:flex-end;gap:4px;height:170px;padding-top:18px;border-bottom:1px solid #E3DFD6}.ev-cvb{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}'+
     '.ev-cvb .p{display:flex;align-items:flex-end;gap:2px;width:100%;height:100%}.ev-cvb .p i{flex:1;border-radius:3px 3px 0 0;min-height:2px}.ev-cvb .v{font-size:9.5px;color:#7A7468;white-space:nowrap;margin-bottom:2px}'+
@@ -2313,8 +2263,8 @@ var CONFIG = {
   function secEla(){
     var X = cruceEla();
     if(!X) return '<div class="rs-sec" id="salEla"><div class="rs-h">Validación contra Elastic <small>pedido → cargado → lo que quedó en Elastic</small></div><div class="rs-z">Cuando termines de cargar, baja de Elastic el export de órdenes (<span class="mono">elastic-orders.xlsx</span>) y súbelo con <b>✅ Validar contra Elastic</b>.</div></div>';
-    var T = X.T, ok = T.ped===T.car+T.noCar && T.car===T.ela && !T.dif && !T.extra && (!T.conSap || (T.sap===T.ela && !T.sapDif)), D = H.fh27();
-    var mal = X.L.filter(function(x){ return /con más|con menos|No está en Elastic|^Extra|Solo en SAP/.test(x.est) || (T.conSap && (x.ela||x.sap) && (x.sap||0)!==x.ela && !/repetido/.test(x.est)); });
+    var T = X.T, ok = T.ped===T.car+T.noCar && T.car===T.ela && !T.dif && !T.extra, D = H.fh27();
+    var mal = X.L.filter(function(x){ return /con más|con menos|No está en Elastic|^Extra/.test(x.est); });
     var fch = {}, cal = {}, M = {}, G = {};
     X.L.forEach(function(x){
       if(x.ela && x.ship){ cal[x.ship] = (cal[x.ship]||0) + x.ela;
@@ -2327,23 +2277,21 @@ var CONFIG = {
     var dif = T.ela - T.ped, mx = Math.max(T.ped, T.car, T.ela, 1);
     var tile = function(l, v, s, c){ return '<div class="ev-t" style="--c:'+c+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'; };
     var h = EV_CSS+'<div class="rs-sec" id="salEla"><div class="rs-h">Validación contra Elastic <span class="rs-st '+(ok?'g':'r')+'" style="width:auto;height:auto;padding:2px 8px">'+(ok?'✓ Cuadra al par':'✗ Hay diferencias')+'</span> <small>'+esc(RES.ela.file)+' · leído '+esc(hm(RES.ela.at))+' · cruce por PO + SKU</small></div>';
-    h += '<div class="ev-k"'+(T.conSap?' style="grid-template-columns:repeat(6,minmax(0,1fr))"':'')+'>'+tile('Pedido', fmt(T.ped), 'acumulado de Demand Planning', '#2F2F2F')+tile('Cargado', fmt(T.car), 'archivos de carga · '+p1(pc(T.car,T.ped))+'% del pedido', '#BC9831')+
+    h += '<div class="ev-k">'+tile('Pedido', fmt(T.ped), 'acumulado de Demand Planning', '#2F2F2F')+tile('Cargado', fmt(T.car), 'archivos de carga · '+p1(pc(T.car,T.ped))+'% del pedido', '#BC9831')+
       tile('En Elastic', fmt(T.ela), X.pos.length+' órdenes · '+X.pos.map(function(p){ return '#'+esc(p.order||'—'); }).join(' '), '#1E7B45')+
-      (T.conSap ? tile('Confirmado en SAP', fmt(T.sap), 'Hey Dude · '+Object.keys(X.pos.reduce(function(a,p){ Object.keys(p.sds).forEach(function(s){ a[s]=1; }); return a; },{})).length+' pedidos SAP · RDD '+esc(dmy(X.fRdd)), T.sap===T.ela && !T.sapDif ? '#2B5F99' : '#B42318') : '')+
       tile('Diferencia', (dif>0?'+':'')+fmt(dif), dif===0 && !T.dif ? 'Elastic = pedido, al par' : fmt(T.dif)+' SKU con diferencia', dif===0 && !T.dif ? '#1E7B45' : '#B42318')+
       tile('Otra fecha de envío', fmt(T.otraF), T.otraF ? nMcF+' modelos-color · Hey Dude la movió' : 'todo sale el '+esc(dmy(X.fBase)), T.otraF ? '#D49B12' : '#1E7B45')+'</div>';
-    var flujo = [['Pedido', T.ped, '#2F2F2F'], ['Cargado', T.car, '#BC9831'], ['En Elastic', T.ela, '#1E7B45']].concat(T.conSap ? [['En SAP Hey Dude', T.sap, '#2B5F99']] : []);
-    mx = Math.max(mx, T.sap);
+    var flujo = [['Pedido', T.ped, '#2F2F2F'], ['Cargado', T.car, '#BC9831'], ['En Elastic', T.ela, '#1E7B45']];
     h += '<div class="ev-g2"><div class="ev-c"><h3>De lo pedido a lo que quedó en Elastic</h3><div class="ev-fl">'+
       flujo.map(function(f){ return '<span>'+f[0]+'</span><div class="ev-bar"><i style="width:'+(f[1]/mx*100).toFixed(2)+'%;background:'+f[2]+'"></i></div><b>'+fmt(f[1])+'</b>'; }).join('')+
       (T.noCar ? '<span>No se cargó</span><div class="ev-bar"><i style="width:'+(T.noCar/mx*100).toFixed(2)+'%;background:#B42318"></i></div><b>'+fmt(T.noCar)+'</b>' : '')+'</div>'+
-      '<div class="ev-ok'+(ok?'':' no')+'">'+(ok ? '✓ Los '+fmt(T.ela)+' pares del pedido están en Elastic'+(T.conSap?' y confirmados en SAP Hey Dude':'')+', SKU por SKU' : '✗ '+fmt(mal.length)+' renglones no cuadran · ver la lista abajo')+'</div></div>';
+      '<div class="ev-ok'+(ok?'':' no')+'">'+(ok ? '✓ Los '+fmt(T.ela)+' pares del pedido están en Elastic, SKU por SKU, con el mismo UPC' : '✗ '+fmt(mal.length)+' renglones no cuadran · ver la lista abajo')+'</div></div>';
     var parts = X.pos.map(function(p){ return { l:p.po, v:p.ela, c:EV_COL[p.canal] || EV_COL[(p.po.split('-')[1]||'')] || '#8A8A8A' }; });
     h += '<div class="ev-c"><h3>Cómo quedó repartido por PO</h3><div class="ev-dn">'+donut(parts, T.ela)+'<div class="ev-lg">'+
       X.pos.map(function(p, i){ return '<div><i style="background:'+parts[i].c+'"></i><span><b>'+esc(CAPCFG.nombreCanal[p.canal]||p.canal||p.po)+'</b> <em>'+esc(p.po)+' · #'+esc(p.order||'—')+'</em></span><b>'+fmt(p.ela)+' <em>'+p1(pc(p.ela,T.ela))+'%</em></b></div>'; }).join('')+'</div></div></div></div>';
     h += '<div class="ev-c"><h3>Por PO <small>barra = lo que está en Elastic contra lo pedido</small></h3><div class="ev-po">'+
       X.pos.map(function(p){ var c = EV_COL[p.canal] || '#8A8A8A', w = p.ped ? Math.min(100, p.ela/p.ped*100) : 100, d = p.ela-p.ped;
-        return '<div><span class="m">'+esc(p.po)+'</span><br><span class="rs-z">'+esc(CAPCFG.nombreCanal[p.canal]||p.canal||'')+'</span></div><div class="ev-bar" title="'+fmt(p.ela)+' de '+fmt(p.ped)+'"><i style="width:'+w.toFixed(2)+'%;background:'+c+'"></i></div><div class="r">'+(T.conSap?'<span class="rs-z">SAP '+fmt(p.sap)+' · </span>':'')+'<b>'+fmt(p.ela)+'</b> / '+fmt(p.ped)+' <span style="color:'+(d?'#B42318':'#1E7B45')+';font-weight:600">'+(d?(d>0?'+':'')+fmt(d):'✓')+'</span></div>'; }).join('')+'</div></div>';
+        return '<div><span class="m">'+esc(p.po)+'</span><br><span class="rs-z">'+esc(CAPCFG.nombreCanal[p.canal]||p.canal||'')+'</span></div><div class="ev-bar" title="'+fmt(p.ela)+' de '+fmt(p.ped)+'"><i style="width:'+w.toFixed(2)+'%;background:'+c+'"></i></div><div class="r"><b>'+fmt(p.ela)+'</b> / '+fmt(p.ped)+' <span style="color:'+(d?'#B42318':'#1E7B45')+';font-weight:600">'+(d?(d>0?'+':'')+fmt(d):'✓')+'</span></div>'; }).join('')+'</div></div>';
     var GL = Object.keys(G).map(function(k){ return G[k]; }).sort(function(a,b){ return b.ped-a.ped; });
     h += '<div class="ev-c"><h3>👟 Curva de tallas · pedido contra Elastic <small>% de cada talla dentro de su grupo</small></h3><div class="ev-ley"><span><i style="background:#D9D3C4"></i>Pedido</span><span><i style="background:#2B5F99"></i>En Elastic</span></div><div class="ev-cvw">'+
       GL.map(function(c){ var ts = Object.keys(c.t).sort(tCmpS), mxp = Math.max.apply(null, ts.map(function(t){ return Math.max(pc(c.t[t].ped,c.ped), pc(c.t[t].ela,c.ela||1)); }).concat([1]));
@@ -2351,7 +2299,7 @@ var CONFIG = {
           return '<div class="ev-cvb" title="'+esc(t)+' · pedido '+fmt(z.ped)+' ('+p1(a)+'%) · Elastic '+fmt(z.ela)+' ('+p1(b)+'%)"><span class="v">'+p1(b)+'%</span><div class="p"><i style="height:'+(a/mxp*100).toFixed(1)+'%;background:#D9D3C4"></i><i style="height:'+(b/mxp*100).toFixed(1)+'%;background:#2B5F99"></i></div></div>'; }).join('')+
           '</div><div class="ev-cvt">'+ts.map(function(t){ return '<span>'+esc(t)+'</span>'; }).join('')+'</div></div>'; }).join('')+'</div></div>';
     var CL = Object.keys(cal).sort(), cc = ['#1E7B45','#D49B12','#2B5F99','#5B4A8B'];
-    h += '<div class="ev-g2"><div class="ev-c"><h3>📅 Calendario de envío <small>Start Ship Date en Elastic'+(T.conSap && X.fRdd ? ' · RDD en SAP Hey Dude: <b>'+esc(dmy(X.fRdd))+'</b>' : '')+'</small></h3><div class="ev-cal">'+
+    h += '<div class="ev-g2"><div class="ev-c"><h3>📅 Calendario de envío <small>Start Ship Date en Elastic</small></h3><div class="ev-cal">'+
       CL.map(function(d, i){ var w = pc(cal[d], T.ela); return '<div style="width:'+Math.max(w, 6).toFixed(2)+'%;background:'+cc[i%cc.length]+'" title="'+esc(dmy(d))+': '+fmt(cal[d])+'">'+(w>12?esc(dmy(d))+' · '+fmt(cal[d]):fmt(cal[d]))+'</div>'; }).join('')+'</div>'+
       CL.map(function(d, i){ return '<div class="ev-lg" style="margin-bottom:6px"><div><i style="background:'+cc[i%cc.length]+'"></i><span><b>'+esc(dmy(d))+'</b> '+(d===X.fBase?'<em>fecha de la compra</em>':'<em>Hey Dude la movió</em>')+'</span><b>'+fmt(cal[d])+'</b></div></div>'; }).join('')+
       (FL.length ? FL.map(function(f){ var fo = D && D.fotos[f.mc]; return '<div class="ev-mc">'+(fo?'<img alt="" src="data:image/jpeg;base64,'+fo+'">':'<span></span>')+'<div><b>'+esc(f.mc)+'</b><span>'+esc(f.d||'')+' · '+esc(f.po)+'</span></div><b>'+fmt(f.q)+' · '+esc(dmy(f.ship))+'</b></div>'; }).join('') : '')+'</div>';
@@ -2359,8 +2307,8 @@ var CONFIG = {
     var mxt = top.length ? top[0].ela : 1;
     h += '<div class="ev-c"><h3>🏆 Top 10 en Elastic <small>'+p1(pc(top.reduce(function(a,m){ return a+m.ela; },0), T.ela))+'% de la compra</small></h3>'+top.map(function(m, i){ var fo = D && D.fotos[m.mc];
       return '<div class="ev-tp"><span class="n">'+(i+1)+'</span>'+(fo?'<img loading="lazy" alt="" src="data:image/jpeg;base64,'+fo+'">':'<span></span>')+'<div><b>'+esc(m.mc)+'</b> <span>'+esc(m.d||'')+'</span><div class="ev-bar" style="height:8px;margin-top:4px"><i style="width:'+(m.ela/mxt*100).toFixed(1)+'%;background:#BC9831"></i></div></div><b class="q">'+fmt(m.ela)+'</b></div>'; }).join('')+'</div></div>';
-    if(mal.length) h += '<div class="ev-c"><h3>Diferencias por SKU <small>'+fmt(mal.length)+' renglones</small></h3><div class="ctw" style="max-height:380px;overflow:auto"><table class="rs-tbl"><thead><tr><th>PO</th><th>Modelo-color</th><th>Talla</th><th>SKU Elastic</th><th class="num">Cargado</th><th class="num">En Elastic</th><th class="num">En SAP</th><th>Estatus</th></tr></thead><tbody>'+
-      mal.slice(0,300).map(function(x){ return '<tr><td class="mono">'+esc(x.po)+'</td><td><b>'+esc(x.mc)+'</b></td><td>'+esc(x.szE||x.sz)+'</td><td class="mono">'+esc(x.skuE)+'</td><td class="num">'+fmt(x.car)+'</td><td class="num">'+fmt(x.ela)+'</td><td class="num">'+(T.conSap?fmt(x.sap||0):'—')+'</td><td><span class="rs-st r">'+esc(/^Cuadra/.test(x.est) && T.conSap ? 'SAP distinto a Elastic' : x.est)+'</span></td></tr>'; }).join('')+'</tbody></table></div></div>';
+    if(mal.length) h += '<div class="ev-c"><h3>Diferencias por SKU <small>'+fmt(mal.length)+' renglones</small></h3><div class="ctw" style="max-height:380px;overflow:auto"><table class="rs-tbl"><thead><tr><th>PO</th><th>Modelo-color</th><th>Talla</th><th>SKU Elastic</th><th class="num">Cargado</th><th class="num">En Elastic</th><th>Estatus</th></tr></thead><tbody>'+
+      mal.slice(0,300).map(function(x){ return '<tr><td class="mono">'+esc(x.po)+'</td><td><b>'+esc(x.mc)+'</b></td><td>'+esc(x.szE||x.sz)+'</td><td class="mono">'+esc(x.skuE)+'</td><td class="num">'+fmt(x.car)+'</td><td class="num">'+fmt(x.ela)+'</td><td><span class="rs-st r">'+esc(x.est)+'</span></td></tr>'; }).join('')+'</tbody></table></div></div>';
     return h+'</div>';
   }
   /* ---------- Reporte de trazabilidad (Excel con formato) ---------- */
@@ -2391,27 +2339,25 @@ var CONFIG = {
       band('TRAZABILIDAD DE COMPRA  ·  HEY DUDE  ·  '+CAPCFG.temporada, { size:18, h:34 });
       band('Pedido → Cargado → En Elastic', { size:11, fill:ORO, h:20 });
       r++;
-      var ok = T.ped===T.car+T.noCar && T.car===T.ela && !T.dif && !T.extra && (!T.conSap || (T.sap===T.ela && !T.sapDif)), dif = T.ela - T.ped;
+      var ok = T.ped===T.car+T.noCar && T.car===T.ela && !T.dif && !T.extra, dif = T.ela - T.ped;
       var K = [['PEDIDO', T.ped, 'acumulado Demand Planning', CAR], ['CARGADO', T.car, (T.ped ? Math.round(T.car*1000/T.ped)/10 : 0)+'% del pedido', ORO], ['EN ELASTIC', T.ela, X.pos.length+' órdenes', VER],
-        ['DIFERENCIA', dif, ok ? 'cuadra al par' : T.dif+' SKU con diferencia', ok ? VER : ROJ],
-        ['EN SAP HEY DUDE', T.conSap ? T.sap : '—', T.conSap ? 'RDD '+dmy(X.fRdd) : 'sin export de SAP', 'FF2B5F99'], ['OTRA FECHA', T.otraF, T.otraF ? 'Hey Dude movió el envío' : 'todo sale el '+dmy(X.fBase), T.otraF ? AMB : VER]];
-      K = [K[0],K[1],K[2],K[4],K[3]];   /* 5 tarjetas: pedido, cargado, Elastic, SAP, diferencia */
+        ['DIFERENCIA', dif, ok ? 'cuadra al par' : T.dif+' SKU con diferencia', ok ? VER : ROJ], ['OTRA FECHA', T.otraF, T.otraF ? 'Hey Dude movió el envío' : 'todo sale el '+dmy(X.fBase), T.otraF ? AMB : VER]];
       K.forEach(function(k, i){ var a = i*2+1, b = a+1;
         [[r, k[0], { size:9, bold:true, color:MUT }], [r+1, k[1], { size:22, bold:true, color:k[3] }], [r+2, k[2], { size:9, italic:true, color:MUT }]].forEach(function(z, j){
           ws.mergeCells(z[0],a,z[0],b); var c = ws.getCell(z[0],a); c.value = z[1]; c.font = { size:z[2].size, bold:!!z[2].bold, italic:!!z[2].italic, color:{ argb:z[2].color } };
-          c.alignment = { horizontal:'center', vertical:'middle', wrapText:true }; if(j===1 && typeof z[1]==='number') c.numFmt = i===4 ? DIF : NUM;
+          c.alignment = { horizontal:'center', vertical:'middle', wrapText:true }; if(j===1 && typeof z[1]==='number') c.numFmt = i===3 ? DIF : NUM;
           for(var cc=a; cc<=b; cc++){ var x = ws.getCell(z[0],cc); x.fill = fill(PAP); x.border = { left:cc===a ? { style:'thick', color:{ argb:k[3] } } : undefined, top:j===0?thin:undefined, bottom:j===2?thin:undefined, right:cc===b?thin:undefined }; } }); });
       ws.getRow(r+1).height = 34; r += 3;
       section('1 · De lo pedido a lo que quedó en Elastic');
       head(['Concepto','','Pares','% del pedido','Avance','','','','','']); ws.mergeCells(r-1,1,r-1,2); ws.mergeCells(r-1,5,r-1,NC);
-      [['Pedido', T.ped, CAR], ['No se cargó', T.noCar, ROJ], ['Cargado', T.car, ORO], ['Extra en Elastic', T.extra, AMB], ['En Elastic', T.ela, VER]].concat(T.conSap ? [['Confirmado en SAP Hey Dude', T.sap, 'FF2B5F99']] : []).concat([['Con otra fecha de envío', T.otraF, AMB]]).forEach(function(b, i){
+      [['Pedido', T.ped, CAR], ['No se cargó', T.noCar, ROJ], ['Cargado', T.car, ORO], ['Extra en Elastic', T.extra, AMB], ['En Elastic', T.ela, VER], ['Con otra fecha de envío', T.otraF, AMB]].forEach(function(b, i){
         var row = line([b[0], '', b[1], T.ped ? b[1]/T.ped : 0, barra(T.ped ? b[1]/T.ped : 0, 40), '', '', '', '', ''], [null,null,NUM,PCT], { zebra:i%2 });
         ws.mergeCells(r-1,1,r-1,2); ws.mergeCells(r-1,5,r-1,NC); row.getCell(5).font = { color:{ argb:b[2] } }; row.getCell(1).font = { bold:true, color:{ argb:b[2] } }; });
       section('2 · Por PO');
-      head(['PO','Canal','Elastic Order #','Pedido','Cargado','En Elastic','En SAP Hey Dude','% del total','Reparto','Pedidos SAP']);
-      X.pos.forEach(function(p, i){ var row = line([p.po, CAPCFG.nombreCanal[p.canal]||p.canal, p.order, p.ped, p.car, p.ela, T.conSap ? p.sap : null, T.ela ? p.ela/T.ela : 0, barra(T.ela ? p.ela/T.ela : 0), Object.keys(p.sds).length||null], [null,null,null,NUM,NUM,NUM,NUM,PCT,null,NUM], { zebra:i%2 });
+      head(['PO','Canal','Elastic Order #','Pedido','Cargado','En Elastic','Elastic − pedido','% del total','Reparto','Otra fecha']);
+      X.pos.forEach(function(p, i){ var row = line([p.po, CAPCFG.nombreCanal[p.canal]||p.canal, p.order, p.ped, p.car, p.ela, p.ela-p.ped, T.ela ? p.ela/T.ela : 0, barra(T.ela ? p.ela/T.ela : 0), p.otraF||null], [null,null,null,NUM,NUM,NUM,DIF,PCT,null,NUM], { zebra:i%2 });
         row.getCell(1).font = { name:'Consolas', size:10 }; row.getCell(9).font = { color:{ argb:VER } }; });
-      line(['Total','','',T.ped,T.car,T.ela,T.conSap ? T.sap : null,1,'',X.pos.reduce(function(a,p){ return a+Object.keys(p.sds).length; },0)||null], [null,null,null,NUM,NUM,NUM,NUM,PCT,null,NUM], { tot:true });
+      line(['Total','','',T.ped,T.car,T.ela,T.ela-T.ped,1,'',T.otraF||null], [null,null,null,NUM,NUM,NUM,DIF,PCT,null,NUM], { tot:true });
       var cal = {}; X.L.forEach(function(x){ if(x.ela && x.ship) cal[x.ship] = (cal[x.ship]||0) + x.ela; });
       section('3 · Calendario de envío');
       head(['Start Ship Date','Tipo','Pares','% del total','','','','','','']); ws.mergeCells(r-1,5,r-1,NC);
@@ -2520,9 +2466,9 @@ var CONFIG = {
       var fch = {}; X.L.forEach(function(x){ if(!x.ela || !x.ship) return; var k = x.po+'|'+x.mc+'|'+x.ship, f = fch[k] || (fch[k] = [x.po, x.mc, x.d, dmy(x.ship), x.ship===X.fBase ? 'Fecha de la compra' : 'Hey Dude movió el envío', 0]); f[5] += x.ela; });
       var FR = Object.keys(fch).map(function(k){ return fch[k]; }).sort(function(a,b){ return (a[4]===b[4]?0:(a[4]==='Fecha de la compra'?1:-1)) || a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]); });
       tabla('Fechas de envío', ['PO','Modelo-color','Descripción','Start Ship Date','Tipo','Pares'], FR, { fmt:{ 6:NUM }, pinta:function(row, v){ if(v[4]!=='Fecha de la compra'){ row.getCell(5).font = { bold:true, color:{ argb:AMB } }; row.getCell(4).font = { bold:true, color:{ argb:AMB } }; } } });
-      tabla('Detalle SKU-PO', ['PO','Canal','Modelo-color','Descripción','Talla acumulado','Talla Elastic','SKU Elastic','UPC Elastic','Catálogo','Pedido','Cargado','En Elastic','En SAP Hey Dude','Elastic − pedido','Start Ship Date','RDD SAP','Elastic Order #','Pedido SAP','Estatus'],
-        X.L.map(function(x){ return [x.po, x.canal, x.mc, x.d, x.sz, x.szE, x.skuE, x.upcEla || x.upcE, x.cat, x.ped, x.car, x.ela, T.conSap ? (x.sap||0) : null, x.ela-x.ped, dmy(x.ship), dmy(x.rdd), x.order, x.sd, T.conSap && /^Cuadra/.test(x.est) && (x.sap||0)!==x.ela && !/repetido/.test(x.est) ? 'SAP distinto a Elastic' : x.est]; }),
-        { fmt:{ 10:NUM, 11:NUM, 12:NUM, 13:NUM, 14:DIF }, txt:[7,8,18], pinta:function(row, v){ var e = row.getCell(19); e.font = { bold:true, color:{ argb:/^Cuadra/.test(v[18]) ? VER : ROJ } }; } });
+      tabla('Detalle SKU-PO', ['PO','Canal','Modelo-color','Descripción','Talla acumulado','Talla Elastic','SKU Elastic','UPC Elastic','Catálogo','Pedido','Cargado','En Elastic','Elastic − pedido','Start Ship Date','Elastic Order #','Estatus'],
+        X.L.map(function(x){ return [x.po, x.canal, x.mc, x.d, x.sz, x.szE, x.skuE, x.upcEla || x.upcE, x.cat, x.ped, x.car, x.ela, x.ela-x.ped, dmy(x.ship), x.order, x.est]; }),
+        { fmt:{ 10:NUM, 11:NUM, 12:NUM, 13:DIF }, txt:[7,8], pinta:function(row, v){ var e = row.getCell(16); e.font = { bold:true, color:{ argb:/^Cuadra/.test(v[15]) ? VER : ROJ } }; } });
       return wb.xlsx.writeBuffer();
     }).then(function(b){ guardar(new Blob([b], { type:XMIME }), 'Trazabilidad_Compra_'+CAPCFG.temporada+'_HeyDude.xlsx'); return H.listo(); })
       .catch(function(e){ H.listo(); H.toast('No se pudo generar: '+e.message); });
@@ -2640,8 +2586,7 @@ var CONFIG = {
       .catch(function(e){ H.listo(); H.toast('No se pudo generar: '+e.message); });
   };
 
-  window.FHC = { abrir:function(){ if(!PF) prepPF(); pintarTodo(); verPane(pane); if(!SP.cargado && H.pwd) spCargar(); }, precios:prAbrir, _cfg:CAPCFG,
-    cerrada:function(){ var p = SP.cargado ? Promise.resolve() : (H.pwd ? spCargar() : Promise.resolve()); return p.then(function(){ var o = SP.ult; return o && o.estado==='cerrada' ? o : null; }); } };
+  window.FHC = { abrir:function(){ if(!PF) prepPF(); pintarTodo(); verPane(pane); if(!SP.cargado && H.pwd) spCargar(); }, precios:prAbrir, _cfg:CAPCFG };
 })();
 </script>
 </body>
