@@ -815,7 +815,7 @@
 <script>
 /* =================== CONFIG =================== */
 var CONFIG = {
-  version: 'v1.11 · 07-dic-2026',
+  version: 'v1.13 · 07-dic-2026',
   fh27: 'heydude/fh27.bin',   /* Line List, PreForm y fotos FH27, cifrados con la contraseña de Compras Crocs */
   iter: 250000, accHash: 'c5aa0ddbec3700e8',
   fotos: 'consulta/fotos_heydude.json',
@@ -2222,48 +2222,249 @@ var CONFIG = {
     var pos = Object.keys(P).sort().map(function(k){ return P[k]; });
     return { L:L, pos:pos, T:T, fBase:fBase };
   }
+  /* ---------- Tablero en pantalla ---------- */
+  var EV_COL = { BLK:'#5B4A8B', ECM:'#2B5F99', ETL:'#BC9831', WHL:'#1E7B45' };
+  var EV_CSS = '<style>'+
+    '.ev-k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:4px 0 14px}'+
+    '.ev-t{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden}'+
+    '.ev-t:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,#BC9831)}'+
+    '.ev-t .l{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:#6B6B6B}.ev-t .v{font-size:27px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums;color:#2F2F2F}.ev-t .s{font-size:12px;color:#8A8A8A}'+
+    '.ev-g2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin-bottom:12px}'+
+    '.ev-c{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px;min-width:0;margin-bottom:12px}.ev-g2 .ev-c{margin-bottom:0}'+
+    '.ev-c h3{margin:0 0 12px;font-size:14px;color:#2F2F2F}.ev-c h3 small{font-weight:400;color:#8A8A8A;margin-left:6px}'+
+    '.ev-fl{display:grid;grid-template-columns:120px 1fr 86px;gap:8px 12px;align-items:center}.ev-fl span{font-size:13px;color:#4A4A4A}.ev-fl b{text-align:right;font-variant-numeric:tabular-nums}'+
+    '.ev-bar{height:22px;border-radius:6px;background:#F1EFEA;overflow:hidden}.ev-bar i{display:block;height:100%;border-radius:6px}'+
+    '.ev-ok{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;padding:6px 10px;border-radius:8px;background:#E6F4EA;color:#1E7B45;font-weight:600}.ev-ok.no{background:#FBEAE8;color:#B42318}'+
+    '.ev-dn{display:flex;gap:18px;align-items:center}.ev-dn svg{flex:none}.ev-lg{flex:1;min-width:0;display:grid;gap:8px}.ev-lg div{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;font-size:12.5px}.ev-lg i{width:12px;height:12px;border-radius:3px}.ev-lg em{font-style:normal;color:#8A8A8A;font-size:11.5px}'+
+    '.ev-po{display:grid;grid-template-columns:150px 1fr 150px;gap:10px 14px;align-items:center;font-size:13px}.ev-po .m{font-family:"IBM Plex Mono",monospace;font-size:12px}.ev-po .r{text-align:right;font-variant-numeric:tabular-nums}'+
+    '.ev-cvw{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}.ev-cv h4{margin:0 0 6px;font-size:13px}.ev-cv h4 small{font-weight:400;color:#8A8A8A}'+
+    '.ev-cvz{display:flex;align-items:flex-end;gap:4px;height:170px;padding-top:18px;border-bottom:1px solid #E3DFD6}.ev-cvb{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}'+
+    '.ev-cvb .p{display:flex;align-items:flex-end;gap:2px;width:100%;height:100%}.ev-cvb .p i{flex:1;border-radius:3px 3px 0 0;min-height:2px}.ev-cvb .v{font-size:9.5px;color:#7A7468;white-space:nowrap;margin-bottom:2px}'+
+    '.ev-cvt{display:flex;gap:4px}.ev-cvt span{flex:1;min-width:0;text-align:center;font-size:10px;font-weight:600;color:#2F2F2F;margin-top:4px;white-space:nowrap;overflow:hidden}'+
+    '.ev-ley{display:flex;gap:14px;font-size:12px;color:#6B6B6B;margin:-4px 0 10px}.ev-ley i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}'+
+    '.ev-cal{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:4px 0 12px}.ev-cal div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden}'+
+    '.ev-mc{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #F1EFEA;font-size:12.5px}.ev-mc img{width:56px;height:36px;object-fit:contain}.ev-mc b{display:block}.ev-mc span{color:#7A7468}'+
+    '.ev-tp{display:grid;grid-template-columns:18px 56px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #F1EFEA;font-size:12.5px}.ev-tp .n{font-weight:700;color:#BC9831;text-align:center}.ev-tp img{width:56px;height:34px;object-fit:contain}.ev-tp span{color:#7A7468}.ev-tp .q{font-variant-numeric:tabular-nums;color:#1E7B45}'+
+    '@media(max-width:1100px){.ev-k{grid-template-columns:repeat(3,minmax(0,1fr))}.ev-g2{grid-template-columns:1fr}}'+
+    '@media(max-width:640px){.ev-k{grid-template-columns:repeat(2,minmax(0,1fr))}.ev-po{grid-template-columns:1fr}.ev-fl{grid-template-columns:90px 1fr 70px}}'+
+    '</style>';
+  function donut(parts, tot){
+    var R = 54, C = 2*Math.PI*R, off = 0, s = '<svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Reparto por PO"><circle cx="75" cy="75" r="'+R+'" fill="none" stroke="#F1EFEA" stroke-width="22"/>';
+    parts.forEach(function(p){ var l = tot ? p.v/tot*C : 0; s += '<circle cx="75" cy="75" r="'+R+'" fill="none" stroke="'+p.c+'" stroke-width="22" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 75 75)"><title>'+esc(p.l)+': '+fmt(p.v)+'</title></circle>'; off += l; });
+    return s+'<text x="75" y="71" text-anchor="middle" font-size="20" font-weight="700" fill="#2F2F2F">'+fmt(tot)+'</text><text x="75" y="90" text-anchor="middle" font-size="10" fill="#8A8A8A">en Elastic</text></svg>';
+  }
   function secEla(){
     var X = cruceEla();
-    if(!X) return '<div class="rs-sec" id="salEla"><div class="rs-h">Validación contra Elastic <small>pedido → cargado → lo que quedó en Elastic</small></div><div class="rs-z">Cuando termines de cargar, baja de Elastic el export de órdenes (Pedidos › Exportar · <span class="mono">elastic-orders.xlsx</span>) y súbelo con <b>✅ Validar contra Elastic</b>.</div></div>';
-    var T = X.T, ok = T.ped===T.car+T.noCar && T.car===T.ela && !T.dif && !T.extra;
+    if(!X) return '<div class="rs-sec" id="salEla"><div class="rs-h">Validación contra Elastic <small>pedido → cargado → lo que quedó en Elastic</small></div><div class="rs-z">Cuando termines de cargar, baja de Elastic el export de órdenes (<span class="mono">elastic-orders.xlsx</span>) y súbelo con <b>✅ Validar contra Elastic</b>.</div></div>';
+    var T = X.T, ok = T.ped===T.car+T.noCar && T.car===T.ela && !T.dif && !T.extra, D = H.fh27();
     var mal = X.L.filter(function(x){ return /con más|con menos|No está en Elastic|^Extra/.test(x.est); });
-    var fch = {}; X.L.forEach(function(x){ if(x.ela && x.ship && x.ship!==X.fBase){ var k = x.po+'|'+x.mc+'|'+x.ship, f = fch[k] || (fch[k] = { po:x.po, mc:x.mc, d:x.d, ship:x.ship, q:0 }); f.q += x.ela; } });
-    var FL = Object.keys(fch).map(function(k){ return fch[k]; }).sort(function(a,b){ return a.po.localeCompare(b.po) || a.mc.localeCompare(b.mc); });
-    return '<div class="rs-sec" id="salEla"><div class="rs-h">Validación contra Elastic <span class="rs-st '+(ok?'g':'r')+'" style="width:auto;height:auto;padding:2px 8px">'+(ok?'✓ Cuadra al par':'✗ Hay diferencias')+'</span> <small>'+esc(RES.ela.file)+' · leído '+esc(hm(RES.ela.at))+' · cruce por PO + SKU de Elastic</small></div>'+
-      '<div class="ctw"><table class="rs-tbl"><thead><tr><th>PO</th><th>Canal</th><th>Elastic Order #</th><th class="num">Pedido</th><th class="num">Cargado</th><th class="num">En Elastic</th><th class="num">Elastic − pedido</th><th class="num">Otra fecha de envío</th></tr></thead><tbody>'+
-      X.pos.map(function(p){ var d = p.ela-p.ped; return '<tr><td class="mono">'+esc(p.po)+'</td><td>'+esc(CAPCFG.nombreCanal[p.canal]||p.canal||'—')+'</td><td class="mono">'+esc(p.order||'—')+'</td><td class="num">'+fmt(p.ped)+'</td><td class="num">'+fmt(p.car)+'</td><td class="num"><b>'+fmt(p.ela)+'</b></td><td class="num"><b style="color:'+(d<0?'#B42318':d>0?'#1E7B45':'#8A8A8A')+'">'+(d>0?'+':'')+fmt(d)+'</b></td><td class="num">'+(p.otraF?fmt(p.otraF):'<span class="rs-z">—</span>')+'</td></tr>'; }).join('')+
-      '</tbody><tfoot><tr><td colspan="3">Total</td><td class="num">'+fmt(T.ped)+'</td><td class="num">'+fmt(T.car)+'</td><td class="num">'+fmt(T.ela)+'</td><td class="num">'+(T.ela-T.ped>0?'+':'')+fmt(T.ela-T.ped)+'</td><td class="num">'+fmt(T.otraF)+'</td></tr></tfoot></table></div>'+
-      '<div class="rs-info" style="margin:10px 0 0">Fecha de envío de la compra: <b>'+esc(dmy(X.fBase))+'</b>'+(T.noCar?' · No se cargó: <b>'+fmt(T.noCar)+'</b> pares':'')+(T.extra?' · Extra en Elastic: <b>'+fmt(T.extra)+'</b> pares':'')+(T.upc?' · UPC distinto: <b>'+fmt(T.upc)+'</b> SKU':' · UPC: iguales')+'</div>'+
-      (FL.length ? '<div class="rs-h" style="margin-top:12px;font-size:14px">Hey Dude cambió la fecha de envío <small>'+fmt(T.otraF)+' pares</small></div><div class="ctw"><table class="rs-tbl"><thead><tr><th>PO</th><th>Modelo-color</th><th>Descripción</th><th>Fecha de envío</th><th class="num">Pares</th></tr></thead><tbody>'+
-        FL.map(function(f){ return '<tr><td class="mono">'+esc(f.po)+'</td><td><b>'+esc(f.mc)+'</b></td><td>'+esc(f.d||'')+'</td><td>'+esc(dmy(f.ship))+'</td><td class="num">'+fmt(f.q)+'</td></tr>'; }).join('')+'</tbody></table></div>' : '')+
-      (mal.length ? '<div class="rs-h" style="margin-top:12px;font-size:14px">Diferencias por SKU <small>'+fmt(mal.length)+' renglones</small></div><div class="ctw" style="max-height:380px;overflow:auto"><table class="rs-tbl"><thead><tr><th>PO</th><th>Modelo-color</th><th>Talla</th><th>SKU Elastic</th><th class="num">Cargado</th><th class="num">En Elastic</th><th>Estatus</th></tr></thead><tbody>'+
-        mal.slice(0,300).map(function(x){ return '<tr><td class="mono">'+esc(x.po)+'</td><td><b>'+esc(x.mc)+'</b></td><td>'+esc(x.szE||x.sz)+'</td><td class="mono">'+esc(x.skuE)+'</td><td class="num">'+fmt(x.car)+'</td><td class="num">'+fmt(x.ela)+'</td><td><span class="rs-st r">'+esc(x.est)+'</span></td></tr>'; }).join('')+'</tbody></table></div>' : '')+
-      '</div>';
+    var fch = {}, cal = {}, M = {}, G = {};
+    X.L.forEach(function(x){
+      if(x.ela && x.ship){ cal[x.ship] = (cal[x.ship]||0) + x.ela;
+        if(x.ship!==X.fBase){ var k = x.po+'|'+x.mc+'|'+x.ship, f = fch[k] || (fch[k] = { po:x.po, mc:x.mc, d:x.d, ship:x.ship, q:0 }); f.q += x.ela; } }
+      var m = M[x.mc] || (M[x.mc] = { mc:x.mc, d:x.d, ped:0, ela:0 }); m.ped += x.ped; m.ela += x.ela;
+      var g = x.grp || '(sin grupo)', t = x.szE || x.sz, c = G[g] || (G[g] = { g:g, ped:0, ela:0, t:{} }), z = c.t[t] || (c.t[t] = { ped:0, ela:0 }); c.ped += x.ped; c.ela += x.ela; z.ped += x.ped; z.ela += x.ela;
+    });
+    var FL = Object.keys(fch).map(function(k){ return fch[k]; }).sort(function(a,b){ return b.q-a.q; });
+    var nMcF = Object.keys(FL.reduce(function(a,f){ a[f.mc] = 1; return a; },{})).length;
+    var dif = T.ela - T.ped, mx = Math.max(T.ped, T.car, T.ela, 1);
+    var tile = function(l, v, s, c){ return '<div class="ev-t" style="--c:'+c+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'; };
+    var h = EV_CSS+'<div class="rs-sec" id="salEla"><div class="rs-h">Validación contra Elastic <span class="rs-st '+(ok?'g':'r')+'" style="width:auto;height:auto;padding:2px 8px">'+(ok?'✓ Cuadra al par':'✗ Hay diferencias')+'</span> <small>'+esc(RES.ela.file)+' · leído '+esc(hm(RES.ela.at))+' · cruce por PO + SKU</small></div>';
+    h += '<div class="ev-k">'+tile('Pedido', fmt(T.ped), 'acumulado de Demand Planning', '#2F2F2F')+tile('Cargado', fmt(T.car), 'archivos de carga · '+p1(pc(T.car,T.ped))+'% del pedido', '#BC9831')+
+      tile('En Elastic', fmt(T.ela), X.pos.length+' órdenes · '+X.pos.map(function(p){ return '#'+esc(p.order||'—'); }).join(' '), '#1E7B45')+
+      tile('Diferencia', (dif>0?'+':'')+fmt(dif), dif===0 && !T.dif ? 'Elastic = pedido, al par' : fmt(T.dif)+' SKU con diferencia', dif===0 && !T.dif ? '#1E7B45' : '#B42318')+
+      tile('Otra fecha de envío', fmt(T.otraF), T.otraF ? nMcF+' modelos-color · Hey Dude la movió' : 'todo sale el '+esc(dmy(X.fBase)), T.otraF ? '#D49B12' : '#1E7B45')+'</div>';
+    var flujo = [['Pedido', T.ped, '#2F2F2F'], ['Cargado', T.car, '#BC9831'], ['En Elastic', T.ela, '#1E7B45']];
+    h += '<div class="ev-g2"><div class="ev-c"><h3>De lo pedido a lo que quedó en Elastic</h3><div class="ev-fl">'+
+      flujo.map(function(f){ return '<span>'+f[0]+'</span><div class="ev-bar"><i style="width:'+(f[1]/mx*100).toFixed(2)+'%;background:'+f[2]+'"></i></div><b>'+fmt(f[1])+'</b>'; }).join('')+
+      (T.noCar ? '<span>No se cargó</span><div class="ev-bar"><i style="width:'+(T.noCar/mx*100).toFixed(2)+'%;background:#B42318"></i></div><b>'+fmt(T.noCar)+'</b>' : '')+'</div>'+
+      '<div class="ev-ok'+(ok?'':' no')+'">'+(ok ? '✓ Los '+fmt(T.ela)+' pares del pedido están en Elastic, SKU por SKU, con el mismo UPC' : '✗ '+fmt(mal.length)+' renglones no cuadran · ver la lista abajo')+'</div></div>';
+    var parts = X.pos.map(function(p){ return { l:p.po, v:p.ela, c:EV_COL[p.canal] || EV_COL[(p.po.split('-')[1]||'')] || '#8A8A8A' }; });
+    h += '<div class="ev-c"><h3>Cómo quedó repartido por PO</h3><div class="ev-dn">'+donut(parts, T.ela)+'<div class="ev-lg">'+
+      X.pos.map(function(p, i){ return '<div><i style="background:'+parts[i].c+'"></i><span><b>'+esc(CAPCFG.nombreCanal[p.canal]||p.canal||p.po)+'</b> <em>'+esc(p.po)+' · #'+esc(p.order||'—')+'</em></span><b>'+fmt(p.ela)+' <em>'+p1(pc(p.ela,T.ela))+'%</em></b></div>'; }).join('')+'</div></div></div></div>';
+    h += '<div class="ev-c"><h3>Por PO <small>barra = lo que está en Elastic contra lo pedido</small></h3><div class="ev-po">'+
+      X.pos.map(function(p){ var c = EV_COL[p.canal] || '#8A8A8A', w = p.ped ? Math.min(100, p.ela/p.ped*100) : 100, d = p.ela-p.ped;
+        return '<div><span class="m">'+esc(p.po)+'</span><br><span class="rs-z">'+esc(CAPCFG.nombreCanal[p.canal]||p.canal||'')+'</span></div><div class="ev-bar" title="'+fmt(p.ela)+' de '+fmt(p.ped)+'"><i style="width:'+w.toFixed(2)+'%;background:'+c+'"></i></div><div class="r"><b>'+fmt(p.ela)+'</b> / '+fmt(p.ped)+' <span style="color:'+(d?'#B42318':'#1E7B45')+';font-weight:600">'+(d?(d>0?'+':'')+fmt(d):'✓')+'</span></div>'; }).join('')+'</div></div>';
+    var GL = Object.keys(G).map(function(k){ return G[k]; }).sort(function(a,b){ return b.ped-a.ped; });
+    h += '<div class="ev-c"><h3>👟 Curva de tallas · pedido contra Elastic <small>% de cada talla dentro de su grupo</small></h3><div class="ev-ley"><span><i style="background:#D9D3C4"></i>Pedido</span><span><i style="background:#2B5F99"></i>En Elastic</span></div><div class="ev-cvw">'+
+      GL.map(function(c){ var ts = Object.keys(c.t).sort(tCmpS), mxp = Math.max.apply(null, ts.map(function(t){ return Math.max(pc(c.t[t].ped,c.ped), pc(c.t[t].ela,c.ela||1)); }).concat([1]));
+        return '<div class="ev-cv"><h4>'+esc(c.g)+' <small>'+fmt(c.ela)+' pares · '+ts.length+' tallas</small></h4><div class="ev-cvz">'+ts.map(function(t){ var z = c.t[t], a = pc(z.ped,c.ped), b = pc(z.ela,c.ela||1);
+          return '<div class="ev-cvb" title="'+esc(t)+' · pedido '+fmt(z.ped)+' ('+p1(a)+'%) · Elastic '+fmt(z.ela)+' ('+p1(b)+'%)"><span class="v">'+p1(b)+'%</span><div class="p"><i style="height:'+(a/mxp*100).toFixed(1)+'%;background:#D9D3C4"></i><i style="height:'+(b/mxp*100).toFixed(1)+'%;background:#2B5F99"></i></div></div>'; }).join('')+
+          '</div><div class="ev-cvt">'+ts.map(function(t){ return '<span>'+esc(t)+'</span>'; }).join('')+'</div></div>'; }).join('')+'</div></div>';
+    var CL = Object.keys(cal).sort(), cc = ['#1E7B45','#D49B12','#2B5F99','#5B4A8B'];
+    h += '<div class="ev-g2"><div class="ev-c"><h3>📅 Calendario de envío <small>Start Ship Date en Elastic</small></h3><div class="ev-cal">'+
+      CL.map(function(d, i){ var w = pc(cal[d], T.ela); return '<div style="width:'+Math.max(w, 6).toFixed(2)+'%;background:'+cc[i%cc.length]+'" title="'+esc(dmy(d))+': '+fmt(cal[d])+'">'+(w>12?esc(dmy(d))+' · '+fmt(cal[d]):fmt(cal[d]))+'</div>'; }).join('')+'</div>'+
+      CL.map(function(d, i){ return '<div class="ev-lg" style="margin-bottom:6px"><div><i style="background:'+cc[i%cc.length]+'"></i><span><b>'+esc(dmy(d))+'</b> '+(d===X.fBase?'<em>fecha de la compra</em>':'<em>Hey Dude la movió</em>')+'</span><b>'+fmt(cal[d])+'</b></div></div>'; }).join('')+
+      (FL.length ? FL.map(function(f){ var fo = D && D.fotos[f.mc]; return '<div class="ev-mc">'+(fo?'<img alt="" src="data:image/jpeg;base64,'+fo+'">':'<span></span>')+'<div><b>'+esc(f.mc)+'</b><span>'+esc(f.d||'')+' · '+esc(f.po)+'</span></div><b>'+fmt(f.q)+' · '+esc(dmy(f.ship))+'</b></div>'; }).join('') : '')+'</div>';
+    var top = Object.keys(M).map(function(k){ return M[k]; }).sort(function(a,b){ return b.ela-a.ela; }).slice(0,10);
+    var mxt = top.length ? top[0].ela : 1;
+    h += '<div class="ev-c"><h3>🏆 Top 10 en Elastic <small>'+p1(pc(top.reduce(function(a,m){ return a+m.ela; },0), T.ela))+'% de la compra</small></h3>'+top.map(function(m, i){ var fo = D && D.fotos[m.mc];
+      return '<div class="ev-tp"><span class="n">'+(i+1)+'</span>'+(fo?'<img loading="lazy" alt="" src="data:image/jpeg;base64,'+fo+'">':'<span></span>')+'<div><b>'+esc(m.mc)+'</b> <span>'+esc(m.d||'')+'</span><div class="ev-bar" style="height:8px;margin-top:4px"><i style="width:'+(m.ela/mxt*100).toFixed(1)+'%;background:#BC9831"></i></div></div><b class="q">'+fmt(m.ela)+'</b></div>'; }).join('')+'</div></div>';
+    if(mal.length) h += '<div class="ev-c"><h3>Diferencias por SKU <small>'+fmt(mal.length)+' renglones</small></h3><div class="ctw" style="max-height:380px;overflow:auto"><table class="rs-tbl"><thead><tr><th>PO</th><th>Modelo-color</th><th>Talla</th><th>SKU Elastic</th><th class="num">Cargado</th><th class="num">En Elastic</th><th>Estatus</th></tr></thead><tbody>'+
+      mal.slice(0,300).map(function(x){ return '<tr><td class="mono">'+esc(x.po)+'</td><td><b>'+esc(x.mc)+'</b></td><td>'+esc(x.szE||x.sz)+'</td><td class="mono">'+esc(x.skuE)+'</td><td class="num">'+fmt(x.car)+'</td><td class="num">'+fmt(x.ela)+'</td><td><span class="rs-st r">'+esc(x.est)+'</span></td></tr>'; }).join('')+'</tbody></table></div></div>';
+    return h+'</div>';
   }
+  /* ---------- Reporte de trazabilidad (Excel con formato) ---------- */
   function bajarTraz(){
     var X = cruceEla(); if(!X) return H.toast('Primero sube el export de órdenes de Elastic.');
-    var T = X.T, cs = X.pos.map(function(p){ return p.po; });
-    var resumen = [['Pedido (acumulado Demand Planning)', T.ped], ['Cargado (templates)', T.car], ['En Elastic', T.ela], ['Elastic − pedido', T.ela-T.ped], ['Elastic − cargado', T.ela-T.car],
-      ['No se cargó', T.noCar], ['Extra en Elastic', T.extra], ['Renglones con diferencia', T.dif], ['SKU con UPC distinto', T.upc], ['Fecha de envío de la compra', dmy(X.fBase)], ['Pares con otra fecha de envío', T.otraF],
-      ['Acumulado (archivo)', RES.file], ['Validado', hm(RES.at)], ['Export de Elastic', RES.ela.file], ['Leído', hm(RES.ela.at)]];
-    var M = {}; X.L.forEach(function(x){ var m = M[x.mc] || (M[x.mc] = { x:x, ped:0, car:0, ela:0, f:{} }); m.ped += x.ped; m.car += x.car; m.ela += x.ela; if(x.ship) m.f[dmy(x.ship)] = 1; });
-    var mods = Object.keys(M).map(function(k){ return M[k]; }).sort(function(a,b){ return b.ped-a.ped || b.ela-a.ela; });
-    var G = {}; X.L.forEach(function(x){ var g = x.grp || '(sin grupo)', t = x.szE || x.sz, c = G[g] || (G[g] = { g:g, ped:0, ela:0, t:{} }), z = c.t[t] || (c.t[t] = { ped:0, ela:0, po:{} });
-      c.ped += x.ped; c.ela += x.ela; z.ped += x.ped; z.ela += x.ela; z.po[x.po] = (z.po[x.po]||0) + x.ela; });
-    var cv = []; Object.keys(G).map(function(k){ return G[k]; }).sort(function(a,b){ return b.ped-a.ped; }).forEach(function(c){
-      Object.keys(c.t).sort(tCmpS).forEach(function(t){ var z = c.t[t]; cv.push([c.g, t, z.ped, c.ped ? Math.round(z.ped*10000/c.ped)/10000 : 0, z.ela, c.ela ? Math.round(z.ela*10000/c.ela)/10000 : 0, z.ela-z.ped].concat(cs.map(function(po){ return z.po[po]||null; }))); }); });
-    var fch = {}; X.L.forEach(function(x){ if(!x.ela || !x.ship) return; var k = x.po+'|'+x.mc+'|'+x.ship, f = fch[k] || (fch[k] = [x.po, x.mc, x.d, dmy(x.ship), x.ship===X.fBase ? 'Fecha de la compra' : 'Hey Dude cambió la fecha', 0]); f[5] += x.ela; });
-    var FR = Object.keys(fch).map(function(k){ return fch[k]; }).sort(function(a,b){ return (a[4]===b[4]?0:(a[4]==='Fecha de la compra'?1:-1)) || a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]); });
-    libro('Trazabilidad_Compra_'+CAPCFG.temporada+'_HeyDude.xlsx', [
-      { n:'Resumen', c:['Concepto','Valor'], r:resumen },
-      { n:'Por PO', c:['PO','Canal','Elastic Order #','Pedido','Cargado','En Elastic','Elastic − pedido','Elastic − cargado','Otra fecha de envío'],
-        r:X.pos.map(function(p){ return [p.po, CAPCFG.nombreCanal[p.canal]||p.canal, p.order, p.ped, p.car, p.ela, p.ela-p.ped, p.ela-p.car, p.otraF||null]; }) },
-      { n:'Por modelo', c:['Modelo-color','Descripción','Grupo','Silueta','CO/NPI','Pedido','Cargado','En Elastic','Elastic − pedido','Fecha de envío'],
-        r:mods.map(function(m){ var x = m.x; return [x.mc, x.d, x.grp, x.sil, x.co, m.ped, m.car, m.ela, m.ela-m.ped, Object.keys(m.f).join(' · ')]; }) },
-      { n:'Curva de tallas', c:['Grupo','Talla','Pedido','% del grupo (pedido)','En Elastic','% del grupo (Elastic)','Elastic − pedido'].concat(cs.map(function(po){ return 'Elastic '+po; })), r:cv, pct:[4,6] },
-      { n:'Fechas de envío', c:['PO','Modelo-color','Descripción','Start Ship Date','Tipo','Pares'], r:FR },
-      { n:'Detalle SKU-PO', c:['PO','Canal','Modelo-color','Descripción','Talla acumulado','Talla Elastic','SKU Elastic','UPC Elastic','Catálogo','Pedido','Cargado','En Elastic','Elastic − pedido','Start Ship Date','Elastic Order #','Estatus'],
-        r:X.L.map(function(x){ return [x.po, x.canal, x.mc, x.d, x.sz, x.szE, x.skuE, x.upcEla || x.upcE, x.cat, x.ped, x.car, x.ela, x.ela-x.ped, dmy(x.ship), x.order, x.est]; }), txt:[7,8] }]);
+    H.cargando('Armando el reporte de trazabilidad', 'Preparando el generador…');
+    H.cargarExcelJS().then(function(){
+      var T = X.T, cs = X.pos.map(function(p){ return p.po; });
+      var CAR='FF2F2F2F', ORO='FFBC9831', PAP='FFFBFAF6', ZEB='FFF7F5EF', GRI='FFE3DFD6', MUT='FF6B6B6B', VER='FF1E7B45', ROJ='FFB42318', AMB='FFD49B12', BLA='FFFFFFFF';
+      var NUM = '#,##0;[Red]-#,##0;"–"', DIF = '+#,##0;[Red]-#,##0;"0"', PCT = '0.0%';
+      var fill = function(c){ return { type:'pattern', pattern:'solid', fgColor:{ argb:c } }; };
+      var thin = { style:'thin', color:{ argb:GRI } }, box = { top:thin, left:thin, bottom:thin, right:thin };
+      var barra = function(p, n){ n = n || 20; var k = Math.max(0, Math.min(n, Math.round(p*n))); return '█'.repeat(k) + '░'.repeat(n-k); };
+      var wb = new ExcelJS.Workbook(); wb.creator = 'Portal Supply'; wb.created = new Date();
+      /* ---- fotos ---- */
+      var DF = H.fh27(), IM = {};
+      var foto = function(mc){ if(!(mc in IM)){ var f = DF && DF.fotos[mc]; IM[mc] = f ? wb.addImage({ base64:f, extension:'jpeg' }) : null; } return IM[mc]; };
+      var pon = function(w, mc, row, col){ var id = foto(mc); if(id==null) return; w.addImage(id, { tl:{ col:col-1+0.08, row:row-1+0.08 }, ext:{ width:70, height:42 }, editAs:'oneCell' }); };
+      /* ---- Tablero ---- */
+      var ws = wb.addWorksheet('Tablero', { views:[{ showGridLines:false }], pageSetup:{ orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0 } });
+      ws.columns = [16,22,16,14,14,14,14,12,26,14].map(function(w){ return { width:w }; });
+      var r = 1, NC = 10;
+      var band = function(t, o){ ws.mergeCells(r,1,r,NC); var c = ws.getCell(r,1); c.value = t; c.font = { size:o.size||12, bold:true, color:{ argb:o.color||BLA } }; c.fill = fill(o.fill||CAR); c.alignment = { vertical:'middle', indent:1 }; ws.getRow(r).height = o.h||22; r++; };
+      var section = function(t){ r++; ws.mergeCells(r,1,r,NC); var c = ws.getCell(r,1); c.value = t; c.font = { size:13, bold:true, color:{ argb:CAR } }; c.border = { bottom:{ style:'medium', color:{ argb:ORO } } }; ws.getRow(r).height = 22; r++; };
+      var head = function(vals){ var row = ws.getRow(r); vals.forEach(function(v, i){ var c = row.getCell(i+1); c.value = v; c.fill = fill(CAR); c.font = { bold:true, size:10, color:{ argb:BLA } }; c.alignment = { horizontal:i?'center':'left', vertical:'middle', wrapText:true }; c.border = box; }); row.height = 26; r++; };
+      var line = function(vals, fmts, o){ o = o || {}; var row = ws.getRow(r); vals.forEach(function(v, i){ var c = row.getCell(i+1); c.value = v; c.border = box; if(fmts && fmts[i]){ c.numFmt = fmts[i]; c.alignment = { horizontal:'center' }; }
+        if(o.zebra) c.fill = fill(ZEB); if(o.tot){ c.font = { bold:true }; c.fill = fill('FFF1EFEA'); } }); r++; return row; };
+      band('TRAZABILIDAD DE COMPRA  ·  HEY DUDE  ·  '+CAPCFG.temporada, { size:18, h:34 });
+      band('Pedido → Cargado → En Elastic', { size:11, fill:ORO, h:20 });
+      r++;
+      var ok = T.ped===T.car+T.noCar && T.car===T.ela && !T.dif && !T.extra, dif = T.ela - T.ped;
+      var K = [['PEDIDO', T.ped, 'acumulado Demand Planning', CAR], ['CARGADO', T.car, (T.ped ? Math.round(T.car*1000/T.ped)/10 : 0)+'% del pedido', ORO], ['EN ELASTIC', T.ela, X.pos.length+' órdenes', VER],
+        ['DIFERENCIA', dif, ok ? 'cuadra al par' : T.dif+' SKU con diferencia', ok ? VER : ROJ], ['OTRA FECHA', T.otraF, T.otraF ? 'Hey Dude movió el envío' : 'todo sale el '+dmy(X.fBase), T.otraF ? AMB : VER]];
+      K.forEach(function(k, i){ var a = i*2+1, b = a+1;
+        [[r, k[0], { size:9, bold:true, color:MUT }], [r+1, k[1], { size:22, bold:true, color:k[3] }], [r+2, k[2], { size:9, italic:true, color:MUT }]].forEach(function(z, j){
+          ws.mergeCells(z[0],a,z[0],b); var c = ws.getCell(z[0],a); c.value = z[1]; c.font = { size:z[2].size, bold:!!z[2].bold, italic:!!z[2].italic, color:{ argb:z[2].color } };
+          c.alignment = { horizontal:'center', vertical:'middle', wrapText:true }; if(j===1 && typeof z[1]==='number') c.numFmt = i===3 ? DIF : NUM;
+          for(var cc=a; cc<=b; cc++){ var x = ws.getCell(z[0],cc); x.fill = fill(PAP); x.border = { left:cc===a ? { style:'thick', color:{ argb:k[3] } } : undefined, top:j===0?thin:undefined, bottom:j===2?thin:undefined, right:cc===b?thin:undefined }; } }); });
+      ws.getRow(r+1).height = 34; r += 3;
+      section('1 · De lo pedido a lo que quedó en Elastic');
+      head(['Concepto','','Pares','% del pedido','Avance','','','','','']); ws.mergeCells(r-1,1,r-1,2); ws.mergeCells(r-1,5,r-1,NC);
+      [['Pedido', T.ped, CAR], ['No se cargó', T.noCar, ROJ], ['Cargado', T.car, ORO], ['Extra en Elastic', T.extra, AMB], ['En Elastic', T.ela, VER], ['Con otra fecha de envío', T.otraF, AMB]].forEach(function(b, i){
+        var row = line([b[0], '', b[1], T.ped ? b[1]/T.ped : 0, barra(T.ped ? b[1]/T.ped : 0, 40), '', '', '', '', ''], [null,null,NUM,PCT], { zebra:i%2 });
+        ws.mergeCells(r-1,1,r-1,2); ws.mergeCells(r-1,5,r-1,NC); row.getCell(5).font = { color:{ argb:b[2] } }; row.getCell(1).font = { bold:true, color:{ argb:b[2] } }; });
+      section('2 · Por PO');
+      head(['PO','Canal','Elastic Order #','Pedido','Cargado','En Elastic','Elastic − pedido','% del total','Reparto','Otra fecha']);
+      X.pos.forEach(function(p, i){ var row = line([p.po, CAPCFG.nombreCanal[p.canal]||p.canal, p.order, p.ped, p.car, p.ela, p.ela-p.ped, T.ela ? p.ela/T.ela : 0, barra(T.ela ? p.ela/T.ela : 0), p.otraF||null], [null,null,null,NUM,NUM,NUM,DIF,PCT,null,NUM], { zebra:i%2 });
+        row.getCell(1).font = { name:'Consolas', size:10 }; row.getCell(9).font = { color:{ argb:VER } }; });
+      line(['Total','','',T.ped,T.car,T.ela,T.ela-T.ped,1,'',T.otraF||null], [null,null,null,NUM,NUM,NUM,DIF,PCT,null,NUM], { tot:true });
+      var cal = {}; X.L.forEach(function(x){ if(x.ela && x.ship) cal[x.ship] = (cal[x.ship]||0) + x.ela; });
+      section('3 · Calendario de envío');
+      head(['Start Ship Date','Tipo','Pares','% del total','','','','','','']); ws.mergeCells(r-1,5,r-1,NC);
+      Object.keys(cal).sort().forEach(function(d, i){ var row = line([dmy(d), d===X.fBase ? 'Fecha de la compra' : 'Hey Dude movió el envío', cal[d], T.ela ? cal[d]/T.ela : 0, barra(T.ela ? cal[d]/T.ela : 0, 40),'','','','',''], [null,null,NUM,PCT], { zebra:i%2 });
+        ws.mergeCells(r-1,5,r-1,NC); row.getCell(5).font = { color:{ argb:d===X.fBase ? VER : AMB } }; if(d!==X.fBase) row.getCell(2).font = { bold:true, color:{ argb:AMB } }; });
+      var M = {}; X.L.forEach(function(x){ var m = M[x.mc] || (M[x.mc] = { x:x, ped:0, car:0, ela:0, f:{} }); m.ped += x.ped; m.car += x.car; m.ela += x.ela; if(x.ship) m.f[dmy(x.ship)] = 1; });
+      var mods = Object.keys(M).map(function(k){ return M[k]; }).sort(function(a,b){ return b.ela-a.ela || b.ped-a.ped; });
+      section('4 · Top 15 modelos-color en Elastic');
+      head(['Foto','Modelo-color','Descripción','','Grupo','Pedido','En Elastic','% del total','Peso','']); ws.mergeCells(r-1,3,r-1,4); ws.mergeCells(r-1,9,r-1,NC);
+      var mx1 = mods.length ? mods[0].ela : 1;
+      mods.slice(0,15).forEach(function(m, i){ var row = line([null, '#'+(i+1)+'  '+m.x.mc, m.x.d, '', m.x.grp, m.ped, m.ela, T.ela ? m.ela/T.ela : 0, barra(m.ela/mx1, 24), ''], [null,null,null,null,null,NUM,NUM,PCT], { zebra:i%2 });
+        ws.mergeCells(r-1,3,r-1,4); ws.mergeCells(r-1,9,r-1,NC); row.height = 38; row.eachCell({ includeEmpty:true }, function(c){ c.alignment = Object.assign({}, c.alignment||{}, { vertical:'middle' }); });
+        row.getCell(2).font = { bold:true }; row.getCell(9).font = { color:{ argb:ORO } }; pon(ws, m.x.mc, r-1, 1); });
+      section('5 · Fuentes');
+      [['Acumulado', RES.file+' · pestaña '+RES.hoja], ['Validado', hm(RES.at)], ['Export de Elastic', RES.ela.file], ['Leído', hm(RES.ela.at)]].forEach(function(f){ var row = line([f[0], f[1],'','','','','','','','']); ws.mergeCells(r-1,2,r-1,NC); row.getCell(1).font = { bold:true, color:{ argb:MUT } }; });
+      var COLC = { BLK:'FF5B4A8B', ECM:'FF2B5F99', ETL:'FFBC9831', WHL:'FF1E7B45' };
+      var POC = {}; X.pos.forEach(function(p){ POC[p.po] = p; });
+      var canalDePo = function(po){ return (po.split('-')[1]||''); };
+      var visHead = function(w, rr, vals){ var row = w.getRow(rr); vals.forEach(function(v, i){ var c = row.getCell(i+1); c.value = v; c.fill = fill(CAR); c.font = { bold:true, size:10, color:{ argb:BLA } }; c.alignment = { horizontal:i>2?'center':'left', vertical:'middle', wrapText:true }; c.border = box; }); row.height = 26; };
+      var tiles = function(w, rr, K2, ncol){ var span = Math.floor(ncol / K2.length);
+        K2.forEach(function(k, i){ var a = i*span+1, b = (i===K2.length-1) ? ncol : a+span-1;
+          [[rr, k[0], 9, true, MUT], [rr+1, k[1], 20, true, k[3]], [rr+2, k[2], 9, false, MUT]].forEach(function(z, j){ w.mergeCells(z[0],a,z[0],b); var c = w.getCell(z[0],a); c.value = z[1];
+            c.font = { size:z[2], bold:z[3], italic:j===2, color:{ argb:z[4] } }; c.alignment = { horizontal:'center', vertical:'middle', wrapText:true }; if(j===1 && typeof z[1]==='number') c.numFmt = NUM;
+            for(var cc=a; cc<=b; cc++){ var x = w.getCell(z[0],cc); x.fill = fill(PAP); x.border = { left:cc===a ? { style:'thick', color:{ argb:k[3] } } : undefined, top:j===0?thin:undefined, bottom:j===2?thin:undefined, right:cc===b?thin:undefined }; } }); });
+        w.getRow(rr+1).height = 30; };
+      /* ---- Modelos con foto · todo junto ---- */
+      var MM = {}; X.L.forEach(function(x){ var m = MM[x.mc] || (MM[x.mc] = { x:x, ped:0, ela:0, po:{}, f:{} }); m.ped += x.ped; m.ela += x.ela; m.po[x.po] = (m.po[x.po]||0) + x.ela; if(x.ship) m.f[x.ship] = 1; });
+      var ML = Object.keys(MM).map(function(k){ return MM[k]; }).sort(function(a,b){ return b.ela-a.ela || b.ped-a.ped; });
+      var wt = wb.addWorksheet('Todo junto', { views:[{ state:'frozen', ySplit:7, showGridLines:false }] });
+      var colsT = ['Foto','#','Modelo-color','Descripción','Grupo','Silueta','CO/NPI'].concat(cs.map(function(po){ return CAPCFG.nombreCanal[canalDePo(po)] || canalDePo(po); })).concat(['Total en Elastic','% de la compra','Peso','Start Ship Date']);
+      var NT = colsT.length; wt.columns = [12,5,13,34,9,11,10].concat(cs.map(function(){ return 11; })).concat([13,11,24,14]).map(function(w){ return { width:w }; });
+      wt.mergeCells(1,1,1,NT); var tt = wt.getCell(1,1); tt.value = 'TODA LA COMPRA  ·  MODELOS EN ELASTIC  ·  '+CAPCFG.temporada; tt.font = { size:16, bold:true, color:{ argb:BLA } }; tt.fill = fill(CAR); tt.alignment = { vertical:'middle', indent:1 }; wt.getRow(1).height = 30;
+      tiles(wt, 3, [['PARES EN ELASTIC', T.ela, X.pos.length+' PO', VER], ['MODELOS-COLOR', ML.filter(function(m){ return m.ela; }).length, 'con pares en Elastic', CAR], ['SKU', X.L.filter(function(x){ return x.ela; }).length, 'renglones SKU-PO', ORO], ['TOP 10', ML.slice(0,10).reduce(function(a,m){ return a+m.ela; },0), Math.round(ML.slice(0,10).reduce(function(a,m){ return a+m.ela; },0)*1000/(T.ela||1))/10+'% de la compra', 'FF2B5F99']], NT);
+      visHead(wt, 7, colsT);
+      var mxe = ML.length ? ML[0].ela : 1;
+      ML.forEach(function(m, i){ var x = m.x, rr = 8+i, row = wt.getRow(rr);
+        [null, i+1, x.mc, x.d, x.grp, x.sil, x.co].concat(cs.map(function(po){ return m.po[po]||null; })).concat([m.ela, T.ela ? m.ela/T.ela : 0, barra(m.ela/mxe, 22), Object.keys(m.f).sort().map(dmy).join(' · ')]).forEach(function(v, j){
+          var c = row.getCell(j+1); c.value = v; c.border = box; c.alignment = { vertical:'middle', horizontal:(j>=7 && j<NT-2) || j===1 ? 'center' : 'left', wrapText:j===3 }; if(i%2) c.fill = fill(ZEB);
+          if(j>=7 && j<7+cs.length+1) c.numFmt = NUM; if(j===7+cs.length+1) c.numFmt = PCT; });
+        row.height = 38; row.getCell(3).font = { bold:true }; row.getCell(7+cs.length+1).font = { bold:true, color:{ argb:VER } }; row.getCell(NT-1).font = { color:{ argb:ORO } };
+        if(Object.keys(m.f).some(function(d){ return d!==X.fBase; })) row.getCell(NT).font = { bold:true, color:{ argb:AMB } };
+        pon(wt, x.mc, rr, 1); });
+      /* ---- Una hoja por canal ---- */
+      X.pos.forEach(function(p){
+        var cn = canalDePo(p.po), nom = CAPCFG.nombreCanal[cn] || cn, col = COLC[cn] || CAR;
+        var wc2 = wb.addWorksheet((nom.split(' ·')[0] || cn).slice(0,28), { views:[{ showGridLines:false }] });
+        var NCw = 10; wc2.columns = [12,13,34,10,12,11,11,11,24,14].map(function(w){ return { width:w }; });
+        wc2.mergeCells(1,1,1,NCw); var t1 = wc2.getCell(1,1); t1.value = nom.toUpperCase()+'  ·  '+p.po+'  ·  ORDEN ELASTIC #'+(p.order||'—'); t1.font = { size:16, bold:true, color:{ argb:BLA } }; t1.fill = fill(col); t1.alignment = { vertical:'middle', indent:1 }; wc2.getRow(1).height = 30;
+        var LL = X.L.filter(function(x){ return x.po===p.po; }), Mc = {}, Gc = {};
+        LL.forEach(function(x){ var m = Mc[x.mc] || (Mc[x.mc] = { x:x, ped:0, ela:0, f:{} }); m.ped += x.ped; m.ela += x.ela; if(x.ship) m.f[x.ship] = 1;
+          var g = x.grp || '(sin grupo)', t = x.szE || x.sz, c = Gc[g] || (Gc[g] = { g:g, ela:0, t:{} }); c.ela += x.ela; c.t[t] = (c.t[t]||0) + x.ela; });
+        var Ml = Object.keys(Mc).map(function(k){ return Mc[k]; }).sort(function(a,b){ return b.ela-a.ela || b.ped-a.ped; });
+        tiles(wc2, 3, [['EN ELASTIC', p.ela, (p.ela-p.ped ? (p.ela-p.ped>0?'+':'')+fmt(p.ela-p.ped)+' contra lo pedido' : 'igual a lo pedido'), col], ['% DE LA COMPRA', Math.round(p.ela*1000/(T.ela||1))/10+'%', 'de '+fmt(T.ela)+' pares', CAR],
+          ['MODELOS-COLOR', Ml.length, LL.length+' SKU', ORO], ['OTRA FECHA', p.otraF||0, p.otraF ? 'Hey Dude movió el envío' : 'todo sale el '+dmy(X.fBase), p.otraF ? AMB : VER]], NCw);
+        var rr = 7;
+        wc2.mergeCells(rr,1,rr,NCw); var s1 = wc2.getCell(rr,1); s1.value = 'Curva de tallas'; s1.font = { size:13, bold:true, color:{ argb:CAR } }; s1.border = { bottom:{ style:'medium', color:{ argb:col } } }; rr++;
+        visHead(wc2, rr, ['Grupo','Talla','','Pares','% del grupo','','','','Curva','']); wc2.mergeCells(rr,2,rr,3); wc2.mergeCells(rr,5,rr,8); wc2.mergeCells(rr,9,rr,10); rr++;
+        Object.keys(Gc).map(function(k){ return Gc[k]; }).sort(function(a,b){ return b.ela-a.ela; }).forEach(function(c){
+          var ts = Object.keys(c.t).sort(tCmpS), mxg = Math.max.apply(null, ts.map(function(t){ return c.t[t]; }).concat([1]));
+          ts.forEach(function(t, i){ var row = wc2.getRow(rr); [i ? '' : c.g, t, '', c.t[t], c.ela ? c.t[t]/c.ela : 0, '', '', '', barra(c.t[t]/mxg, 26), ''].forEach(function(v, j){ var x = row.getCell(j+1); x.value = v; x.border = box; if(i%2) x.fill = fill(ZEB); });
+            wc2.mergeCells(rr,2,rr,3); wc2.mergeCells(rr,5,rr,8); wc2.mergeCells(rr,9,rr,10);
+            row.getCell(1).font = { bold:true }; row.getCell(2).alignment = { horizontal:'center' }; row.getCell(2).font = { bold:true }; row.getCell(4).numFmt = NUM; row.getCell(4).alignment = { horizontal:'center' };
+            row.getCell(5).numFmt = PCT; row.getCell(5).alignment = { horizontal:'center' }; row.getCell(9).font = { color:{ argb:col } }; rr++; });
+          var tr2 = wc2.getRow(rr); ['Total '+c.g, '', '', c.ela, 1, '', '', '', '', ''].forEach(function(v, j){ var x = tr2.getCell(j+1); x.value = v; x.border = box; x.font = { bold:true }; x.fill = fill('FFF1EFEA'); });
+          wc2.mergeCells(rr,2,rr,3); wc2.mergeCells(rr,5,rr,8); wc2.mergeCells(rr,9,rr,10); tr2.getCell(4).numFmt = NUM; tr2.getCell(4).alignment = { horizontal:'center' }; tr2.getCell(5).numFmt = PCT; tr2.getCell(5).alignment = { horizontal:'center' }; rr++; });
+        rr++;
+        wc2.mergeCells(rr,1,rr,NCw); var s2 = wc2.getCell(rr,1); s2.value = 'Modelos'; s2.font = { size:13, bold:true, color:{ argb:CAR } }; s2.border = { bottom:{ style:'medium', color:{ argb:col } } }; rr++;
+        visHead(wc2, rr, ['Foto','Modelo-color','Descripción','Grupo','Silueta','Pedido','En Elastic','% del canal','Peso','Start Ship Date']); rr++;
+        var mxm = Ml.length ? Ml[0].ela : 1;
+        Ml.forEach(function(m, i){ var x = m.x, row = wc2.getRow(rr);
+          [null, x.mc, x.d, x.grp, x.sil, m.ped, m.ela, p.ela ? m.ela/p.ela : 0, barra(m.ela/mxm, 22), Object.keys(m.f).sort().map(dmy).join(' · ')].forEach(function(v, j){ var c = row.getCell(j+1); c.value = v; c.border = box; if(i%2) c.fill = fill(ZEB);
+            c.alignment = { vertical:'middle', horizontal:j>=5 && j<=7 ? 'center' : 'left', wrapText:j===2 }; if(j===5 || j===6) c.numFmt = NUM; if(j===7) c.numFmt = PCT; });
+          row.height = 38; row.getCell(2).font = { bold:true }; row.getCell(7).font = { bold:true, color:{ argb:VER } }; row.getCell(9).font = { color:{ argb:col } };
+          if(Object.keys(m.f).some(function(d){ return d!==X.fBase; })) row.getCell(10).font = { bold:true, color:{ argb:AMB } };
+          pon(wc2, x.mc, rr, 1); rr++; });
+        var tf = wc2.getRow(rr); ['Total', '', '', '', '', p.ped, p.ela, 1, '', ''].forEach(function(v, j){ var x = tf.getCell(j+1); x.value = v; x.border = box; x.font = { bold:true }; x.fill = fill('FFF1EFEA'); if(j===5 || j===6){ x.numFmt = NUM; x.alignment = { horizontal:'center' }; } if(j===7){ x.numFmt = PCT; x.alignment = { horizontal:'center' }; } });
+      });
+      /* ---- Curva de tallas ---- */
+      var wc = wb.addWorksheet('Curva de tallas', { views:[{ showGridLines:false }] });
+      var NCc = 8 + cs.length; wc.columns = [12,12,12,12,12,14,30].concat(cs.map(function(){ return 16; })).concat([4]).map(function(w){ return { width:w }; });
+      var rc = 1;
+      wc.mergeCells(rc,1,rc,NCc); var tc = wc.getCell(rc,1); tc.value = 'CURVA DE TALLAS  ·  PEDIDO CONTRA ELASTIC  ·  '+CAPCFG.temporada; tc.font = { size:16, bold:true, color:{ argb:BLA } }; tc.fill = fill(CAR); tc.alignment = { vertical:'middle', indent:1 }; wc.getRow(rc).height = 30; rc += 2;
+      var G = {}; X.L.forEach(function(x){ var g = x.grp || '(sin grupo)', t = x.szE || x.sz, c = G[g] || (G[g] = { g:g, ped:0, ela:0, t:{} }), z = c.t[t] || (c.t[t] = { ped:0, ela:0, po:{} });
+        c.ped += x.ped; c.ela += x.ela; z.ped += x.ped; z.ela += x.ela; z.po[x.po] = (z.po[x.po]||0) + x.ela; });
+      Object.keys(G).map(function(k){ return G[k]; }).sort(function(a,b){ return b.ped-a.ped; }).forEach(function(c){
+        wc.mergeCells(rc,1,rc,NCc); var gc = wc.getCell(rc,1); gc.value = c.g+'  ·  '+fmt(c.ela)+' pares en Elastic  ·  '+Object.keys(c.t).length+' tallas'; gc.font = { size:12, bold:true, color:{ argb:BLA } }; gc.fill = fill(ORO); gc.alignment = { vertical:'middle', indent:1 }; wc.getRow(rc).height = 22; rc++;
+        var hh = ['Talla','Pedido','% pedido','En Elastic','% Elastic','Elastic − pedido','Curva (Elastic)'].concat(cs.map(function(po){ return po.replace(CAPCFG.temporada+'-','').replace('-EL',''); }));
+        var hr = wc.getRow(rc); hh.forEach(function(v, i){ var x = hr.getCell(i+1); x.value = v; x.fill = fill(CAR); x.font = { bold:true, size:10, color:{ argb:BLA } }; x.alignment = { horizontal:'center', vertical:'middle' }; x.border = box; }); hr.height = 22; rc++;
+        var ts = Object.keys(c.t).sort(tCmpS), mxp = Math.max.apply(null, ts.map(function(t){ return c.ela ? c.t[t].ela/c.ela : 0; }).concat([0.0001]));
+        ts.forEach(function(t, i){ var z = c.t[t], a = c.ped ? z.ped/c.ped : 0, b = c.ela ? z.ela/c.ela : 0, row = wc.getRow(rc);
+          [t, z.ped, a, z.ela, b, z.ela-z.ped, barra(b/mxp, 26)].concat(cs.map(function(po){ return z.po[po]||null; })).forEach(function(v, j){ var x = row.getCell(j+1); x.value = v; x.border = box; if(i%2) x.fill = fill(ZEB);
+            if(j===0){ x.font = { bold:true }; x.alignment = { horizontal:'center' }; } else if(j===2 || j===4){ x.numFmt = PCT; x.alignment = { horizontal:'center' }; } else if(j===5){ x.numFmt = DIF; x.alignment = { horizontal:'center' }; } else if(j===6){ x.font = { color:{ argb:'FF2B5F99' } }; } else { x.numFmt = NUM; x.alignment = { horizontal:'center' }; } }); rc++; });
+        var tr = wc.getRow(rc); ['Total', c.ped, 1, c.ela, 1, c.ela-c.ped, ''].concat(cs.map(function(po){ return ts.reduce(function(s,t){ return s + (c.t[t].po[po]||0); }, 0) || null; })).forEach(function(v, j){ var x = tr.getCell(j+1); x.value = v; x.border = box; x.font = { bold:true }; x.fill = fill('FFF1EFEA');
+          if(j===2 || j===4) x.numFmt = PCT; else if(j===5) x.numFmt = DIF; else if(j) x.numFmt = NUM; if(j) x.alignment = { horizontal:'center' }; }); rc += 2;
+      });
+      /* ---- tablas con formato ---- */
+      var tabla = function(nombre, cols, rows, o){ o = o || {}; var w = wb.addWorksheet(nombre, { views:[{ state:'frozen', ySplit:1, showGridLines:false }] });
+        w.addRow(cols); var h1 = w.getRow(1); h1.height = 26; cols.forEach(function(c, i){ var x = h1.getCell(i+1); x.fill = fill(CAR); x.font = { bold:true, size:10, color:{ argb:BLA } }; x.alignment = { horizontal:'center', vertical:'middle', wrapText:true }; x.border = box; });
+        rows.forEach(function(vals, i){ var row = w.addRow(vals); row.eachCell({ includeEmpty:true }, function(x, n){ if(n > cols.length) return; x.border = box; if(i%2) x.fill = fill(ZEB); var f = (o.fmt||{})[n]; if(f){ x.numFmt = f; x.alignment = { horizontal:'center' }; } });
+          if(o.pinta) o.pinta(row, vals); });
+        cols.forEach(function(c, j){ var mw = String(c).length; rows.slice(0,400).forEach(function(v){ var l = v[j]==null ? 0 : String(v[j]).length; if(l > mw) mw = l; }); w.getColumn(j+1).width = Math.max(9, Math.min(48, mw+2)); });
+        (o.txt||[]).forEach(function(c){ w.getColumn(c).numFmt = '@'; });
+        w.autoFilter = { from:{ row:1, column:1 }, to:{ row:1, column:cols.length } }; return w; };
+      tabla('Por modelo', ['Modelo-color','Descripción','Grupo','Silueta','CO/NPI','Pedido','Cargado','En Elastic','Elastic − pedido','Start Ship Date'],
+        mods.map(function(m){ var x = m.x; return [x.mc, x.d, x.grp, x.sil, x.co, m.ped, m.car, m.ela, m.ela-m.ped, Object.keys(m.f).join(' · ')]; }), { fmt:{ 6:NUM, 7:NUM, 8:NUM, 9:DIF } });
+      var fch = {}; X.L.forEach(function(x){ if(!x.ela || !x.ship) return; var k = x.po+'|'+x.mc+'|'+x.ship, f = fch[k] || (fch[k] = [x.po, x.mc, x.d, dmy(x.ship), x.ship===X.fBase ? 'Fecha de la compra' : 'Hey Dude movió el envío', 0]); f[5] += x.ela; });
+      var FR = Object.keys(fch).map(function(k){ return fch[k]; }).sort(function(a,b){ return (a[4]===b[4]?0:(a[4]==='Fecha de la compra'?1:-1)) || a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]); });
+      tabla('Fechas de envío', ['PO','Modelo-color','Descripción','Start Ship Date','Tipo','Pares'], FR, { fmt:{ 6:NUM }, pinta:function(row, v){ if(v[4]!=='Fecha de la compra'){ row.getCell(5).font = { bold:true, color:{ argb:AMB } }; row.getCell(4).font = { bold:true, color:{ argb:AMB } }; } } });
+      tabla('Detalle SKU-PO', ['PO','Canal','Modelo-color','Descripción','Talla acumulado','Talla Elastic','SKU Elastic','UPC Elastic','Catálogo','Pedido','Cargado','En Elastic','Elastic − pedido','Start Ship Date','Elastic Order #','Estatus'],
+        X.L.map(function(x){ return [x.po, x.canal, x.mc, x.d, x.sz, x.szE, x.skuE, x.upcEla || x.upcE, x.cat, x.ped, x.car, x.ela, x.ela-x.ped, dmy(x.ship), x.order, x.est]; }),
+        { fmt:{ 10:NUM, 11:NUM, 12:NUM, 13:DIF }, txt:[7,8], pinta:function(row, v){ var e = row.getCell(16); e.font = { bold:true, color:{ argb:/^Cuadra/.test(v[15]) ? VER : ROJ } }; } });
+      return wb.xlsx.writeBuffer();
+    }).then(function(b){ guardar(new Blob([b], { type:XMIME }), 'Trazabilidad_Compra_'+CAPCFG.temporada+'_HeyDude.xlsx'); return H.listo(); })
+      .catch(function(e){ H.listo(); H.toast('No se pudo generar: '+e.message); });
   }
   function bajarAltas(){
     var A = {}; RES.L.forEach(function(l){ if(l.est!=='nel') return; var k = l.mc+'|'+l.sz, a = A[k] || (A[k] = { mc:l.mc, sz:l.sz, sku:l.sku, upc:l.upcA, d:l.d, grp:l.grp, sil:l.sil, co:l.co, q:0, po:{} }); a.q += l.q; a.po[l.po] = (a.po[l.po]||0) + l.q; });
