@@ -1330,10 +1330,15 @@ var LLEG = {
   /* ---------- SharePoint ---------- */
   function b64(u8){ var s = '', k = 0x8000; for(var i=0; i<u8.length; i+=k) s += String.fromCharCode.apply(null, u8.subarray(i, i+k)); return btoa(s); }
   function deB64(s){ var b = atob(s), u = new Uint8Array(b.length); for(var i=0; i<b.length; i++) u[i] = b.charCodeAt(i); return u; }
-  function post(url, body){ return fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) })
-    .then(function(r){ if(!r.ok) throw new Error('SharePoint respondió '+r.status); return r.text(); }); }
+  /* PORTAL SUPPLY · clave de flujos (08-dic-2026): huella de la contraseña en cada llamada; el flujo la valida. */
+  function claveFlujo(p){ var t = 'PS-FLUJOS|' + String(p||'').toUpperCase().replace(/\s+/g,'');
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function(b){
+      return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
+  function post(url, body, pwd){ return claveFlujo(pwd).then(function(k){ var b = {}; Object.keys(body||{}).forEach(function(x){ b[x] = body[x]; }); b.clave = k;
+      return fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(b) }); })
+    .then(function(r){ if(r.status===401) throw new Error('SharePoint rechazó la clave (401)'); if(!r.ok) throw new Error('SharePoint respondió '+r.status); return r.text(); }); }
   LLEG.ultimo = function(descifrar, pwd){
-    return post(LLEG.flujo.leer, {}).then(function(t){
+    return post(LLEG.flujo.leer, {}, pwd).then(function(t){
       var arr = []; try{ arr = JSON.parse(t || '[]'); }catch(e){ arr = []; }
       arr = Array.isArray(arr) ? arr : [];
       var desc = function(a,b){ return String(b.name).localeCompare(String(a.name)); };
@@ -1348,7 +1353,7 @@ var LLEG = {
   LLEG.guardar = function(cifrar, pwd, P){
     var z = function(n){ return (n<10?'0':'')+n; }, d = new Date();
     var nombre = LLEG.pfx+'v'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.hyd';
-    return cifrar(JSON.stringify(P), pwd).then(function(u8){ return post(LLEG.flujo.guardar, { filename:nombre, contentBase64:b64(u8) }); }).then(function(){ return nombre; });
+    return cifrar(JSON.stringify(P), pwd).then(function(u8){ return post(LLEG.flujo.guardar, { filename:nombre, contentBase64:b64(u8) }, pwd); }).then(function(){ return nombre; });
   };
   LLEG.cargarSheetJS = function(){
     if(window.XLSX) return Promise.resolve();

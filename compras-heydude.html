@@ -815,7 +815,7 @@
 <script>
 /* =================== CONFIG =================== */
 var CONFIG = {
-  version: 'v1.15 · 08-dic-2026',
+  version: 'v1.16 · 08-dic-2026',
   fh27: 'heydude/fh27.bin',   /* Line List, PreForm y fotos FH27, cifrados con la contraseña de Compras Crocs */
   iter: 250000, accHash: 'c5aa0ddbec3700e8',
   fotos: 'consulta/fotos_heydude.json',
@@ -1809,8 +1809,15 @@ var CONFIG = {
   var SP = { estado:'off', at:null, msg:'', vers:[], ult:null, cargado:false, pend:null };
   function b64(u8){ var s = '', i, n = 0x8000; for(i=0;i<u8.length;i+=n) s += String.fromCharCode.apply(null, u8.subarray(i, i+n)); return btoa(s); }
   function unb64(t){ var b = atob(t), u = new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i] = b.charCodeAt(i); return u.buffer; }
+  /* PORTAL SUPPLY · clave de flujos (08-dic-2026): cada llamada a Power Automate lleva una huella de la contraseña de Compras.
+     El flujo la compara con la suya; sin la contraseña correcta, el flujo no hace nada. La contraseña nunca sale del navegador. */
+  function claveFlujo(p){ var t = 'PS-FLUJOS|' + String(p||'').toUpperCase().replace(/\s+/g,'');
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function(b){
+      return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
   function spPost(url, body){
-    return fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) }).then(function(r){
+    return claveFlujo(H.pwd).then(function(k){ var b = {}; Object.keys(body||{}).forEach(function(x){ b[x] = body[x]; }); b.clave = k;
+      return fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(b) }); }).then(function(r){
+      if(r.status===401) throw new Error('SharePoint rechazó la clave (401)');
       if(!r.ok) throw new Error('SharePoint respondió '+r.status); return r.text(); });
   }
   function stamp(d){ var z = function(n){ return (n<10?'0':'')+n; }; return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds()); }
