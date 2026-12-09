@@ -1322,9 +1322,53 @@ var LLEG = {
     D.totales = { lineas:L.length, piezas:L.reduce(function(a,l){ return a + l.qty; }, 0) };
     D.bodd = B; D.tr = TR; D.trgen = TRGEN;
     if(P){ D.hoy = P.hoy || D.hoy; D.corte = P.corte || D.corte;
-      D.cambios = { base:corteAnt, al:D.corte, sem:[], sap:[], nue:[] };
+      D.cambios = (P.cambios && P.cambios.v===1) ? P.cambios : { base:corteAnt, al:D.corte, sem:[], sap:[], nue:[], est:[] };
       D.fwd = 'Compra_HYD_LLEGADASBI.xlsx (pestaña Compra HYD) · SharePoint'; }
     return D;
+  };
+
+  /* ---------- Resumen de cambios entre cargas del Compra HYD (09-dic-2026) ----------
+     foto(): SS27 agrupado por pedido, tal como lo ve el reporte. comparar(): cambios de la carga nueva contra la anterior. */
+  LLEG.foto = function(){
+    var D = window.D, n = D.n, G = {};
+    var val = function(c, i){ return RAW[c] ? D.enc[c][i] : D.dicts[c][D.enc[c][i]]; };
+    for(var i=0; i<n; i++){
+      if(val('Temporada', i) !== 'SS27') continue;
+      var k = val('key', i), q = +val('qty', i) || 0;
+      var g = G[k] || (G[k] = { q:0, can:{}, po:{}, est:{}, sap:0, farr:{}, bod:{}, ct:{} });
+      g.q += q; g.can[val('canal', i)] = 1; g.po[val('pon', i)] = 1;
+      var e = val('estado', i), ea = val('Estatus Actualizado', i);
+      g.est[e] = (g.est[e]||0) + q;
+      if(ea === 'SAP'){ g.sap += q; var fa = val('farr', i) || val('bod', i); if(fa) g.farr[fa] = (g.farr[fa]||0) + q; }
+      else if(ea !== 'Rejected'){ var b = val('bod', i); if(b) g.bod[b] = (g.bod[b]||0) + q; }
+      var ct = val('Container', i); if(ct) g.ct[ct] = 1;
+    }
+    return G;
+  };
+  LLEG.comparar = function(A, B, base, al){
+    var top = function(o){ var r = null, m = -1; Object.keys(o).forEach(function(k){ if(o[k] > m){ m = o[k]; r = k; } }); return r; };
+    var ks = function(o){ return Object.keys(o).filter(Boolean).sort(); };
+    var wk = function(s){ return s ? String(wn(dn(s))) : '—'; };
+    var sem = [], sap = [], est = [], T = ['SS27'];
+    Object.keys(B).sort().forEach(function(k){
+      var b = B[k], a = A[k], can = ks(b.can), po = ks(b.po);
+      var nsap = b.sap - (a ? a.sap : 0);
+      if(nsap > 0) sap.push([k, can, wk(top(b.farr)), nsap, po, T]);
+      var eb = top(b.est), ea = a ? top(a.est) : null;
+      if(eb !== ea && eb !== 'Recibido en Cedis'){
+        var ctn = ks(b.ct).filter(function(c){ return !a || !a.ct[c]; });
+        est.push([k, can, ea || 'Nuevo', eb, b.q, po, T, ctn.join(', ')]);
+      }
+      if(a){
+        var db = top(b.bod), da = top(a.bod);
+        if(db && da && db !== da){
+          var dd = Math.round((dn(db) - dn(da)) / 7), oq = 0;
+          Object.keys(b.bod).forEach(function(x){ oq += b.bod[x]; });
+          if(dd !== 0 && wk(db) !== wk(da)) sem.push([k, can, wk(da), wk(db), dd, oq, po, T]);
+        }
+      }
+    });
+    return { v:1, modo:'excel', base:base, al:al, sem:sem, sap:sap, est:est, nue:[] };
   };
 
   /* ---------- SharePoint ---------- */
@@ -1379,6 +1423,14 @@ var LLEG = {
   async function cifrar(t,p){ var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)); var ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},await llave(p,salt,'encrypt'),await gz(t))); var o=new Uint8Array(32+ct.length); o.set(new TextEncoder().encode('HYD1'),0); o.set(salt,4); o.set(iv,20); o.set(ct,32); return o; }
   async function descifrar(buf,p){ var u=new Uint8Array(buf); if(new TextDecoder().decode(u.slice(0,4))!=='HYD1') throw new Error('bi.bin no tiene el formato esperado'); var pt; try{ pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(20,32)},await llave(p,u.slice(4,20),'decrypt'),u.slice(32)); }catch(e){ throw new Error('La contraseña no abre este archivo'); } return ungz(pt); }
   function correr(code){ var sc=document.createElement('script'); sc.textContent=code; document.body.appendChild(sc); }
+  /* 09-dic-2026 · compara la carga nueva contra lo que hoy muestra el reporte (bi.bin + última carga en SharePoint) */
+  async function compararCarga(P,p){
+    var r=await fetch(CFG.bin,{cache:'no-cache'}); if(!r.ok) throw new Error('no se pudo leer heydude/bi.bin ('+r.status+')');
+    var code=await descifrar(await r.arrayBuffer(),p), RS=await LLEG.ultimo(descifrar,p);
+    correr(code); if(RS.P || RS.F) LLEG.aplicar(RS.P, RS.F); var A=LLEG.foto(), cAnt=(RS.P && RS.P.corte) || window.D.corte;
+    correr(code); LLEG.aplicar(P, RS.F); var B=LLEG.foto();
+    return LLEG.comparar(A, B, cAnt, P.corte);
+  }
   async function abrir(){
     var p=$('hdPwd').value; $('hdErr').textContent='';
     if(!ok(p)){ $('hdErr').textContent='Contraseña incorrecta'; $('hdPwd').select(); return; }
@@ -1422,6 +1474,14 @@ var LLEG = {
       $('hdSSr').innerHTML='<b>'+f.name+'</b> · hoja "'+X.hoja+'"<br>SS27: <b>'+fm(R.pares)+'</b> pares · '+fm(R.filas)+' renglones · '+R.mc+' modelos-color<ul style="margin:4px 0;padding-left:18px">'+est+'</ul>'+(R.sinFecha?'<span style="color:#A63A2B">Sin fecha de arribo: '+fm(R.sinFecha)+' pares</span>':'');
       var d=new Date(), MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
       SSP={ v:1, archivo:f.name, hoja:X.hoja, cargado:d.toISOString(), corte:'Compra HYD · '+d.getDate()+' '+MES[d.getMonth()]+' '+d.getFullYear()+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'), resumen:R, rows:X.rows };
+      $('hdSSgo').textContent='Comparando…';
+      try{ var CB=await compararCarga(SSP,p); SSP.cambios=CB;
+        var sp=function(a,i){ return a.reduce(function(s,x){ return s+x[i]; },0); }, ant=String(CB.base||'').replace(/^Compra HYD[ ·]*/,'');
+        $('hdSSr').innerHTML+='<div style="margin-top:6px"><b>Cambios contra la carga anterior</b> ('+ant+'):<ul style="margin:4px 0;padding-left:18px">'+
+          '<li>Cambian de semana de arribo: <b>'+CB.sem.length+'</b> pedidos · '+fm(sp(CB.sem,5))+' pares</li>'+
+          '<li>Llegaron a SAP: <b>'+CB.sap.length+'</b> pedidos · '+fm(sp(CB.sap,3))+' pares</li>'+
+          '<li>Cambian de estatus: <b>'+CB.est.length+'</b> pedidos · '+fm(sp(CB.est,4))+' pares</li></ul></div>';
+      }catch(e2){ SSP.cambios=null; $('hdSSr').innerHTML+='<div style="margin-top:6px;color:#A63A2B">No se pudieron calcular los cambios ('+e2.message+'). Se puede guardar igual, sin resumen de cambios.</div>'; }
       $('hdSSok').style.display='';
     }catch(e){ $('hdSSe').textContent=e.message; }
     $('hdSSgo').disabled=false; $('hdSSgo').textContent='Revisar archivo';
@@ -2664,20 +2724,24 @@ render();gen();
   const esc2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const nom=g=>g;
   const vis=(canales,temps)=>{const K=document.getElementById('fCanT').value,T=document.getElementById('pTemp').value;return (!K||canales.some(c=>inFc(K,c)))&&(!T||temps.some(t=>inFc(T,t)));};
-  const list=()=>({sem:C.sem.filter(x=>vis(x[1],x[7])),sap:C.sap.filter(x=>vis(x[1],x[5])),nue:(C.nue||[]).filter(x=>vis(x[2],[x[0]]))});
-  function badge(){const l=list();const n=l.sem.length+l.sap.length+l.nue.length;btn.hidden=false;document.getElementById('cmN').textContent=n;btn.classList.toggle('z',!n);}
+  const list=()=>({sem:C.sem.filter(x=>vis(x[1],x[7])),sap:C.sap.filter(x=>vis(x[1],x[5])),nue:(C.nue||[]).filter(x=>vis(x[2],[x[0]])),est:(C.est||[]).filter(x=>vis(x[1],x[6]))});
+  function badge(){const l=list();const n=l.sem.length+l.sap.length+l.nue.length+l.est.length;btn.hidden=false;document.getElementById('cmN').textContent=n;btn.classList.toggle('z',!n);}
   const q=g=>g.replace(/^PO /,'');
   function draw(){const l=list();const pz=a=>a.reduce((s,x)=>s+x[5],0),pz2=a=>a.reduce((s,x)=>s+x[3],0);
     const late=l.sem.filter(x=>x[4]>0),early=l.sem.filter(x=>x[4]<0);
     const r1=x=>`<div class="cmr"><span class="cmk">${esc2(nom(x[0]))}</span><span class="cmc">${esc2(x[1].join(', '))}</span><span class="cms">Sem ${x[2]} → <b>Sem ${x[3]}</b></span><span class="pill ${x[4]>0?'p-late':'p-ok'}">${x[4]>0?'+':''}${x[4]} sem</span><span class="cmq">${miles(x[5])} pz · ${x[6].length} PO</span><button type="button" class="btn ghost sm" data-cmq="${esc2(q(x[0]))}">Ver pedidos</button></div>`;
     const r2=x=>`<div class="cmr"><span class="cmk">${esc2(nom(x[0]))}</span><span class="cmc">${esc2(x[1].join(', '))}</span><span class="cms">Llegó · <b>Sem ${x[2]}</b></span><span class="pill p-ok">En CEDIS</span><span class="cmq">${miles(x[3])} pz · ${x[4].length} PO</span><button type="button" class="btn ghost sm" data-cmq="${esc2(q(x[0]))}">Ver pedidos</button></div>`;
     const r3=x=>`<div class="cmr"><span class="cmk">${esc2(x[0])} · Ventana ${esc2(x[1]||'—')}</span><span class="cmc">${esc2(x[2].join(', '))}</span><span class="cms"><b>${miles(x[4])}</b> pedidos</span><span class="pill p-new">Nueva</span><span class="cmq">${miles(x[3])} pz · ${miles(x[5])} líneas</span><button type="button" class="btn ghost sm" data-cmt="${esc2(x[0])}" data-cmv="${esc2(x[1]||'')}">Ver pedidos</button></div>`;
+    const r4=x=>{const can=/cancel/i.test(x[3]),nu=x[2]==='Nuevo';return `<div class="cmr"><span class="cmk">${esc2(nom(x[0]))}</span><span class="cmc">${esc2(x[1].join(', '))}${x[7]?' · '+esc2(x[7]):''}</span><span class="cms">${esc2(x[2])} → <b>${esc2(x[3])}</b></span><span class="pill ${can?'p-late':(nu?'p-new':'p-ok')}">${can?'Cancelado':(nu?'Nuevo':'Avanzó')}</span><span class="cmq">${miles(x[4])} pz · ${x[5].length} PO</span><button type="button" class="btn ghost sm" data-cmq="${esc2(q(x[0]))}">Ver pedidos</button></div>`;};
     body.innerHTML=(l.nue.length?`<section><h4>Compra nueva cargada <small>Ya puedes consultar los pedidos de la nueva ventana</small></h4><div class="cmsum"><span class="pill p-new">${l.nue.length} ${l.nue.length>1?'cargas nuevas':'carga nueva'} · ${miles(l.nue.reduce((s,x)=>s+x[3],0))} pz</span></div>${l.nue.map(r3).join('')}</section>`:'')+`<section><h4>Cambio de semana estimada de arribo <small>Da clic en «Ver pedidos» para mayor información</small></h4>${l.sem.length?`<div class="cmsum">${late.length?`<span class="pill p-late">${late.length} se mueven a una semana posterior · ${miles(pz(late))} pz</span>`:''}${early.length?`<span class="pill p-ok">${early.length} se adelantan · ${miles(pz(early))} pz</span>`:''}</div>${l.sem.map(r1).join('')}`:'<p class="cm0">Sin cambios de semana.</p>'}</section>
+      ${l.est.length?`<section><h4>Cambio de estatus <small>Contenedor nuevo, si lo trae</small></h4><div class="cmsum"><span class="pill p-ok">${l.est.length} pedidos · ${miles(l.est.reduce((s,x)=>s+x[4],0))} pz</span></div>${l.est.map(r4).join('')}</section>`:''}
       <section><h4>Disponibilidad en CEDIS <small>Ingresaron a SAP</small></h4>${l.sap.length?`<div class="cmsum"><span class="pill p-ok">${l.sap.length} llegaron · ${miles(pz2(l.sap))} pz</span></div>${l.sap.map(r2).join('')}`:'<p class="cm0">Sin ingresos nuevos a SAP.</p>'}</section>`;}
-  document.getElementById('cmTit').textContent='Resumen de cambios al '+String(C.al||D.corte||'').split(',')[0];
+  const limp=s=>String(s||'').replace(/^Compra HYD[ ·]*/,'').split(',')[0].trim();
+  document.getElementById('cmTit').textContent=C.modo==='excel'?'Resumen de cambios · carga del '+limp(C.al):'Resumen de cambios al '+String(C.al||D.corte||'').split(',')[0];
   /* 9 nov 2026 · v22: cambios desde la última publicación del día hábil anterior */
   {const nt=document.querySelector('.cmnote'),bs=String(C.base||'').replace(/ \d{4},/,',');
-   if(nt&&bs)nt.textContent='Movimientos desde la primera actualización del '+bs+' hasta la primera de hoy. Lo que cambie después se ve al momento en la sección Detalle de compra y entra al resumen de mañana.';}
+   if(nt&&C.modo==='excel'){const lh=s=>String(s||'').replace(/^Compra HYD[ ·]*/,'').replace(',',' a las').trim();nt.textContent='Cambios entre la carga del Compra HYD del '+lh(C.base)+' y la del '+lh(C.al)+'. Lo que cambie después entra en la siguiente carga.';}
+   else if(nt&&bs)nt.textContent='Movimientos desde la primera actualización del '+bs+' hasta la primera de hoy. Lo que cambie después se ve al momento en la sección Detalle de compra y entra al resumen de mañana.';}
   btn.addEventListener('click',()=>{draw();ov.hidden=false;});
   const close=()=>{ov.hidden=true;};document.getElementById('cmX').addEventListener('click',close);
   ov.addEventListener('click',e=>{const bv=e.target.closest('[data-cmt]');if(bv){close();
@@ -2732,8 +2796,8 @@ render();gen();
    Se oculta al verlo o cerrarlo (se recuerda por fecha de cierre en este navegador). */
 (function(){
   const C=window.D&&D.cambios,bar=document.getElementById('avBar'),btn=document.getElementById('cmBtn');if(!C||!bar||!btn)return;
-  const n=(C.sem||[]).length+(C.sap||[]).length+(C.nue||[]).length;if(!n)return;
-  const al=String(C.al||D.corte||'').split(',')[0].trim(),K='bi_aviso_visto';
+  const n=(C.sem||[]).length+(C.sap||[]).length+(C.nue||[]).length+(C.est||[]).length;if(!n)return;
+  const al=String(C.al||D.corte||'').replace(/^Compra HYD[ ·]*/,'').split(',')[0].trim(),K='bi_aviso_visto';
   let visto='';try{visto=localStorage.getItem(K)||'';}catch(e){}
   if(visto===al)return;
   document.getElementById('avTxt').innerHTML='<b>Hay actualizaciones del '+al.replace(/ \d{4}$/,'')+'.</b> Revisa el Resumen de cambios para conocer los últimos movimientos.';
