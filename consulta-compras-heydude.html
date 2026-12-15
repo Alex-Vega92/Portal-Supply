@@ -172,5 +172,20 @@ var DATA = {"generado":"2026-12-08","po":[["SS27","1V","SS27-ECM-1V-EL","Ecommer
   todo();
 })();
 </script>
+<!-- ===== PORTAL SUPPLY · casita (agregado) ===== -->
+<a id="psHome" href="index.html?m=heydude" title="Regresar a Supply Planning Management" aria-label="Regresar a Supply Planning Management">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8"/></svg><span>Supply Planning</span>
+</a>
+<style>
+  #psHome{position:fixed;left:18px;bottom:18px;z-index:10001;display:flex;align-items:center;gap:0;height:52px;min-width:52px;padding:0 13px;border-radius:999px;
+          background:#2F2F2F;border:2px solid #BC9831;color:#BC9831;text-decoration:none;font:600 14px "IBM Plex Sans",system-ui,sans-serif;
+          box-shadow:0 14px 30px -10px rgba(0,0,0,.6);visibility:visible!important;transition:background .2s,color .2s,gap .25s,transform .2s}
+  #psHome svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #psHome span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .3s ease}
+  #psHome:hover,#psHome:focus-visible{background:#BC9831;color:#2F2F2F;gap:8px;transform:translateY(-2px)}
+  #psHome:hover span,#psHome:focus-visible span{max-width:160px}
+  html.hdl #psHome{visibility:visible!important}
+  @media print{#psHome{display:none}}
+</style>
 </body>
 </html>
