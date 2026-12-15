@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <script>
   /* PORTAL SUPPLY · si no se ha entrado al Portal en esta pestaña, manda al candado de entrada y regresa aquí. */
-  try{ if(sessionStorage.getItem('ps_entrada_ok')!=='1') location.replace('index.html?ir=consulta'); }catch(e){ location.replace('index.html?ir=consulta'); }
+  var PS_QM = (/[?&]marca=(crocs|heydude|havaianas)(&|$)/.exec(location.search)||[])[1], PS_IR = 'index.html?ir=consulta' + (PS_QM ? '&marca='+PS_QM : '');
+  try{ if(sessionStorage.getItem('ps_entrada_ok')!=='1') location.replace(PS_IR); }catch(e){ location.replace(PS_IR); }
 </script>
 <title>Consulta por marca · Portal Supply</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -184,7 +185,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="bar"><a class="back" href="index.html">← Regresar al menú</a></div>
+  <div class="bar"><a class="back" id="psBack" href="index.html">← Regresar al menú</a></div>
   <h1>Consulta por marca</h1>
   <p class="lead">Elige una marca o busca en las tres a la vez. Abre un modelo-color para ver sus tallas en el formato del PreForm.</p>
 
@@ -225,7 +226,7 @@
 <script>
 /* =================== CONFIG =================== */
 var CONFIG = {
-  version: 'v2.7 · 02-dic-2026',
+  version: 'v2.8 · 15-dic-2026',
   versiones: 'consulta/versiones.json',
   exceljs: 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',
   marcas: [
@@ -617,7 +618,16 @@ var CONFIG = {
       var sku = 0, nu = 0; d.mc.forEach(function(o){ sku += o.sz; nu += o.nu; });
       VIG[m.id] = DATA[m.id]; tarjeta(m.id);
     }).catch(function(e){ hechos[m.id] = 1; $('bm_'+m.id).textContent = 'No se pudo abrir: '+e.message; });
-  })).then(function(){ pintarFiltros(); buscar(); return listo(); });
+  })).then(function(){ pintarFiltros(); buscar(); if(PS_QM && M[PS_QM]) elegir(PS_QM); return listo(); });
+  /* v3.0 · Consulta de una sola marca (?marca=crocs|heydude|havaianas): se ocultan las otras y se regresa a la página de la marca */
+  if(PS_QM && M[PS_QM]){
+    CONFIG.marcas.forEach(function(m){ if(m.id!==PS_QM) $('b_'+m.id).style.display = 'none'; });
+    var h1 = document.querySelector('h1'), ld = document.querySelector('.lead');
+    if(h1) h1.textContent = 'Consulta '+M[PS_QM].nombre; if(ld) ld.textContent = 'Busca por modelo-color, descripción, UPC o SKU. Abre un modelo-color para ver sus tallas en el formato del PreForm.';
+    $('scopeAll').style.display = 'none';
+    $('psBack').href = 'index.html?m='+PS_QM; $('psBack').textContent = '← Regresar a '+M[PS_QM].nombre;
+    document.title = 'Consulta '+M[PS_QM].nombre+' · Supply Planning Management';
+  }
 })();
 </script>
 </body>
