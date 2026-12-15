@@ -151,7 +151,7 @@ footer{color:var(--mut);font-size:13.5px;text-align:center;padding:0 16px 30px}
 <label class="drop" id="dINV" for="fINV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h16M4 18h10"/></svg><strong>…o suelta el Excel o los .txt</strong><small>Excel con una hoja por marca, .txt o .csv: lo que tengas</small></label></div>
 <input type="file" id="fINV" multiple accept=".xlsx,.xls,.xlsm,.txt,.tsv,.csv" hidden>
 <div class="need" id="need"><span data-m="CRS">Crocs</span><span data-m="HYD">Hey Dude</span><span data-m="HVN">Havaianas</span></div><div class="chips" id="cINV"></div>
-<div class="paste" style="margin-top:16px"><h3>Acumulado de entregas (opcional)</h3><p>El Excel semanal de OV de Monse. Avisa si una OC ya tiene OV y llena la razón social del correo SOLSUR.</p><div class="acts" style="margin-top:4px"><label class="btn" for="fACU">Cargar acumulado</label><button class="btn" id="bRespL" type="button">Traer el último de SharePoint</button><button class="btn" id="bRespG" type="button" disabled>Respaldar en SharePoint</button><span id="cACU" style="color:var(--mut);font-size:14px">Sin cargar</span></div><p id="sResp" style="color:var(--mut);font-size:13px;margin:6px 0 0"></p><input type="file" id="fACU" accept=".xlsx,.xls,.xlsm" hidden></div></div></section>
+<div class="paste" style="margin-top:16px"><h3>Acumulado de entregas (opcional)</h3><p>El Excel semanal de OV de Monse. Avisa si una OC ya tiene OV y llena la razón social del correo SOLSUR.</p><div class="acts" style="margin-top:4px"><label class="btn" for="fACU">Cargar acumulado</label><button class="btn" id="bRespL" type="button">Traer el último de SharePoint</button><button class="btn" id="bRespG" type="button" disabled>Respaldar en SharePoint</button><button class="btn" id="bRespC" type="button" title="Pegar las direcciones de los flujos y bajar ov-config.json">⚙ Conectar flujos</button><span id="cACU" style="color:var(--mut);font-size:14px">Sin cargar</span></div><p id="sResp" style="color:var(--mut);font-size:13px;margin:6px 0 0"></p><input type="file" id="fACU" accept=".xlsx,.xls,.xlsm" hidden></div></div></section>
 <section class="step"><div class="sh"><span class="num">3</span><div><h2>Cruzar</h2><p>Se surte de NB006; si falta, te digo en qué almacén NB hay.</p></div></div>
 <div class="sb"><div class="acts"><button class="btn pri big" id="bRun" disabled>Cruzar OC contra inventario</button><button class="btn" id="bClr">Empezar de nuevo</button></div></div></section>
 <div id="out"></div>
@@ -189,9 +189,10 @@ const DEPTO = {UNI:'UNISEX', DMA:'DAMA', KID:'KIDS', HMB:'CABALLER', CAB:'CABALL
 let MARGEN = 0.55;
 // ---- Menú de configuración: ov-config.json (opcional, junto a esta página) cambia estos valores sin tocar el código ----
 const OV_RESPALDO = {guardar: '', leer: '', borrar: '', prefijo: 'OV_ACUMULADO_', conservar: 4};
-let OV_CFG_INFO = 'valores de la página';
+let OV_CFG_INFO = 'valores de la página', OV_CFG_RAW = null;
 const ovConfigListo = fetch('ov-config.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(c => {
   if (!c) return;
+  OV_CFG_RAW = c;
   if (c.almacenSurtido) ALM = String(c.almacenSurtido).toUpperCase();
   if (Array.isArray(c.almacenesAlternos)) ALT.splice(0, ALT.length, ...c.almacenesAlternos.map(a => String(a).toUpperCase()));
   if (typeof c.margenPrecio === 'number') MARGEN = c.margenPrecio;
@@ -793,6 +794,30 @@ $('bRespL').onclick=async()=>{const b=$('bRespL');b.disabled=true;
   if(OV_RESPALDO.borrar&&viejos.length)for(const v of viejos){try{await flujo(OV_RESPALDO.borrar,{filename:v.name})}catch(e){break}}}
  catch(e){$('sResp').textContent=e.message==='Cancelado'?'':'No se pudo traer: '+e.message;if(e.message!=='Cancelado')toast(e.message,1)}
  finally{b.disabled=false}};
+// ---- Conectar flujos: pega las 3 direcciones HTTP de Power Automate y baja ov-config.json listo para subir al Portal ----
+$('bRespC').onclick=async()=>{await ovConfigListo;
+ const campo=(id,t,v,ayuda)=>`<label style="display:block;margin:12px 0 4px;font-weight:600">${t}</label><input id="${id}" value="${esc(v)}" placeholder="https://…powerplatform.com…" autocomplete="off" style="width:100%;font:inherit;font-size:13px;padding:9px 11px;border:1px solid var(--line);border-radius:10px"><small style="color:var(--mut)">${ayuda}</small>`;
+ $('mcont').innerHTML=`<h2 id="mt">Conectar flujos de SharePoint</h2><p style="color:var(--mut);margin:0">En Power Automate: abre cada flujo → <b>Edit</b> → clic en <b>manual</b> → ícono de copiar junto a <b>HTTP URL</b>. Pégala aquí.</p>
+ ${campo('cG','1. OV - Guardar archivo',OV_RESPALDO.guardar,'Sube el acumulado a Compra 2027/OV Supply')}
+ ${campo('cL','2. OV - Leer archivos',OV_RESPALDO.leer,'Trae el último acumulado')}
+ ${campo('cB','3. OV - Borrar',OV_RESPALDO.borrar,'Pasa los respaldos viejos a _Borrados (opcional)')}
+ <p id="cMsg" style="font-size:13px;margin:10px 0 0"></p>
+ <div class="acts" style="margin-top:14px"><button class="btn pri" id="cBaj">Descargar ov-config.json</button><button class="btn" id="mClose">Cerrar</button></div>
+ <p style="color:var(--mut);font-size:13px;margin:12px 0 0">Después sube ese archivo al repo del Portal (reemplaza el que está). Mientras tanto, en este navegador ya quedan conectados para probar.</p>`;
+ $('modal').hidden=false;$('mClose').onclick=()=>$('modal').hidden=true;
+ $('cBaj').onclick=async()=>{const v={guardar:$('cG').value.trim(),leer:$('cL').value.trim(),borrar:$('cB').value.trim()};
+  const mal=Object.entries(v).filter(([k,u])=>u&&!/^https:\/\/[^\s]+powerplatform\.com[^\s]*sig=/.test(u)).map(([k])=>k);
+  if(!v.guardar||!v.leer){$('cMsg').style.color='var(--bad)';$('cMsg').textContent='Faltan las direcciones de Guardar y Leer.';return}
+  if(mal.length){$('cMsg').style.color='var(--bad)';$('cMsg').textContent='Esta dirección no parece de Power Automate: '+mal.join(', ')+'. Cópiala completa con el ícono de copiar.';return}
+  Object.assign(OV_RESPALDO,v);try{localStorage.setItem('ov_flujos',JSON.stringify(v))}catch(e){}
+  const base=OV_CFG_RAW?JSON.parse(JSON.stringify(OV_CFG_RAW)):{version:'',almacenSurtido:ALM,almacenesAlternos:[...ALT],margenPrecio:MARGEN,
+   cadenas:Object.fromEntries(Object.entries(CADENAS).map(([k,c])=>[k,{...c,sucursal:SUCURSAL[k]||'WHS'}])),solsur:{para:SOL_TO,cc:SOL_CC}};
+  base.respaldo={...(base.respaldo||{}),prefijo:OV_RESPALDO.prefijo,conservar:OV_RESPALDO.conservar,...v};
+  const hoy=new Date();base.version=`${hoy.getDate()}-${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][hoy.getMonth()]}-${hoy.getFullYear()}`;
+  await bajar('ov-config.json',new Blob([JSON.stringify(base,null,2)],{type:'application/json'}));
+  $('cMsg').style.color='var(--ok,#2E6B47)';$('cMsg').textContent='Listo: se descargó ov-config.json. Súbelo al repo del Portal.'}};
+// Direcciones pegadas en este navegador (para probar antes de subir ov-config.json)
+ovConfigListo.then(()=>{try{const v=JSON.parse(localStorage.getItem('ov_flujos')||'null');if(v)for(const k of ['guardar','leer','borrar'])if(!OV_RESPALDO[k]&&v[k])OV_RESPALDO[k]=v[k]}catch(e){}});
 const STOPW=new Set(['DISTRIBUIDORA','COMPANIA','COMERCIAL','GRUPO','TIENDAS','TIENDA','DEPARTAMENTALES','SA','CV','DEL','MEXICO','OPERADORA','SERVICIOS']);
 function razonSug(cli){if(!acu)return[];const ws=norm(cli).replace(/[.,()]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOPW.has(w));
  if(!ws.length)return[];return acu.razones.filter(z=>ws.some(w=>norm(z).includes(w))).slice(0,12)}
