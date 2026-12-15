@@ -1,26 +1,76 @@
 {
   "version": "15-dic-2026",
   "almacenSurtido": "NB006",
-  "almacenesAlternos": ["NB003", "NB005", "NB007", "NB008", "NB009", "NB010"],
+  "almacenesAlternos": [
+    "NB003",
+    "NB005",
+    "NB007",
+    "NB008",
+    "NB009",
+    "NB010"
+  ],
   "margenPrecio": 0.55,
   "cadenas": {
-    "02": {"nombre": "Liverpool", "card": "C0205", "desc": 4.5, "sucursal": "LIV"},
-    "01": {"nombre": "Sears", "card": "C0005", "desc": 0, "sucursal": "SEARS"},
-    "41": {"nombre": "Cimaco", "card": "C0012", "desc": 0, "margen": 0.53, "partner": true, "sucursal": "FRANCH"},
-    "80": {"nombre": "Suburbia", "card": "C0011", "desc": 0, "sucursal": "SUBB"},
-    "33": {"nombre": "Bodesa", "card": "C0046", "desc": 0, "sucursal": "MINTS"},
-    "24": {"nombre": "Chapur", "card": "C0017", "desc": 0, "sucursal": "WHS"},
-    "16": {"nombre": "Coppel", "card": "C0239", "desc": 0, "sucursal": "CPP"},
-    "22": {"nombre": "Palacio de Hierro", "card": "C0019", "desc": 0, "consigna": true, "sucursal": "PH"}
+    "16": {
+      "nombre": "Coppel",
+      "card": "C0239",
+      "desc": 0,
+      "sucursal": "CPP"
+    },
+    "22": {
+      "nombre": "Palacio de Hierro",
+      "card": "C0019",
+      "desc": 0,
+      "consigna": true,
+      "sucursal": "PH"
+    },
+    "24": {
+      "nombre": "Chapur",
+      "card": "C0017",
+      "desc": 0,
+      "sucursal": "WHS"
+    },
+    "33": {
+      "nombre": "Bodesa",
+      "card": "C0046",
+      "desc": 0,
+      "sucursal": "MINTS"
+    },
+    "41": {
+      "nombre": "Cimaco",
+      "card": "C0012",
+      "desc": 0,
+      "margen": 0.53,
+      "partner": true,
+      "sucursal": "FRANCH"
+    },
+    "80": {
+      "nombre": "Suburbia",
+      "card": "C0011",
+      "desc": 0,
+      "sucursal": "SUBB"
+    },
+    "02": {
+      "nombre": "Liverpool",
+      "card": "C0205",
+      "desc": 4.5,
+      "sucursal": "LIV"
+    },
+    "01": {
+      "nombre": "Sears",
+      "card": "C0005",
+      "desc": 0,
+      "sucursal": "SEARS"
+    }
   },
   "solsur": {
     "para": "smartinez@grupoce.mx",
     "cc": "msacal@eurocvh.com; lico@grupoce.mx; david@multimodaimport.com; ocorona@crxmx.com; SurtidoCROCS@crxmx.com; customerservice@crxmx.com"
   },
   "respaldo": {
-    "guardar": "",
-    "leer": "",
-    "borrar": "",
+    "guardar": "https://defaulta6d59cf9013d4ffa81460e5ee3a2d3.0b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/17/workflows/dfa0eacee2eb426f899a8248dbec14db/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ct4n4uJZfvBaa19pTd5mzezhEHoU14znli1Ht_wM8_A",
+    "leer": "https://defaulta6d59cf9013d4ffa81460e5ee3a2d3.0b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/17/workflows/e08231604b594e4589f4417deb2261ee/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=Z3xOuKECAaJxdr3ZBMzg9oekSQNHpocBMl3qEOuvETI",
+    "borrar": "https://defaulta6d59cf9013d4ffa81460e5ee3a2d3.0b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/7957d5eecef444deb01f42101be79c2c/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=yeK-jZKSs4z-1E89EDeC__bGOzI1ZQA7DMhEeAkWlHE",
     "prefijo": "OV_ACUMULADO_",
     "conservar": 4
   }
