@@ -402,9 +402,14 @@
   .mk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
   .mk{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;text-decoration:none;color:#fff;border-radius:18px;padding:26px 18px 20px;overflow:hidden;
       background:#333 radial-gradient(420px 240px at 50% 120%,color-mix(in srgb,var(--bc) 38%,transparent),transparent 70%);border:1px solid rgba(255,255,255,.08);transition:transform .3s,box-shadow .3s;}
-  .mk:hover,.mk:focus-visible{transform:translateY(-6px);box-shadow:0 30px 60px -24px rgba(0,0,0,.85),0 0 0 2px var(--bc);}
+  .mk:hover,.mk:focus-within{transform:translateY(-6px);box-shadow:0 30px 60px -24px rgba(0,0,0,.85),0 0 0 2px var(--bc);}
   .mk .disc{width:118px;height:118px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;border:6px solid var(--bc);box-shadow:0 18px 30px -14px rgba(0,0,0,.8);}
   .mk .disc img{max-width:90px;max-height:52px;}
+  .mk .mk-a{position:absolute;inset:0;z-index:1;border-radius:18px;}
+  .mk .mk-a:focus-visible{outline:2px solid var(--gold);outline-offset:-4px;}
+  .mk .disc{position:relative;z-index:2;cursor:pointer;transition:transform .25s,box-shadow .25s;}
+  .mk .disc:hover,.mk .disc:focus-visible{transform:scale(1.07);box-shadow:0 0 0 4px var(--gold),0 18px 30px -14px rgba(0,0,0,.8);outline:none;}
+  .mk .ph,.mk b,.mk span.s,.mk .go{pointer-events:none;}
   .mk .ph{height:70px;display:flex;align-items:flex-end;}
   .mk .ph img{max-height:70px;max-width:180px;object-fit:contain;filter:drop-shadow(0 12px 12px rgba(0,0,0,.55));transition:transform .4s;}
   .mk:hover .ph img{transform:scale(1.08) rotate(-3deg);}
@@ -494,12 +499,12 @@
       </div>
       <div class="pbtns">
         <button class="pbtn" type="button" data-panel="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Business Report BI<small>Facturación por marca · Power BI</small></span></button>
-        <button class="pbtn" type="button" data-panel="scm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><span>Supply Chain Management<small>Reportes de inventario</small></span></button>
+        <button class="pbtn" type="button" data-panel="scm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><span>Inventory Report<small>Inventario por marca</small></span></button>
       </div>
     </header>
 
     <section class="sec">
-      <div class="sec-h"><h2>BI Compra 2.0</h2><span class="cnt">3</span><span>Estatus de compra y llegadas de cada marca</span></div>
+      <div class="sec-h"><h2>BI Compra 2.0</h2><span class="cnt">3</span></div>
       <div class="qk-grid" id="qkBI"></div>
     </section>
 
@@ -509,7 +514,7 @@
     </section>
 
     <section class="sec">
-      <div class="sec-h"><h2>Consulta de compras</h2><span class="cnt">3</span><span>Lo colocado, de solo lectura</span></div>
+      <div class="sec-h"><h2>Consulta de compras</h2><span class="cnt">3</span></div>
       <div class="qk-grid" id="qkCC"></div>
     </section>
   </div>
@@ -712,7 +717,7 @@ var PS_PANELES = {
     { t: 'Facturación Crocs', s: 'Power BI', u: 'https://app.powerbi.com/links/y1ZDHM8-7I?ctid=a6d59cf9-013d-4ffa-8146-0e5ee3a2d30b&pbi_source=linkShare&bookmarkGuid=2b0de714-4cca-415e-88d1-c5d139135ad0' },
     { t: 'Facturación Hey Dude', s: 'Power BI · Facturacion_HEYDUDE_BI', u: 'https://app.powerbi.com/groups/me/reports/3ac74c11-515c-4588-bcce-39defe3d7517/5ea4bd1ecb9c41ca5586?experience=power-bi' },
     { t: 'Facturación Havaianas', s: 'Power BI · Facturación_BI_Havaianas', u: 'https://app.powerbi.com/groups/me/reports/4312f373-c753-42ca-8591-8083e8738f74/ReportSection6ffe3164f5fa29e12a79?experience=power-bi' } ] } ] },
-  scm: { t: 'Supply Chain Management', p: 'Reportes de inventario de las tres marcas.', grupos: [ { n: 'Reportes de inventario', docs: [], vacio: 'Próximamente. Aquí van a aparecer los reportes de inventario en cuanto estén disponibles.' } ] },
+  scm: { t: 'Inventory Report', p: 'Inventario por marca.', grupos: [ { n: 'Inventario por marca', docs: [], vacio: 'Próximamente. Aquí van a aparecer los reportes de inventario en cuanto estén disponibles.' } ] },
   precios_crocs: { t: 'Listas de precios · Crocs', p: 'Archivos oficiales en SharePoint, sin cambios. Se abren con tu cuenta de Comercio Excelente.', grupos: [ { n: 'Vigentes · H1-2027', docs: [
     { t: 'Footwear H1-2027', s: 'Actualización aprobada 01-12-2026', u: 'https://crxmx.sharepoint.com/:x:/s/CrocsMxico/cQprxMumNcMETLWifL6PppKGEgUDh4DudJcbTuZzeJPQnFjbTA' },
     { t: 'Jibbitz H1-2027', s: 'Aprobada 27-05-2026', u: 'https://crxmx.sharepoint.com/:x:/s/CrocsMxico/cQqoW5xeU82wS6Hu1e7d9cmyEgUDGMCcLdjJp4jmwbUkzhe3Og' },
@@ -770,7 +775,7 @@ var PS_PANELES = {
       +'<span class="body"><span class="kicker">'+esc(c.k)+'</span><h3>'+esc(c.t)+'</h3><p>'+esc(c.p)+'</p>'+li+acceso(c)+'</span></a>';
   }
   function qk(x, m){
-    return '<a class="qk"'+attrs(x)+' style="--bc:'+m.color+'" data-t="'+esc(x.t)+'" data-s="'+esc(x.s)+'"><span class="lg"><img src="'+esc(m.logo)+'" alt="'+esc(m.nombre)+'"></span><span class="tx"><b>'+esc(x.t)+'</b><span>'+esc(x.s)+(x.url?' · otra pestaña':'')+'</span></span><span class="ar">→</span></a>';
+    return '<a class="qk"'+attrs(x)+' style="--bc:'+m.color+'" data-t="'+esc(x.t)+'" data-s="'+esc(x.s)+'"><span class="lg"><img src="'+esc(m.logo)+'" alt="'+esc(m.nombre)+'"></span><span class="tx"><b>'+esc(x.t)+'</b></span><span class="ar">→</span></a>';
   }
   var q = (/[?&]m=(crocs|heydude|havaianas)(&|$)/.exec(location.search)||[])[1];
   var $ = function(id){ return document.getElementById(id); };
@@ -787,14 +792,14 @@ var PS_PANELES = {
     $('qkBI').innerHTML = ids.map(function(id){ return qk(PS_MARCAS[id].bi, PS_MARCAS[id]); }).join('');
     $('qkCC').innerHTML = ids.map(function(id){ return qk(PS_MARCAS[id].cc, PS_MARCAS[id]); }).join('');
     $('mkGrid').innerHTML = ids.map(function(id){ var m = PS_MARCAS[id];
-      return '<a class="mk" href="index.html?m='+id+'" style="--bc:'+m.color+'"><span class="disc"><img src="'+esc(m.logo)+'" alt="'+esc(m.nombre)+'"></span><span class="ph"><img src="'+esc(m.foto)+'" alt=""></span><b>'+esc(m.nombre)+'</b><span class="s">BI Compra 2.0 · consultas · facturación · listas de precios · procesos</span><span class="go">Entrar →</span></a>'; }).join('');
+      return '<div class="mk" style="--bc:'+m.color+'"><a class="mk-a" href="index.html?m='+id+'" aria-label="Entrar a '+esc(m.nombre)+'"></a><a class="disc"'+attrs(m.cc)+' data-t="'+esc(m.cc.t)+'" data-s="" title="Compra consolidada · '+esc(m.nombre)+'"><img src="'+esc(m.logo)+'" alt="Compra consolidada '+esc(m.nombre)+'"></a><span class="ph"><img src="'+esc(m.foto)+'" alt=""></span><b>'+esc(m.nombre)+'</b><span class="s">BI Compra 2.0 · consultas · facturación · listas de precios · procesos</span><span class="go">Entrar →</span></div>'; }).join('');
   }
 })();
 </script>
 <script>
 /* =================== CONFIG (lo único que se edita normalmente) =================== */
 var CONFIG = {
-  version: 'v3.0 · 15-dic-2026',
+  version: 'v3.1 · 16-dic-2026',
   // Herramienta de compras (repo Captura-H1-2027). Ruta relativa: funciona mientras ambos repos estén en alex-vega92.github.io
   compras: '../Captura-H1-2027/',
   // Line List: abre la herramienta de compras directo en el Line List y al cerrar regresa aquí
@@ -871,7 +876,7 @@ var CONFIG = {
   // v3.0 · tarjetas internas (data-go) con apertura animada; las externas abren en otra pestaña
   document.querySelectorAll('[data-go]').forEach(function(c){ c.addEventListener('click', function(e){ if(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1) return; e.preventDefault(); lanzar(c, c.getAttribute('data-go')); }); });
   $('cLL').addEventListener('click', function(e){ menu(false); lanzar($('cLL'), CONFIG.lineList); });
-  // Paneles: Business Report BI, Supply Chain Management, listas de precios, Line List HD
+  // Paneles: Business Report BI, Inventory Report, listas de precios, Line List HD
   function abrirPanel(clave){ var P = window.PS_PANELES && PS_PANELES[clave]; if(!P) return;
     $('pnlT').textContent = P.t; $('pnlP').textContent = P.p || '';
     var h = '';
