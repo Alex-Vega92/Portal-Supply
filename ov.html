@@ -84,6 +84,7 @@ textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(188,152,49,.2)
 .st{border-radius:6px;padding:2px 8px;font-size:13px;font-weight:500;white-space:nowrap}
 .Completo{background:var(--okb);color:var(--ok)}.Parcial{background:var(--warnb);color:var(--warn)}.Sin{background:var(--badb);color:var(--bad)}
 details.guia{margin-top:0}
+.lnk{background:none;border:0;padding:0 0 0 6px;color:#8A6D1F;text-decoration:underline;cursor:pointer;font:inherit}
 .mapa{list-style:none;counter-reset:p;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:14px 0 0;padding:0}.mapa li{counter-increment:p;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 50px;position:relative;min-height:84px}.mapa li::before{content:counter(p);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;background:#BC9831;color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}.mapa b{display:block;margin-bottom:3px}.mapa span{color:var(--mut);font-size:14px;line-height:1.4}
 details{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:500;white-space:nowrap}
@@ -166,12 +167,12 @@ footer{color:var(--mut);font-size:13.5px;text-align:center;padding:0 16px 30px}
 <label class="drop" id="dINV" for="fINV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h16M4 18h10"/></svg><strong>…o suelta el Excel o los .txt</strong><small>Excel con una hoja por marca, .txt o .csv: lo que tengas</small></label></div>
 <input type="file" id="fINV" multiple accept=".xlsx,.xls,.xlsm,.txt,.tsv,.csv" hidden>
 <div class="need" id="need"><span data-m="CRS">Crocs</span><span data-m="HYD">Hey Dude</span><span data-m="HVN">Havaianas</span></div><div class="chips" id="cINV"></div>
-<div class="paste" style="margin-top:16px"><h3>Acumulado de entregas (opcional)</h3><p>El Excel semanal de OV de Monse. Avisa si una OC ya tiene OV y llena la razón social del correo SOLSUR.</p><div class="acts" style="margin-top:4px"><label class="btn" for="fACU">Cargar acumulado</label><button class="btn" id="bRespL" type="button">Traer el último de SharePoint</button><button class="btn" id="bRespG" type="button" disabled>Respaldar en SharePoint</button><button class="btn" id="bRespC" type="button" title="Pegar las direcciones de los flujos y bajar ov-config.json">⚙ Conectar flujos</button><span id="cACU" style="color:var(--mut);font-size:14px">Sin cargar</span></div><p id="sResp" style="color:var(--mut);font-size:13px;margin:6px 0 0"></p><input type="file" id="fACU" accept=".xlsx,.xls,.xlsm" hidden></div><div class="paste" style="margin-top:12px"><h3>Catálogo de artículos SAP</h3><p>Opcional. La consulta de SAP <b>LOGISTICA → CAT_CODEBAR x MARCA</b> (una por marca; puedes cargar varias). Con ella la herramienta cruza también por los códigos de barras alternos y separa lo que <b>no tiene alta en SAP</b> de lo que tiene alta pero no tiene existencia.</p><div class="acts" style="margin-top:4px"><label class="btn" for="fCAT">Cargar catálogo</label><span id="cCAT" style="color:var(--mut);font-size:14px">Sin cargar</span></div><input type="file" id="fCAT" accept=".xlsx,.xls,.xlsm,.txt,.tsv,.csv" multiple hidden></div><div class="paste" style="margin-top:12px"><h3>Catálogo Liverpool</h3><p>Opcional. El Excel "Familia con variantes" del portal de Liverpool: liga el SKU de Liverpool con nuestro código de barras cuando la OC trae el código interno de Liverpool (2050…).</p><div class="acts" style="margin-top:4px"><label class="btn" for="fLIV">Cargar catálogo Liverpool</label><span id="cLIV" style="color:var(--mut);font-size:14px">Sin cargar</span></div><input type="file" id="fLIV" accept=".xlsx,.xls" hidden></div></div></section>
+<div class="paste" style="margin-top:16px"><h3>Acumulado de entregas (opcional)</h3><p>El Excel semanal de OV de Monse. Avisa si una OC ya tiene OV y llena la razón social del correo SOLSUR.</p><div class="acts" style="margin-top:4px"><label class="btn" for="fACU">Cargar acumulado</label><button class="btn" id="bRespL" type="button">Traer el último de SharePoint</button><button class="btn" id="bRespG" type="button" disabled>Respaldar en SharePoint</button><button class="btn" id="bRespC" type="button" title="Pegar las direcciones de los flujos y bajar ov-config.json">⚙ Conectar flujos</button><span id="cACU" style="color:var(--mut);font-size:14px">Sin cargar</span></div><p id="sResp" style="color:var(--mut);font-size:13px;margin:6px 0 0"></p><input type="file" id="fACU" accept=".xlsx,.xls,.xlsm" hidden></div><div class="paste" style="margin-top:12px"><h3>Catálogo de artículos SAP</h3><p>Opcional. La consulta de SAP <b>LOGISTICA → CAT_CODEBAR x MARCA</b> (una por marca; selecciona las tres juntas). Se carga una vez: queda guardado en este navegador hasta que cargues uno nuevo. Con ella la herramienta cruza también por los códigos de barras alternos y separa lo que <b>no tiene alta en SAP</b> de lo que tiene alta pero no tiene existencia.</p><div class="acts" style="margin-top:4px"><label class="btn" for="fCAT">Cargar catálogo</label><span id="cCAT" style="color:var(--mut);font-size:14px">Sin cargar</span></div><input type="file" id="fCAT" accept=".xlsx,.xls,.xlsm,.txt,.tsv,.csv" multiple hidden></div><div class="paste" style="margin-top:12px"><h3>Catálogo Liverpool</h3><p>Opcional. El Excel "Familia con variantes" del portal de Liverpool: liga el SKU de Liverpool con nuestro código de barras cuando la OC trae el código interno de Liverpool (2050…). Queda guardado en este navegador.</p><div class="acts" style="margin-top:4px"><label class="btn" for="fLIV">Cargar catálogo Liverpool</label><span id="cLIV" style="color:var(--mut);font-size:14px">Sin cargar</span></div><input type="file" id="fLIV" accept=".xlsx,.xls" hidden></div></div></section>
 <section class="step"><div class="sh"><span class="num">3</span><div><h2>Cruzar</h2><p>Se surte de NB006; si falta, te digo en qué almacén NB hay.</p></div></div>
 <div class="sb"><div class="acts"><button class="btn pri big" id="bRun" disabled>Cruzar OC contra inventario</button><button class="btn" id="bClr">Empezar de nuevo</button></div></div></section>
 <div id="out"></div>
 </main>
-<footer>Todo se procesa en tu navegador: la OC y el inventario no se suben a ningún lado; solo el acumulado, cuando lo respaldas en SharePoint. Versión 3.3 · 16-dic-2026</footer>
+<footer>Todo se procesa en tu navegador: la OC y el inventario no se suben a ningún lado; solo el acumulado, cuando lo respaldas en SharePoint. Versión 3.4 · 16-dic-2026</footer>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mt"><div id="mcont"></div></div></div>
 <div id="toast" role="status"></div>
 <script>
@@ -588,7 +589,7 @@ async function cargarOC(files){
 function agregarOC(nombre,txt){const i=infoArchivo(nombre);
  if(CADENAS[i.cad]?.consigna){toast(`${CADENAS[i.cad].nombre} va por consigna: es un proceso aparte, no se procesa aquí`,1);return}
  if(i.tipo&&i.tipo!=='ORD_COMPRA'){toast(nombre+': no es orden de compra',1);return}
- if(ocs.some(o=>o.nombre===nombre))return;const oc=leerOC(txt);ocs.push({nombre,...i,oc});
+ if(ocs.some(o=>o.nombre===nombre))return;const oc=leerOC(txt);ocs.push({nombre,...i,oc,raw:txt});
  toast(`OC de ${(CADENAS[i.cad]||{nombre:'cadena '+i.cad}).nombre} cargada · ${oc.layout}`)}
 function agregarInv(txt){registrarInv(leerInventario(txt),'')}
 function registrarInv(filas,origen){
@@ -628,21 +629,22 @@ function pintar(){
  const C=2*Math.PI*54;
  const hayM=new Set(invs.flatMap(v=>v.filas.map(f=>f.marca))),faltaInv=['CRS','HYD','HVN'].filter(m=>!hayM.has(m)).map(m=>NOMBRE[m]);
  const errOC=(r,oc)=>(r.errores||[]).filter(z=>z.oc===oc);
- $('out').innerHTML='<div class="prog" id="prog"></div>'+ultimo.map((o,k)=>{const r=o.res,ped=r.resumen.reduce((s,x)=>s+x.pedido,0),sur=r.resumen.reduce((s,x)=>s+x.surte,0),fill=ped?sur/ped:0,otr=r.otras.reduce((s,x)=>s+x.cant,0);
+ const vacias=ultimo.map((o,k)=>o.res.nuestras.length||(o.res.errores||[]).length?-1:k).filter(k=>k>=0);
+ $('out').innerHTML='<div class="prog" id="prog"></div>'+(vacias.length>1?`<div class="acts" style="margin:0 0 16px"><button class="btn" id="bQuitarV" type="button">Quitar las ${vacias.length} OC que no traen nuestras marcas</button></div>`:'')+ultimo.map((o,k)=>{const r=o.res,ped=r.resumen.reduce((s,x)=>s+x.pedido,0),sur=r.resumen.reduce((s,x)=>s+x.surte,0),fill=ped?sur/ped:0,otr=r.otras.reduce((s,x)=>s+x.cant,0);
   const pend=[];const ndup=r.resumen.filter(x=>dupOC(x).length).length;if(ndup)pend.push(ndup+' OC ya tienen OV en el acumulado');if((r.errores||[]).length)pend.push(r.errores.length+' líneas sin identificar');if(faltaInv.length&&r.otras.some(x=>x.marca==='Sin registro en inventario'))pend.push('Sin inventario de '+faltaInv.join(' ni ')+': revisa Otras marcas');const nal=r.nuestras.filter(x=>x.alerta).length;if(nal)pend.push(nal+' líneas con talla o almacén a revisar');if(!r.cfg.card)pend.push('Cliente SAP por definir');if(r.cfg.desc==null)pend.push('Descuento por confirmar: va en 0%');if(!r.nuestras.some(x=>x.suc)&&r.nuestras.length)pend.push('Sucursal por definir');
   return `<section class="cad" style="animation-delay:${k*.1}s"><div class="cadh">
   <svg class="ring" viewBox="0 0 132 132"><circle class="bg" cx="66" cy="66" r="54"/><circle class="fg" cx="66" cy="66" r="54" transform="rotate(-90 66 66)" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-fill)}"/><text x="66" y="76" text-anchor="middle">${Math.round(fill*100)}%</text></svg>
   <div><h2>${esc(r.cfg.nombre)} <span style="font-size:18px;color:var(--mut)">· ${esc(o.etq||'folio '+o.folio)}</span></h2>
   <div class="kp"><div><b data-c="${sur}">0</b><span>de ${fmt(ped)} piezas salen de NB006</span></div><div><b data-c="${r.resumen.length}">0</b><span>OC de nuestras marcas</span></div><div><b data-c="${otr}">0</b><span>piezas de otras marcas</span></div></div>
   <div>${r.cfg.card?`<span class="pill o">Cliente ${esc(r.cfg.card)}</span>`:''}${r.cfg.desc!=null?`<span class="pill o">Descuento ${r.cfg.desc}%</span>`:''}${pend.map(p=>`<span class="pill w">${esc(p)}</span>`).join('')}</div></div></div>
-  <div class="acts"><button class="btn pri" data-x="${k}" data-a="xlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12m0 0-4-4m4 4 4-4M5 20h14"/></svg>Excel del cruce</button><button class="btn" data-x="${k}" data-a="dtw">Archivos DTW</button><button class="btn" data-x="${k}" data-a="mail">Ver correo a comercial</button><button class="btn" data-x="${k}" data-a="solsur">Correo SOLSUR a bodega</button></div>
+  <div class="acts"><button class="btn pri" data-x="${k}" data-a="xlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12m0 0-4-4m4 4 4-4M5 20h14"/></svg>Excel del cruce</button>${o.raw?`<button class="btn" data-x="${k}" data-a="bodega" title="La OC de MasterEDI con la columna Codigo Crocs y $$, para adjuntar en el SOLSUR">Excel con código Crocs</button>`:''}<button class="btn" data-x="${k}" data-a="dtw" title="Archivos para cargar las OV de golpe en SAP con Data Transfer Workbench (opcional; no se adjuntan al correo)">DTW (carga masiva)</button><button class="btn" data-x="${k}" data-a="mail">Ver correo a comercial</button><button class="btn" data-x="${k}" data-a="solsur">Correo SOLSUR a bodega</button></div>
   ${(r.errores||[]).length?`<div class="err" role="alert"><b>${r.tipo==='sol'?'Error de validación':'Revisa'}: ${r.errores.length} líneas (${fmt(r.errores.reduce((s,x)=>s+x.cant,0))} pzs) no se encontraron en el inventario cargado.</b> ${r.tipo==='sol'?'No entran a la OV y cuentan como faltante en el surtido. Revisa el código con la comercial o carga el inventario de esa marca.':'Pueden ser de otra marca o de una marca cuyo inventario no cargaste. No entran a la OV.'}${faltaInv.length?` <b>No cargaste inventario de ${esc(faltaInv.join(' ni '))}.</b>`:''}<div class="scroll"><table class="stack"><thead><tr><th>OC</th><th>Artículo o código</th><th>Talla</th><th>UPC</th><th class="n">Pedido</th><th>En SAP</th></tr></thead><tbody>${r.errores.map(x=>`<tr><td>${esc(x.oc)}</td><td>${esc(x.modelo)}</td><td>${esc(x.talla)}</td><td>${esc(x.upc)}</td><td class="n">${x.cant}</td><td>${esc(estSAP(x))}</td></tr>`).join('')}</tbody></table></div><div class="acts" style="margin-top:8px"><button class="btn" data-alta="1" type="button">Descargar lista para alta en SAP</button></div></div>`:''}
   ${r.resumen.length?`<div class="ocs">${r.resumen.map((x,j)=>`<div class="oc${hechas.has(o.cad+'|'+x.oc)?' hecho':''}" data-key="${esc(o.cad+'|'+x.oc)}" style="animation-delay:${.15+j*.06}s"><h3><span>${x.destino!=null?esc(x.destino||'Sin destino')+' · ':''}OC ${esc(x.ref??x.oc)}</span><span class="st ${x.falta?(x.surte?'Parcial':'Sin'):'Completo'}">${x.falta?(x.surte?'Parcial':'Sin stock'):'Completa'}</span></h3>
    <small>${esc(x.marcas)} · ${esc(x.modelos)} · cancela ${fmtF(x.canc)}</small>${errOC(r,x.oc).length?`<small style="color:var(--bad);font-weight:600">${errOC(r,x.oc).length} líneas sin identificar (${fmt(errOC(r,x.oc).reduce((s,z)=>s+z.cant,0))} pzs)</small>`:''}${dupOC(x).length?`<small style="color:var(--bad);font-weight:600">Ya tiene OV en el acumulado: ${esc(dupOC(x).map(d=>d.ov+' ('+d.est+')').join(', '))}</small>`:''}<div class="bar"><i data-w="${Math.round(x.fill*100)}"></i></div>
    <div class="row"><span>${fmt(x.surte)} de ${fmt(x.pedido)} pzs</span><b>${Math.round(x.fill*100)}%</b></div>
    ${x.surte?`<button class="btn" data-x="${k}" data-a="pegar" data-oc="${esc(x.oc)}">Ver y copiar líneas para la OV</button>`:''}
    <label class="cap"><input type="checkbox" class="capt" ${hechas.has(o.cad+'|'+x.oc)?'checked':''}>Ya se capturó en SAP</label><input class="capov" aria-label="Número de OV capturada" placeholder="Núm. de OV (opcional)" inputmode="numeric" value="${esc(hechas.get(o.cad+'|'+x.oc)?.ov||'')}"></div>`).join('')}</div>`
-  :`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16l-2 12H6L4 7Zm4 0V5a4 4 0 0 1 8 0v2"/></svg><p>Esta OC no trae Crocs, Hey Dude ni Havaianas.</p></div>`}
+  :`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16l-2 12H6L4 7Zm4 0V5a4 4 0 0 1 8 0v2"/></svg><p>Esta OC no trae Crocs, Hey Dude ni Havaianas.</p><button class="btn" data-quitar="${k}" type="button">Quitar de la lista</button></div>`}
   ${r.nuestras.length?`<details><summary>Detalle por línea (${r.nuestras.length})</summary><div class="scroll"><table class="stack"><thead><tr><th>OC</th><th>Artículo SAP</th><th>Talla</th><th class="n">Pedido</th><th class="n">Disp. salida</th><th class="n">Surte</th><th class="n">Precio</th><th>Estatus</th><th>Disponible en</th></tr></thead><tbody>
   ${r.nuestras.map(x=>`<tr><td>${esc(x.oc)}</td><td>${esc(x.item)}${x.via?`<br><small style="color:var(--mut)">pidió ${esc(x.pidio)} · por ${esc(x.via)}</small>`:''}${x.alm&&x.alm!=='NB006'?`<br><small style="color:var(--mut)">sale de ${esc(x.alm)}</small>`:''}${x.alerta?`<br><small style="color:var(--warn);font-weight:600">${esc(x.alerta)}</small>`:''}</td><td>${esc(x.talla)}</td><td class="n">${x.cant}</td><td class="n">${x.disp}</td><td class="n">${x.surte}</td><td class="n">${x.precio==null?'Lista SAP':x.precio.toFixed(2)}</td><td><span class="st ${x.estatus.split(' ')[0]}">${x.estatus}</span></td><td>${esc(x.donde)}</td></tr>`).join('')}</tbody></table></div></details>`:''}
   ${r.otras.length?`<details><summary>Otras marcas: no son Crocs, Hey Dude ni Havaianas (${r.otras.length})</summary><div class="scroll"><table class="stack"><thead><tr><th>OC</th><th>Modelo</th><th>Color</th><th>Talla</th><th>UPC</th><th class="n">Pedido</th></tr></thead><tbody>${r.otras.map(x=>`<tr><td>${esc(x.oc)}</td><td>${esc(x.modelo)}</td><td>${esc(x.color)}</td><td>${esc(x.talla)}</td><td>${esc(x.upc)}</td><td class="n">${x.cant}</td></tr>`).join('')}</tbody></table></div></details>`:''}
@@ -653,6 +655,8 @@ function pintar(){
   document.querySelectorAll('[data-c]').forEach(b=>contar(b,+b.dataset.c))}));
  document.querySelectorAll('#out button[data-a]').forEach(b=>b.onclick=()=>accion(ultimo[+b.dataset.x],b.dataset.a,b));
  document.querySelectorAll('#out button[data-alta]').forEach(b=>b.onclick=listaAlta);
+ document.querySelectorAll('#out button[data-quitar]').forEach(b=>b.onclick=()=>quitarOC([+b.dataset.quitar]));
+ const qv=$('bQuitarV');if(qv)qv.onclick=()=>quitarOC(vacias);
  bindCaptura()}
 // ---- Control de captura: qué OC ya se capturaron en SAP (se guarda en este navegador) ----
 let hechas=new Map();try{hechas=new Map(JSON.parse(localStorage.getItem('ovCapturadas')||'[]'))}catch(e){}
@@ -682,6 +686,7 @@ async function accion(o,a,b){const tag=`${o.cad}_${o.folio}`;
  if(a==='xlsx')await bajar(`Cruce_OC_${o.res.cfg.nombre.replace(/ /g,'_')}_${o.folio}.xlsx`,libro(o));
  if(a==='dtw'){if(!o.dtw.nOV){toast('Nada surtible desde NB006: no se genera OV',1);return}
   await bajar(`ORDR_${tag}.txt`,o.dtw.ordr);await bajar(`RDR1_${tag}.txt`,o.dtw.rdr1);await bajar(`OSCN_${tag}.txt`,o.dtw.oscn)}
+ if(a==='bodega')await excelBodega(o);
  if(a==='mail')verCorreo(o);
  if(a==='pegar')vista(o,b.dataset.oc);
  if(a==='solsur')solsur(o)}
@@ -873,12 +878,14 @@ function estSAP(x){if(!catSAP)return 'Por confirmar (carga el catálogo)';
  if(m&&catSAP.est.has(p[0]))return 'Falta alta del color en SAP';
  return 'Sin alta en SAP'}
 $('fCAT').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+ catSAP=null;OV_BAR_ITEM.clear();
  for(const f of fs){try{toast('Leyendo '+f.name+'…');await new Promise(r=>setTimeout(r,30));const c=leerCatalogo(f.name,await f.arrayBuffer());
   if(!catSAP)catSAP={nombre:f.name,items:new Set(),upcs:new Set(),est:new Set(),n:0,arch:0};
   for(const k of ['items','upcs','est'])for(const v of c[k])catSAP[k].add(v);catSAP.n=catSAP.items.size;catSAP.arch++;
   for(const [u,it] of c.bar)OV_BAR_ITEM.set(u,it)}
  catch(err){toast(f.name+': '+err.message,1)}}
- if(catSAP){$('cCAT').textContent=`${catSAP.arch} archivo${catSAP.arch>1?'s':''} · ${fmt(catSAP.n)} artículos · ${fmt(OV_BAR_ITEM.size)} códigos de barras`;toast('Catálogo SAP cargado');if(ultimo.length)pintar()}};
+ if(catSAP){catSAP.t=Date.now();pintaCat();toast('Catálogo SAP cargado y guardado en este navegador');if(ultimo.length)pintar();
+  try{await idb.set('catSAP',{nombre:catSAP.nombre,items:[...catSAP.items],upcs:[...catSAP.upcs],est:[...catSAP.est],bar:[...OV_BAR_ITEM],arch:catSAP.arch,t:catSAP.t})}catch(e){}}};
 async function listaAlta(){const filas=[];
  for(const o of ultimo){const r=o.res;for(const x of (r.errores||[]))filas.push([r.cfg.nombre,o.folio||'',x.oc,x.sku||'',x.modelo,x.color||'',x.talla||'',x.upc||'',x.cant,x.costo??'',x.pn??'',estSAP(x)])}
  if(!filas.length){toast('No hay artículos sin identificar');return}
@@ -909,8 +916,48 @@ $('fLIV').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   const fil=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''});const h=(fil[0]||[]).map(norm);
   const iS=h.indexOf('CODIGO SKU'),iE=h.indexOf('CODIGO EAN');if(iS<0||iE<0)throw new Error('no encuentro las columnas Código SKU y Código EAN');
   const m=new Map();for(const r of fil.slice(1)){const s=String(r[iS]).trim(),u=upcK(r[iE]);if(s&&u&&!u.startsWith('2050'))m.set(s.replace(/^0+/,''),u)}
-  OV_SKU_UPC.clear();for(const [k,v] of m)OV_SKU_UPC.set(k,v);$('cLIV').textContent=`${f.name} · ${fmt(m.size)} SKU con nuestro código de barras`;toast('Catálogo Liverpool cargado')}
+  OV_SKU_UPC.clear();for(const [k,v] of m)OV_SKU_UPC.set(k,v);const t=Date.now();pintaLiv(t);toast('Catálogo Liverpool cargado y guardado en este navegador');try{await idb.set('catLIV',{m:[...m],t})}catch(e){}}
  catch(err){toast(f.name+': '+err.message,1)}};
+// ---- Excel para bodega: la OC de MasterEDI con la columna "Codigo Crocs" (artículo SAP) y "$$", como el complemento que adjunta Monse ----
+const celX=v=>{v=String(v??'').trim();if(v==='')return null;
+ const f=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);if(f)return {t:'n',v:serialX(+f[3],+f[2],+f[1]),z:'dd/mm/yyyy'};
+ if(/^-?\d+(\.\d+)?$/.test(v)&&v.replace(/[-.]/g,'').length<=15)return {t:'n',v:+v};return {t:'s',v}};
+const colL=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s};
+async function excelBodega(o){const r=o.res;if(!o.raw){toast('Esta OC no viene de MasterEDI',1);return}
+ const d=toObjects(parseCSV(o.raw,',')),lin=leerOC(o.raw).lineas,hdr=Object.keys(d[0]||{});
+ const kL=l=>[l.oc,l.sku,l.modelo,l.color,l.talla,l.upc,l.costo,l.dep].join('|');
+ const mapa=new Map(r.nuestras.map(n=>[kL(n),n.item])),ocsN=new Set(r.resumen.map(x=>x.oc));
+ let iU=hdr.indexOf('Ean/Upc');if(iU<0)iU=hdr.findIndex(h=>/UPC|BARRAS/i.test(h));if(iU<0)iU=hdr.length-1;
+ const H=[...hdr.slice(0,iU+1),'Codigo Crocs',...hdr.slice(iU+1),'$$'];
+ const iQ=H.findIndex(h=>/^cantidad/i.test(h)),iC=H.findIndex(h=>/^costo/i.test(h));
+ const aoa=[H.map(h=>({t:'s',v:h}))];let sin=0;
+ d.forEach((row,i)=>{const l=lin[i];if(!l||!ocsN.has(l.oc))return;const it=mapa.get(kL(l));if(!it)sin++;
+  const v=hdr.map(h=>celX(row[h])),n=aoa.length+1,q=num(row[H[iQ]]),c=num(row[H[iC]]);
+  aoa.push([...v.slice(0,iU+1),it?{t:'s',v:it.replace(/_/g,'-')}:null,...v.slice(iU+1),iQ>=0&&iC>=0?{t:'n',f:`${colL(iQ)}${n}*${colL(iC)}${n}`,v:Math.round(q*c*100)/100,z:'#,##0.00'}:null])});
+ if(aoa.length<2){toast('Este folio no trae OC de nuestras marcas',1);return}
+ const ws={};aoa.forEach((fila,ri)=>fila.forEach((c,ci)=>{if(c)ws[colL(ci)+(ri+1)]=c}));
+ ws['!ref']=`A1:${colL(H.length-1)}${aoa.length}`;ws['!autofilter']={ref:ws['!ref']};ws['!cols']=H.map(()=>({wch:13}));
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,o.nombre.replace(/\.\w+$/,'').slice(0,31));
+ await bajar(`OC COMPLEMENTO ${o.nombre.replace(/\.\w+$/,'')}.xlsx`,XLSX.write(wb,{bookType:'xlsx',type:'array'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+ if(sin)toast(`Ojo: ${sin} renglones sin código Crocs (no se identificaron)`,1)}
+// ---- Quitar de la lista las OC que no traen nuestras marcas ----
+function quitarOC(ks){const nom=new Set(ks.map(k=>ultimo[k]&&ultimo[k].nombre).filter(Boolean));
+ for(let i=ocs.length-1;i>=0;i--)if(nom.has(ocs[i].nombre))ocs.splice(i,1);
+ ultimo=ultimo.filter(o=>!nom.has(o.nombre));
+ listo();if(ultimo.length)pintar();else $('out').innerHTML='';toast(`Se quitó ${nom.size} OC sin nuestras marcas`)}
+// ---- Catálogos guardados en este navegador (se cargan una vez) ----
+const idb=(()=>{let p=null;const abrir=()=>p||(p=new Promise((ok,no)=>{try{const q=indexedDB.open('validadorOC',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}}));
+ const tx=(m,f)=>abrir().then(db=>new Promise((ok,no)=>{const t=db.transaction('kv',m),s=t.objectStore('kv'),q=f(s);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)}));
+ return {get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k))}})();
+const fechaCorta=t=>{const d=new Date(t);return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`};
+function pintaCat(){if(!catSAP){$('cCAT').textContent='Sin cargar';return}
+ $('cCAT').innerHTML=`${fmt(catSAP.n)} artículos · ${fmt(OV_BAR_ITEM.size)} códigos de barras · guardado el ${fechaCorta(catSAP.t||Date.now())} <button class="lnk" id="bCatX" type="button">quitar</button>`;
+ $('bCatX').onclick=async()=>{catSAP=null;OV_BAR_ITEM.clear();try{await idb.del('catSAP')}catch(e){}pintaCat();if(ultimo.length)pintar()}}
+function pintaLiv(t){if(!OV_SKU_UPC.size){$('cLIV').textContent='Sin cargar';return}
+ $('cLIV').innerHTML=`${fmt(OV_SKU_UPC.size)} SKU con nuestro código de barras · guardado el ${fechaCorta(t||Date.now())} <button class="lnk" id="bLivX" type="button">quitar</button>`;
+ $('bLivX').onclick=async()=>{OV_SKU_UPC.clear();try{await idb.del('catLIV')}catch(e){}pintaLiv()}}
+(async()=>{try{const c=await idb.get('catSAP');if(c){catSAP={nombre:c.nombre,items:new Set(c.items),upcs:new Set(c.upcs),est:new Set(c.est),n:c.items.length,arch:c.arch||1,t:c.t};for(const [u,it] of c.bar)OV_BAR_ITEM.set(u,it);pintaCat()}
+ const l=await idb.get('catLIV');if(l){for(const [k,v] of l.m)OV_SKU_UPC.set(k,v);pintaLiv(l.t)}}catch(e){}})();
 const STOPW=new Set(['DISTRIBUIDORA','COMPANIA','COMERCIAL','GRUPO','TIENDAS','TIENDA','DEPARTAMENTALES','SA','CV','DEL','MEXICO','OPERADORA','SERVICIOS']);
 function razonSug(cli){if(!acu)return[];const ws=norm(cli).replace(/[.,()]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOPW.has(w));
  if(!ws.length)return[];return acu.razones.filter(z=>ws.some(w=>norm(z).includes(w))).slice(0,12)}
@@ -934,7 +981,7 @@ function solsur(o){const r=o.res,rows=r.resumen.filter(x=>x.surte>0);
  ${sug.length?`<p style="color:var(--mut);font-size:14px;margin:8px 0 0">Razón social sugerida del acumulado; cámbiala si la OC es de otro departamento.</p>`:''}
  ${ndup.length?`<div class="note" style="background:var(--badb);color:var(--bad)">Ojo: ${ndup.map(x=>`la OC ${esc(x.ref??x.oc)} ya tiene OV ${esc(dupOC(x).map(d=>d.ov).join(', '))}`).join('; ')} en el acumulado.</div>`:''}
  ${almsSal.some(a=>a!==ALM)?`<div class="note">Almacén de salida: ${esc(almsSal.join(', '))}. Se menciona en el correo.</div>`:''}
- <div class="note">Adjuntos: ${o.folio&&!String(o.folio).startsWith('SOL')?`la OC de MasterEDI en PDF y en Excel (${esc(o.cad+'-…_'+o.folio+'-001-ORD_COMPRA')}), como los manda Monse a bodega. Se bajan de MasterEDI junto con el ZIP.`:'la solicitud de la comercial (Excel), si la bodega la necesita.'}</div>
+ <div class="note">Adjuntos: ${o.folio&&!String(o.folio).startsWith('SOL')?`la OC de MasterEDI en PDF y en Excel (${esc(o.cad+'-…_'+o.folio+'-001-ORD_COMPRA')}) y el Excel con código Crocs (botón en la tarjeta), como los manda Monse a bodega.`:'la solicitud de la comercial (Excel), si la bodega la necesita.'}</div>
  <div class="acts"><button class="btn pri big" id="sCopy">Copiar correo con tabla</button><button class="btn" id="sAcu">Copiar filas para el acumulado</button><button class="btn" id="mClose">Cerrar</button></div>`;
  $('modal').hidden=false;
  const td='border:1px solid #000;padding:2px 6px;text-align:center;font:11pt Calibri,Arial,sans-serif',th=td+';background:#BDD7EE;font-weight:bold';
