@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-  /* PORTAL SUPPLY · sin entrada al Portal en esta pestaña, manda al candado y regresa aquí. */
-  try{ if(sessionStorage.getItem('ps_entrada_ok')!=='1') location.replace('index.html?ir=bihav' + location.hash); }catch(e){ location.replace('index.html?ir=bihav' + location.hash); }
+  /* PORTAL SUPPLY · v1.2: consulta libre (sin contraseña). El único regreso es al inicio del Portal. */
   try{ if(localStorage.getItem('ps_tema')==='light') document.documentElement.setAttribute('data-theme','light'); }catch(e){}
 </script>
 <title>Havaianas · BI Compra 2.0</title>
@@ -92,8 +91,7 @@
 <body>
 <div class="wrap">
   <div class="bar">
-    <a class="back" href="index.html?m=havaianas">← Regresar a Havaianas</a>
-    <a class="back" href="index.html">Inicio</a>
+    <a class="back" href="index.html">← Inicio</a>
     <span class="sp"></span>
     <button class="btn" type="button" id="xls">Descargar lo filtrado</button>
     <a class="btn" id="baseDl" href="havaianas/base_compra.xlsx" download>Base de compra original</a>
@@ -142,7 +140,7 @@
 <script>
 /* =================== CONFIG (lo único que se edita normalmente) =================== */
 var CONFIG = {
-  version: 'v1.1 · 17-dic-2026',
+  version: 'v1.2 · 17-dic-2026',
   base: 'havaianas/base_compra.xlsx',        // obligatorio · hoja "COMPRA HAVAIANAS" (o la primera)
   orderbook: 'havaianas/orderbook.xlsx',     // opcional · el orderbook de Alpargatas tal cual llega
   fotos: 'consulta/fotos_havaianas.json',     // mismas fotos de la Consulta por marca

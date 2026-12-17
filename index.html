@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <script>
   /* PORTAL SUPPLY · candado de entrada (conveniencia, no seguridad real). Oculta el menú hasta escribir la contraseña. */
-  try{ if(sessionStorage.getItem('ps_entrada_ok')!=='1') document.documentElement.classList.add('locked'); }catch(e){ document.documentElement.classList.add('locked'); }
+  /* v3.6 · El inicio es libre (Consulta de compras y BI Compra 2.0). Piden la contraseña de entrada: páginas de marca (?m=), redirecciones (?ir=, ?entrar=), menú ⋯ y tarjetas de Marcas. */
+  /* v3.8 · SIN CANDADO TEMPORAL (revisión con Dirección). Para volver a pedir contraseñas: cambiar a false. */
+  var PS_SIN_CANDADO = true;
+  if(PS_SIN_CANDADO){ try{ sessionStorage.setItem('ps_entrada_ok','1'); sessionStorage.setItem('ps_altas_ok','1'); }catch(e){} }
+  var PS_PIDE = /[?&](m|ir|entrar)=/.test(location.search);
+  try{ if(PS_PIDE && sessionStorage.getItem('ps_entrada_ok')!=='1') document.documentElement.classList.add('locked'); }catch(e){ if(PS_PIDE) document.documentElement.classList.add('locked'); }
 </script>
 <script>
   /* PORTAL SUPPLY · apariencia guardada en este navegador (claro/oscuro y animaciones) */
@@ -311,6 +316,8 @@
   #entrada{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:60;padding:20px;
            background:radial-gradient(800px 420px at 50% 0%,rgba(188,152,49,.22),transparent 65%),rgba(32,32,32,.82);}
   html.locked #entrada{display:flex;}
+  #entrada .eback{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:#8A6A12;text-decoration:none;}
+  #entrada .eback:hover{text-decoration:underline;}
   html.locked body{overflow:hidden;}
   html.locked .wrap{filter:blur(16px) saturate(.6);pointer-events:none;user-select:none;}
   .ent{width:100%;max-width:420px;text-align:center;color:#fff;}
@@ -606,6 +613,7 @@
       <div class="hint">No importan mayúsculas ni espacios.</div>
       <button id="eOk">Entrar</button>
       <div class="err" id="eErr"></div>
+      <a class="eback" id="eBack" href="index.html">← Volver al inicio</a>
     </div>
   </div>
 </div>
@@ -803,7 +811,7 @@ var PS_PANELES = {
 <script>
 /* =================== CONFIG (lo único que se edita normalmente) =================== */
 var CONFIG = {
-  version: 'v3.5 · 17-dic-2026',
+  version: 'v3.8 · 17-dic-2026',
   // Herramienta de compras (repo Captura-H1-2027). Ruta relativa: funciona mientras ambos repos estén en alex-vega92.github.io
   compras: '../Captura-H1-2027/',
   // Line List: abre la herramienta de compras directo en el Line List y al cerrar regresa aquí
@@ -825,7 +833,7 @@ var CONFIG = {
   vault: 'https://crxmx-my.sharepoint.com/:f:/r/personal/mvega_crxmx_com/Documents/Administracion%20Portal%20Supply?d=w3630c7c7fee8485381dd683d663a1df8&csf=1&web=1&e=JRHeLS',
   altasHash: '4b91f13e6927f1d9e0f17431514cc009e1910593875adc032fd0eb3e1474e490',
   // Entrada al Portal (todo el equipo). Huella SHA-256 de la contraseña escrita en minúsculas y sin espacios. PROVISIONAL.
-  entradaHash: 'dbaa9c15c5633f49d1335347e9e6dcd5c76de9cab86959b0f7008b9fdb90c56e'
+  entradaHash: 'a78000a5ff6306012360b87357e93eb04bd07897b57167459c36c70215ddbc70'
 };
 /* ================================================================================ */
 (function(){
@@ -941,14 +949,16 @@ var CONFIG = {
   $('gate').addEventListener('click', function(e){ if(e.target === $('gate')) cerrarGate(); });
   // ----- Candado de entrada (PORTAL SUPPLY) -----
   var KEYENT = 'ps_entrada_ok';
+  var PEND = null;
   function despuesDeEntrar(){
+    if(PEND){ var d = PEND; PEND = null; if(d.el){ d.el.click(); } else if(d.go){ location.href = d.go; } return; }
     var qm = (/[?&]marca=(crocs|heydude|havaianas)(&|$)/.exec(location.search)||[])[1];
     if(/(^|[?&])ir=consulta(&|$)/.test(location.search)){ location.replace(CONFIG.consulta + (qm ? '?marca='+qm : '')); return; }
     if(/(^|[?&])ir=bihav(&|$)/.test(location.search)){ location.replace(CONFIG.biHav + location.hash); return; }
     if(/(^|[?&])ir=comprashyd(&|$)/.test(location.search)){ location.replace(CONFIG.comprasHyd); return; }
     if(/(^|[?&])ir=ov(&|$)/.test(location.search)){ location.replace(CONFIG.ov); return; }
     // Si alguien abrió altas.html directo sin contraseña, regresa aquí con ?entrar=altas
-    if(/(^|[?&])entrar=altas(&|$)/.test(location.search)) abrirGate();
+    if(/(^|[?&])entrar=altas(&|$)/.test(location.search)){ if(PS_SIN_CANDADO){ location.replace(CONFIG.altas); return; } abrirGate(); }
   }
   async function entrar(){
     var raw = $('ePwd').value; if(!raw.trim()) return;
@@ -967,6 +977,19 @@ var CONFIG = {
   $('ePwd').addEventListener('keydown', function(e){ if(e.key==='Enter') entrar(); });
   $('ePwd').addEventListener('input', function(){ $('eErr').textContent=''; });
   $('salir').onclick = function(){ try{ ['ps_entrada_ok','ps_altas_ok','ps_cfg_ok'].forEach(function(k){ sessionStorage.removeItem(k); }); }catch(e){} location.href = 'index.html'; };
+  // v3.6 · Desde el inicio libre: Marcas y el menú ⋯ piden la misma contraseña de entrada y luego siguen a donde iban.
+  function entrado(){ try{ return sessionStorage.getItem(KEYENT)==='1'; }catch(e){ return false; } }
+  function pedir(d){ PEND = d; $('eErr').textContent=''; $('ePwd').value=''; document.documentElement.classList.add('locked'); setTimeout(function(){ $('ePwd').focus(); }, 60); }
+  document.addEventListener('click', function(e){
+    if(entrado()) return;
+    var t = e.target.closest && e.target.closest('#mkGrid a.mk, #cOV, #cAltas, #cLL, #cCfg');
+    if(!t) return;
+    e.preventDefault(); e.stopImmediatePropagation(); menu(false);
+    pedir(t.matches('a.mk, #cOV') ? { go: t.getAttribute('href') } : { el: t });
+  }, true);
+  $('eBack').addEventListener('click', function(e){ if(!PS_PIDE_JS){ e.preventDefault(); PEND = null; document.documentElement.classList.remove('locked'); } });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !PS_PIDE_JS && document.documentElement.classList.contains('locked')){ PEND = null; document.documentElement.classList.remove('locked'); } });
+  var PS_PIDE_JS = /[?&](m|ir|entrar)=/.test(location.search);
   if(document.documentElement.classList.contains('locked')) setTimeout(function(){ $('ePwd').focus(); }, 60);
   else despuesDeEntrar();
 })();
