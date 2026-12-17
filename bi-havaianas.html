@@ -2,151 +2,285 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>
-  /* PORTAL SUPPLY · v1.2: consulta libre (sin contraseña). El único regreso es al inicio del Portal. */
-  try{ if(localStorage.getItem('ps_tema')==='light') document.documentElement.setAttribute('data-theme','light'); }catch(e){}
-</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Havaianas · BI Compra 2.0</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232F2F2F'/%3E%3Cpath d='M32 12 50 21v22L32 52 14 43V21Z M14 21l18 9 18-9M32 30v22' fill='none' stroke='%23BC9831' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-  /* =========================================================
-     HAVAIANAS · BI COMPRA 2.0 (Portal Supply)
-     Lee havaianas/base_compra.xlsx (obligatorio) y havaianas/orderbook.xlsx (opcional).
-     Para actualizar: subir el archivo nuevo con el MISMO nombre a la carpeta havaianas/ del repo.
-     ========================================================= */
-  :root{--coal:#2F2F2F;--gold:#BC9831;--gold-l:#D9BC5E;--paper:#FBFAF6;--ink:#2F2F2F;--soft:#6B665C;--line:#E7E2D6;--bc:#E4051F;
-        --ok:#2E6B47;--okb:#E3F1E8;--warn:#8A6A12;--warnb:#F6ECCF;--org:#2B5F99;--orgb:#E3EDF8;}
-  *{box-sizing:border-box;}
-  body{margin:0;background:#262626;color:#F3F0E8;font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif;font-size:14px;
-       background-image:radial-gradient(1100px 480px at 85% -10%,rgba(188,152,49,.18),transparent 60%);min-height:100vh;}
-  html[data-theme="light"] body{background:#F3F0E8;color:var(--ink);background-image:radial-gradient(1100px 480px at 85% -10%,rgba(188,152,49,.2),transparent 60%);}
-  .wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
-  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
-  .back{font-size:13px;font-weight:600;color:var(--gold-l);text-decoration:none;border:1px solid rgba(188,152,49,.45);border-radius:999px;padding:6px 13px;}
-  .back:hover{background:var(--gold);color:var(--coal);}
-  html[data-theme="light"] .back{color:#8A6A12;}
-  .bar .sp{flex:1;}
-  .btn{font:inherit;font-size:13px;font-weight:600;border:1px solid rgba(188,152,49,.5);background:transparent;color:inherit;border-radius:8px;padding:7px 12px;cursor:pointer;text-decoration:none;}
-  .btn:hover{background:var(--gold);color:var(--coal);}
-  .btn.pri{background:var(--gold);color:var(--coal);border-color:var(--gold);}
-  header.hd{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:18px 0 6px;padding-bottom:18px;border-bottom:1px solid rgba(188,152,49,.3);}
-  .plate{background:#fff;border-radius:12px;padding:10px 16px;border-bottom:4px solid var(--bc);display:flex;}
-  .plate img{height:38px;}
-  header h1{margin:0;font-size:clamp(28px,4vw,44px);line-height:1;font-weight:700;letter-spacing:-.5px;}
-  header .sub{margin:8px 0 0;color:var(--gold-l);font-weight:500;}
-  html[data-theme="light"] header .sub{color:#8A6A12;}
-  .meta{font-size:12.5px;color:#A9A190;margin-top:6px;}
-  html[data-theme="light"] .meta{color:var(--soft);}
-  h2{font-size:20px;margin:28px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
-  h2 small{font-size:12.5px;font-weight:400;color:#A9A190;}
-  html[data-theme="light"] h2 small{color:var(--soft);}
-  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px;}
-  .kpi{background:var(--paper);color:var(--ink);border-radius:12px;padding:14px 16px;border-left:5px solid var(--c,var(--gold));cursor:pointer;text-align:left;font:inherit;border-top:0;border-right:0;border-bottom:0;}
-  .kpi[aria-pressed="true"]{outline:3px solid var(--gold);}
-  .kpi .k{font-size:12.5px;color:var(--soft);font-weight:600;}
-  .kpi .v{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px;}
-  .kpi .u{font-size:12px;color:var(--soft);}
-  .bars{height:12px;border-radius:6px;overflow:hidden;display:flex;margin-top:12px;background:#444;}
-  .bars i{display:block;height:100%;}
-  .filt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;}
-  .filt input{flex:1 1 280px;min-width:0;font:inherit;font-size:14px;padding:9px 12px;border-radius:8px;border:1px solid #CFCAC0;background:#fff;color:var(--ink);}
-  .chip{font:inherit;font-size:12.5px;font-weight:600;border:1px solid rgba(188,152,49,.5);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;cursor:pointer;}
-  .chip[aria-pressed="true"]{background:var(--gold);color:var(--coal);border-color:var(--gold);}
-  .panel{background:var(--paper);color:var(--ink);border-radius:12px;overflow:auto;}
-  table{border-collapse:collapse;width:100%;font-size:13px;}
-  th,td{padding:8px 11px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;}
-  thead th{background:#F1ECDF;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--soft);position:sticky;top:0;}
-  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;}
-  tr.tot td{font-weight:700;background:#F7F3E8;}
-  .mono{font-family:'IBM Plex Mono',monospace;font-size:12.5px;}
-  .st{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;}
-  .st.alm{background:var(--okb);color:var(--ok);} .st.sal{background:var(--warnb);color:var(--warn);} .st.ori{background:var(--orgb);color:var(--org);} .st.otr{background:#EEE;color:#555;}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;}
-  .mc{background:var(--paper);color:var(--ink);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;border:1px solid transparent;}
-  .mc:hover{border-color:var(--gold);}
-  .mc .ph{aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);}
-  .mc .ph img{max-width:90%;max-height:90%;object-fit:contain;}
-  .mc .ph span{font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.6px;}
-  .mc .b{padding:10px 12px;display:flex;flex-direction:column;gap:4px;}
-  .mc .b b{font-size:13.5px;line-height:1.2;}
-  .mc .b .mono{color:var(--soft);}
-  .mc .b .pr{font-size:15px;font-weight:700;}
-  .mas{margin-top:12px;text-align:center;}
-  .nota{font-size:12.5px;color:#A9A190;margin-top:8px;}
-  html[data-theme="light"] .nota{color:var(--soft);}
-  .err{background:#F8E1DD;color:#8A2A1B;border-radius:10px;padding:14px 16px;margin-top:18px;}
-  #ovl{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20;}
-  #ovl.on{display:flex;}
-  .mod{background:var(--paper);color:var(--ink);border-radius:14px;max-width:760px;width:100%;max-height:86vh;overflow:auto;padding:20px;border-top:4px solid var(--gold);}
-  .mod h3{margin:0 0 4px;font-size:19px;}
-  .mod .x{float:right;font:inherit;font-size:22px;border:0;background:none;cursor:pointer;color:var(--soft);}
-  .load{margin-top:30px;color:#A9A190;}
-  .foot{margin-top:40px;padding-top:16px;border-top:1px solid rgba(188,152,49,.25);font-size:12.5px;color:#8F887A;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
-  /* Control de llegadas (Excel de SharePoint) */
-  .embs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;}
-  .emb{background:var(--paper);color:var(--ink);border-radius:12px;padding:14px 16px;border-top:5px solid var(--c,var(--gold));}
-  .emb .t{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:15px;}
-  .emb .p{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0 2px;}
-  .emb .p small{font-size:12.5px;font-weight:500;color:var(--soft);}
-  .emb dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 0 0;font-size:12.5px;}
-  .emb dt{color:var(--soft);} .emb dd{margin:0;font-weight:500;}
-  .emb .nt{margin-top:8px;font-size:12px;color:var(--soft);}
-  .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px;}
-  .duo h3{font-size:15px;margin:18px 0 8px;}
-  @media (max-width:820px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));} }
+/* =========================================================
+   HAVAIANAS · BI COMPRA 2.0 (Portal Supply) · v2.0
+   Misma estructura que el Reporte de llegadas y estatus de Hey Dude:
+   portada → pestañas (Arribos · Compra general · Lineamientos) → panorama con filtros y fichas del proceso
+   → control de embarques → llegadas por semana → detalle de compra.
+   Fuentes: havaianas/base_compra.xlsx (obligatorio), havaianas/orderbook.xlsx (opcional),
+   Excel más reciente de SharePoint › HAVAIANAS 2026-2027 › Información Portal (flujo "HVN - Leer estatus").
+   ========================================================= */
+:root{
+  --bg:#f6f7f5; --surface:#ffffff; --line:#e2e6e0; --fg:#1b2420; --muted:#5f6b64; --faint:#8a958f;
+  --accent:#C8102E; --accent-soft:#FBE6E9;
+  --ok:#1f7a4d; --ok-bg:#e4f3ea; --warn:#9a6207; --warn-bg:#fdf1dc; --org:#2B5F99; --org-bg:#E3EDF8; --sea:#0f6e7a; --sea-bg:#dff2f3; --cus:#7B3F8F; --cus-bg:#f1e6f4;
+  --flt-bg:#fdecee; --flt-line:#f1a9b3; --flt-fg:#9c1027;
+  --cal-bg:#fff5dc; --cal-line:#e6b955; --cal-fg:#8a5a00;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif; --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+button{font:inherit}
+.wrap{max-width:1330px;margin:0 auto;padding:0 20px 80px}
+.mono{font-family:var(--mono);font-size:12.5px}
+td.n,th.n,.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* portada */
+.hero{position:relative;overflow:hidden;background:#fff;border-bottom:1px solid #e6ebe6}
+.hero::before{content:"";position:absolute;inset:10px 0;background:url("consulta/img/foto_havaianas.png") right 3% center/contain no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff 0%,#fff 42%,rgba(255,255,255,0) 56%);pointer-events:none}
+.hero-in{position:relative;z-index:1;max-width:1330px;margin:0 auto;padding:30px 20px 32px;min-height:250px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{height:34px;width:auto;display:block}
+.eyebrow{font-size:11.5px;text-transform:uppercase;letter-spacing:.14em;font-weight:600;color:#3d4a43;padding-left:14px;border-left:1px solid #d5dbd6}
+.hero h1{font-size:clamp(30px,5vw,46px);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.hero h1 span{color:var(--accent)}
+.stamp{display:flex;align-items:center;gap:8px;font-size:13px;color:#3d4a43;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(200,16,46,.18);flex:none}
+@media (max-width:760px){.hero::before{background-size:cover;opacity:.35}.hero::after{background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,.75))}.hero-in{min-height:170px}}
+
+/* barra de pestañas */
+header.top{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:1330px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:4px;overflow-x:auto}
+.tab{background:none;border:none;border-bottom:2px solid transparent;padding:14px 12px 12px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.top-in .sp{flex:1}
+.tbtn{font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* secciones numeradas */
+.shead{display:flex;align-items:center;gap:14px;margin:34px 0 4px;padding-bottom:10px;border-bottom:2px solid var(--fg)}
+.shead .nn{width:30px;height:30px;border-radius:50%;background:var(--fg);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--display);flex:none}
+.shead h2{font-size:22px;font-weight:700}
+.shead small{display:block;font-family:var(--body);font-size:13px;font-weight:400;color:var(--muted)}
+h3.sec{font-size:16px;font-weight:600;margin:28px 0 4px}
+p.sub{font-size:13px;color:var(--muted);margin:0 0 12px;max-width:80ch}
+
+/* filtros */
+.fbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:18px}
+.fbox .ft{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:10px;color:var(--muted)}
+.fbox .ft b{color:var(--flt-fg);letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.f.grow{flex:1 1 260px}
+.fl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+select,input[type=search]{font:inherit;font-size:14px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);min-width:150px;max-width:100%}
+input[type=search]{width:100%}
+.reset{background:none;border:none;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;padding:8px 2px}
+
+/* panorama */
+.pbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.tot{font-size:14px;color:var(--muted);margin-bottom:12px}
+.tot b{color:var(--fg)}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.tile{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile:hover{border-color:var(--c)}
+.tile[aria-pressed="true"]{outline:3px solid var(--c);outline-offset:-1px}
+.tile .ic{width:34px;height:34px;border-radius:9px;background:var(--cb);color:var(--c);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.tile .ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile .k{font-weight:600;font-size:14px}
+.tile .s{font-size:11.5px;color:var(--faint)}
+.tile .v{font-family:var(--display);font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:6px;line-height:1.1}
+.tile .u{font-size:12.5px;color:var(--muted)}
+.tile + .tile::before{content:"›";position:absolute;left:-11px;top:50%;transform:translateY(-50%);color:var(--faint);font-size:18px}
+.tile:first-child + .tile::before{display:none}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.nota{font-size:12.5px;color:var(--muted)}
+.jcal{display:flex;align-items:center;gap:10px;background:var(--cal-bg);border:1px solid var(--cal-line);color:var(--cal-fg);border-radius:12px;padding:9px 14px}
+.jcal b{display:block;color:var(--fg);font-size:14px}
+.jcal small{font-size:12px}
+@media (max-width:900px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.tile + .tile::before{display:none}}
+
+/* embarques (SharePoint) */
+.embs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.emb{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid var(--c,var(--warn))}
+.emb .t{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:15px;font-family:var(--display)}
+.emb .p{font-family:var(--display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0 2px}
+.emb .p small{font-family:var(--body);font-size:12.5px;font-weight:500;color:var(--muted)}
+.emb dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 0 0;font-size:12.5px}
+.emb dt{color:var(--muted)} .emb dd{margin:0;font-weight:500}
+.emb .nt{margin-top:8px;font-size:12px;color:var(--muted)}
+
+/* chips de estatus */
+.st{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.st.alm{background:var(--ok-bg);color:var(--ok)} .st.sal{background:var(--warn-bg);color:var(--warn)} .st.ori{background:var(--org-bg);color:var(--org)}
+.st.bar{background:var(--sea-bg);color:var(--sea)} .st.adu{background:var(--cus-bg);color:var(--cus)} .st.otr{background:#eceeea;color:#5f6b64}
+
+/* semanas */
+.weeks{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 16px 10px;overflow-x:auto}
+.wk{display:flex;align-items:flex-end;gap:6px;min-height:210px}
+.wcol{flex:0 0 46px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:none;border:0;padding:0}
+.wcol .bx{width:30px;display:flex;flex-direction:column-reverse;border-radius:5px 5px 0 0;overflow:hidden}
+.wcol .bx i{display:block}
+.wcol .lb{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.2}
+.wcol .q{font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.wcol.now .lb{color:var(--accent);font-weight:700}
+.wcol[aria-pressed="true"] .bx{outline:2px solid var(--fg)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* tablas */
+.tablebox{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:620px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 11px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+thead th{background:#f1f2f0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);position:sticky;top:0;z-index:1}
+tr.tt td{font-weight:700;background:#f7f8f6}
+tr[data-k],tr[data-po]{cursor:pointer}
+tr[data-k]:hover td,tr[data-po]:hover td{background:#fafbf9}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px}
+
+/* modelos */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.mc{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0}
+.mc:hover{border-color:var(--accent)}
+.mc .ph{aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);width:100%}
+.mc .ph img{max-width:90%;max-height:90%;object-fit:contain}
+.mc .ph span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.6px}
+.mc .b{padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.mc .b b{font-size:13.5px;line-height:1.2}
+.mc .b .mono{color:var(--muted)}
+.mc .b .pr{font-size:15px;font-weight:700}
+.mas{margin-top:12px;text-align:center}
+
+/* lineamientos */
+.life{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.ph2{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;border-top:4px solid var(--c)}
+.ph2 .d{font-family:var(--display);font-size:28px;font-weight:700}
+.ph2 .d small{font-size:13px;font-family:var(--body);color:var(--muted);font-weight:500}
+.ph2 p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.rules{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 18px;margin-top:12px}
+.rules li{margin:8px 0;font-size:14px}
+@media (max-width:900px){.life{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#ovl{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:40}
+#ovl.on{display:flex}
+.mod{background:var(--surface);color:var(--fg);border-radius:14px;max-width:900px;width:100%;max-height:86vh;overflow:auto;padding:20px;border-top:4px solid var(--accent)}
+.mod h3{font-size:19px;margin:0 0 4px}
+.mod .x{float:right;font-size:24px;border:0;background:none;cursor:pointer;color:var(--muted)}
+.err{background:#fbe8e6;color:#8a2a1b;border-radius:10px;padding:14px 16px;margin-top:18px}
+.load{margin-top:28px;color:var(--muted)}
+.foot{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="bar">
-    <a class="back" href="index.html">← Inicio</a>
+<section class="hero">
+  <div class="hero-in">
+    <div class="brand"><img src="consulta/img/logo_havaianas.png" alt="Havaianas"><span class="eyebrow">Supply Planning – Havaianas México</span></div>
+    <h1>BI Compra 2.0 <span>Havaianas</span></h1>
+    <div class="stamp"><span class="dot"></span><span id="stamp">Cargando la base de compra…</span></div>
+  </div>
+</section>
+
+<header class="top">
+  <div class="top-in">
+    <nav class="tabs" role="tablist" aria-label="Pantallas">
+      <button class="tab" role="tab" id="t-arr" aria-controls="v-arr" aria-selected="true" data-v="arr">Arribos</button>
+      <button class="tab" role="tab" id="t-gen" aria-controls="v-gen" aria-selected="false" data-v="gen">Compra general</button>
+      <button class="tab" role="tab" id="t-lin" aria-controls="v-lin" aria-selected="false" data-v="lin">Lineamientos</button>
+    </nav>
     <span class="sp"></span>
-    <button class="btn" type="button" id="xls">Descargar lo filtrado</button>
-    <a class="btn" id="baseDl" href="havaianas/base_compra.xlsx" download>Base de compra original</a>
+    <button class="tbtn" type="button" id="xls">Descargar lo filtrado</button>
+    <a class="tbtn" href="havaianas/base_compra.xlsx" download>Base de compra original</a>
   </div>
+</header>
 
-  <header class="hd">
-    <span class="plate"><img src="consulta/img/logo_havaianas.png" alt="Havaianas"></span>
-    <div>
-      <h1>BI Compra 2.0</h1>
-      <p class="sub">Havaianas · Control de compra y llegadas</p>
-      <div class="meta" id="meta">Cargando la base de compra…</div>
-    </div>
-  </header>
-
-  <div id="app" hidden>
-    <section id="ctl" hidden>
-      <h2 id="control">Control de llegadas <small id="ctlMeta"></small></h2>
-      <div class="embs" id="ctlEmb"></div>
-      <div id="ctlTabs"></div>
-    </section>
-    <div class="kpis" id="kpis"></div>
-    <div class="bars" id="bars" aria-hidden="true"></div>
-
-    <div class="filt">
-      <input id="q" type="search" placeholder="Busca por modelo, modelo-color, SKU, UPC, PO o contenedor" aria-label="Buscar">
-      <span id="temps"></span>
-    </div>
-    <div class="nota" id="alcance"></div>
-
-    <h2 id="llegadas">Llegadas por embarque <small>Contenedor, fechas y estatus · toca un renglón para ver sus modelos</small></h2>
-    <div class="panel"><table id="tEmb"></table></div>
-
-    <h2 id="compras">Compras por PO <small>Lo comprado y dónde está</small></h2>
-    <div class="panel"><table id="tPO"></table></div>
-
-    <h2 id="ob" hidden>Orderbook de Alpargatas <small id="obMeta"></small></h2>
-    <div class="panel" id="obP" hidden><table id="tOB"></table></div>
-
-    <h2 id="modelos">Modelos <small id="mCnt"></small></h2>
-    <div class="grid" id="gMod"></div>
-    <div class="mas"><button class="btn" type="button" id="mas" hidden>Ver más modelos</button></div>
-  </div>
-
+<div class="wrap">
+  <div class="load" id="load">Cargando la base de compra…</div>
   <div class="err" id="err" hidden></div>
+
+  <!-- ===================== ARRIBOS ===================== -->
+  <section id="v-arr" role="tabpanel" aria-labelledby="t-arr" hidden>
+    <div class="shead"><span class="nn">1</span><h2>Panorama general</h2></div>
+    <div class="fbox">
+      <div class="ft"><b>Filtros</b> Elige una opción en cada lista; aplican a toda la pantalla.</div>
+      <div class="filters">
+        <label class="f"><span class="fl">Negocio</span><select id="fNeg"></select></label>
+        <label class="f"><span class="fl">Temporada</span><select id="fTemp"></select></label>
+        <label class="f"><span class="fl">Material Group</span><select id="fMg"></select></label>
+        <label class="f"><span class="fl">PO</span><select id="fPO"></select></label>
+        <button class="reset" type="button" id="fReset">Quitar filtros</button>
+      </div>
+    </div>
+    <div class="pbox">
+      <div class="tot" id="totLine"></div>
+      <div class="pipe" id="pipe"></div>
+      <div class="prow"><span class="nota" id="alcance"></span><span class="jcal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b id="semAct"></b><small>Semana de hoy (como WEEKNUM de Excel)</small></span></span></div>
+    </div>
+
+    <section id="ctl" hidden>
+      <h3 class="sec">Control de embarques <small class="nota" id="ctlMeta"></small></h3>
+      <p class="sub">Embarques en curso según el Excel de Supply en SharePoint (HAVAIANAS 2026-2027 › Información Portal).</p>
+      <div class="embs" id="ctlEmb"></div>
+    </section>
+
+    <div class="shead"><span class="nn">2</span><h2>Llegadas por semana<small>Semana de llegada a CEDIS (columna BODEGA) · toca una semana para filtrar el detalle</small></h2></div>
+    <div class="weeks" style="margin-top:14px"><div class="wk" id="wk"></div><div class="leg" id="leg"></div></div>
+
+    <div class="shead"><span class="nn">3</span><h2>Detalle de compra<small>Busca tu pedido, SKU, UPC o contenedor y descarga lo que necesites</small></h2></div>
+    <div class="filters" style="margin-top:14px">
+      <label class="f grow"><span class="fl">Buscar</span><input id="q" type="search" placeholder="Modelo, modelo-color, SKU, UPC, PO o contenedor" aria-label="Buscar"></label>
+    </div>
+    <h3 class="sec">Por embarque (contenedor)</h3>
+    <p class="sub">Toca un renglón para ver sus modelos y tallas.</p>
+    <div class="tablebox"><table id="tEmb"></table></div>
+  </section>
+
+  <!-- ===================== COMPRA GENERAL ===================== -->
+  <section id="v-gen" role="tabpanel" aria-labelledby="t-gen" hidden>
+    <div class="shead"><span class="nn">1</span><h2>Compras por PO<small>Lo comprado y dónde está · usa los filtros de Arribos</small></h2></div>
+    <div class="tablebox" style="margin-top:14px"><table id="tPO"></table></div>
+
+    <div id="ctlTabsW" hidden>
+      <div class="shead"><span class="nn">2</span><h2>Canales y distribución<small id="ctlMeta2"></small></h2></div>
+      <div id="ctlTabs" style="margin-top:6px"></div>
+    </div>
+
+    <div id="obW" hidden>
+      <div class="shead"><span class="nn" id="obN">3</span><h2>Orderbook de Alpargatas<small id="obMeta"></small></h2></div>
+      <div class="tablebox" style="margin-top:14px"><table id="tOB"></table></div>
+    </div>
+
+    <div class="shead"><span class="nn" id="mN">4</span><h2>Modelos<small id="mCnt"></small></h2></div>
+    <div class="grid" id="gMod" style="margin-top:14px"></div>
+    <div class="mas"><button class="tbtn" type="button" id="mas" hidden>Ver más modelos</button></div>
+  </section>
+
+  <!-- ===================== LINEAMIENTOS ===================== -->
+  <section id="v-lin" role="tabpanel" aria-labelledby="t-lin" hidden>
+    <div class="shead"><span class="nn">1</span><h2>La vida de un pedido<small>Brasil → CEDIS · fechas tentativas, dejar holgura con clientes</small></h2></div>
+    <div class="life">
+      <div class="ph2" style="--c:var(--org)"><div class="d">15 <small>días</small></div><b>Preparación en Alpargatas</b><p>Desde la instrucción hasta que la carga está lista en origen.</p></div>
+      <div class="ph2" style="--c:var(--sea)"><div class="d">30–35 <small>días</small></div><b>Tránsito marítimo</b><p>Suape → Veracruz.</p></div>
+      <div class="ph2" style="--c:var(--cus)"><div class="d">10 <small>días</small></div><b>Aduana</b><p>Despacho en Veracruz.</p></div>
+      <div class="ph2" style="--c:var(--ok)"><div class="d">5 <small>días</small></div><b>Traslado a CEDIS</b><p>Ingreso y alta en SAP.</p></div>
+    </div>
+    <p class="nota" style="margin-top:10px">Total: 60 a 65 días desde la instrucción hasta CEDIS. Un contenedor de 40' lleva 25,740 pares.</p>
+
+    <div class="shead"><span class="nn">2</span><h2>Qué significa cada estatus</h2></div>
+    <ul class="rules">
+      <li><span class="st ori">En origen</span> Pedido en producción o recolección en Brasil (columna Estatus = Origen).</li>
+      <li><span class="st sal">Listo para zarpar</span> Carga lista con booking, esperando zarpe (Estatus = Por salir).</li>
+      <li><span class="st bar">En el barco</span> Ya zarpó (Estatus = Tránsito).</li>
+      <li><span class="st adu">En aduana</span> En despacho en Veracruz (Estatus = Aduana).</li>
+      <li><span class="st alm">Ya en CEDIS</span> Ingresó y está en SAP (Estatus = SAP).</li>
+    </ul>
+
+    <div class="shead"><span class="nn">3</span><h2>Cómo se actualiza</h2></div>
+    <ul class="rules">
+      <li><b>Base de compra:</b> sube el archivo nuevo con el nombre <span class="mono">base_compra.xlsx</span> a la carpeta <span class="mono">havaianas/</span> del repo (hoja "COMPRA HAVAIANAS").</li>
+      <li><b>Orderbook de Alpargatas:</b> <span class="mono">havaianas/orderbook.xlsx</span>, tal cual llega.</li>
+      <li><b>Control de embarques:</b> reemplaza <span class="mono">Estatus_Havaianas.xlsx</span> en SharePoint › HAVAIANAS 2026-2027 › Información Portal. Se lee solo al abrir esta página.</li>
+    </ul>
+  </section>
+
   <div class="foot"><span>Creado por <strong>Alejandro Vega</strong> · Supply Planning</span><span>Supply Planning Management · Comercio Excelente · <span id="ver"></span></span></div>
 </div>
 
@@ -156,14 +290,20 @@
 <script>
 /* =================== CONFIG (lo único que se edita normalmente) =================== */
 var CONFIG = {
-  version: 'v1.3 · 17-dic-2026',
-  // Control de llegadas: Excel más reciente de SharePoint › HAVAIANAS 2026-2027 › Información Portal (flujo "HVN - Leer estatus", solo lectura)
-  estatusFlujo: 'https://defaulta6d59cf9013d4ffa81460e5ee3a2d3.0b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/20/workflows/5bffdfa09f84486bb45fe22f1947e28c/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=4mmW-Eb8rAuamFLqtg0aiqVsPJrFSBvp9kigN3s2GyI',
+  version: 'v2.0 · 17-dic-2026',
+  // Control de embarques: Excel más reciente de SharePoint › HAVAIANAS 2026-2027 › Información Portal (flujo "HVN - Leer estatus", solo lectura)
+  estatusFlujo: 'https://defaulta6d59cf9013d4ffa81460e5ee3a2d3.0b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/20/workflows/5bffdfa09f84486bb45fe22f1947e28c/triggers/manual/paths/invoke?api-version=1FLUJO_HVNsp=%2Ftriggers%2Fmanual%2FrunFLUJO_HVNsv=1.0FLUJO_HVNsig=4mmW-Eb8rAuamFLqtg0aiqVsPJrFSBvp9kigN3s2GyI',
   base: 'havaianas/base_compra.xlsx',        // obligatorio · hoja "COMPRA HAVAIANAS" (o la primera)
   orderbook: 'havaianas/orderbook.xlsx',     // opcional · el orderbook de Alpargatas tal cual llega
   fotos: 'consulta/fotos_havaianas.json',     // mismas fotos de la Consulta por marca
-  // Cómo se muestra cada valor de la columna "Estatus"
-  estatus: { 'SAP': ['En almacén','alm','#2E6B47'], 'Por salir': ['Por salir','sal','#BC9831'], 'Origen': ['En origen','ori','#2B5F99'] }
+  // Fichas del proceso, en orden. Cada una junta los valores de la columna "Estatus" que se escriben así (sin importar mayúsculas)
+  fases: [
+    { id:'alm', k:'Ya en CEDIS',       s:'SAP',             c:'var(--ok)',   cb:'var(--ok-bg)',   v:['sap','en almacén','en almacen','cedis'] },
+    { id:'ori', k:'En origen',         s:'Producción / recolección', c:'var(--org)', cb:'var(--org-bg)', v:['origen','en origen','producción','produccion'] },
+    { id:'sal', k:'Listo para zarpar', s:'Por salir',       c:'var(--warn)', cb:'var(--warn-bg)', v:['por salir','listo','por zarpar'] },
+    { id:'bar', k:'En el barco',       s:'Tránsito',        c:'var(--sea)',  cb:'var(--sea-bg)',  v:['tránsito','transito','en tránsito','en transito','en el barco'] },
+    { id:'adu', k:'En aduana',         s:'Aduana',          c:'var(--cus)',  cb:'var(--cus-bg)',  v:['aduana','en aduana'] }
+  ]
 };
 /* ================================================================================ */
 (function(){
@@ -181,10 +321,21 @@ var CONFIG = {
     return null;
   }
   function fF(d){ return d ? ('0'+d.getDate()).slice(-2)+'-'+MES[d.getMonth()]+'-'+d.getFullYear() : '—'; }
-  function est(e){ return CONFIG.estatus[e] || [e||'Sin estatus','otr','#888']; }
-  function chip(e){ var x = est(e); return '<span class="st '+x[1]+'">'+esc(x[0])+'</span>'; }
+  /* Semana como WEEKNUM(fecha) de Excel (empieza en domingo), igual que el reporte de Hey Dude */
+  function weeknum(d){ var j = new Date(d.getFullYear(),0,1); return Math.floor((Math.round((d - j)/864e5) + j.getDay())/7) + 1; }
+  function domingo(d){ var x = new Date(d); x.setDate(x.getDate()-x.getDay()); return x; }
+  var IC = {
+    alm:'<svg viewBox="0 0 24 24"><path d="M3 10 12 4l9 6v10H3z"/><path d="M8 20v-6h8v6"/></svg>',
+    ori:'<svg viewBox="0 0 24 24"><path d="M3 20V9l5 3V9l5 3V6l8 4v10z"/><path d="M7 16h2M12 16h2M17 16h1"/></svg>',
+    sal:'<svg viewBox="0 0 24 24"><path d="M4 8 12 4l8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',
+    bar:'<svg viewBox="0 0 24 24"><path d="M3 15h18l-2.5 5h-13z"/><path d="M6 15V9h12v6"/><path d="M12 9V4l5 3"/></svg>',
+    adu:'<svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>'
+  };
+  function fase(e){ var t = String(e||'').trim().toLowerCase(); for(var i=0;i<CONFIG.fases.length;i++){ if(CONFIG.fases[i].v.indexOf(t)>=0) return CONFIG.fases[i]; } return null; }
+  function chip(e){ var f = fase(e); return '<span class="st '+(f?f.id:'otr')+'">'+esc(f?f.k:(e||'Sin estatus'))+'</span>'; }
 
-  var R = [], FOT = {}, filtro = { q:'', est:'', temp:'' }, MOSTRAR = 48;
+  var R = [], FOT = {}, F = { neg:'', temp:'', mg:'', po:'', fase:'', sem:'', q:'' }, MOSTRAR = 48, HOY = new Date(); HOY = new Date(HOY.getFullYear(),HOY.getMonth(),HOY.getDate());
+  $('semAct').textContent = 'Semana actual: Sem '+weeknum(HOY);
 
   function col(hdr, nombres){ for(var i=0;i<hdr.length;i++){ var h = String(hdr[i]==null?'':hdr[i]).trim().toLowerCase(); if(nombres.indexOf(h)>=0) return i; } return -1; }
   function leerBase(buf){
@@ -195,62 +346,83 @@ var CONFIG = {
       po: col(h,['po']), pn: col(h,['part number']), des: col(h,['descripción','descripcion']), cn: col(h,['color name']),
       col: col(h,['no color']), talla: col(h,['talla']), sku: col(h,['sku']), mc: col(h,['material']), qty: col(h,['quantity']),
       cont: col(h,['contenedor']), etd: col(h,['etd']), eta: col(h,['eta']), bod: col(h,['bodega']), xf: col(h,['ex factory date']),
-      com: col(h,['comentarios tráfico','comentarios trafico']), est: col(h,['estatus']), temp: col(h,['temporada']), neg: col(h,['negocio']), upc: col(h,['upc'])
+      com: col(h,['comentarios tráfico','comentarios trafico']), est: col(h,['estatus']), temp: col(h,['temporada']), neg: col(h,['negocio']), upc: col(h,['upc']), mg: col(h,['material group'])
     };
     if(C.qty<0 || C.est<0) throw new Error('La hoja "'+sn+'" no tiene las columnas Quantity y Estatus.');
     var out = [];
     for(var i=1;i<A.length;i++){ var r = A[i]; var q = Number(r[C.qty]); if(!q) continue;
       var g = function(k){ return C[k]>=0 && r[C[k]]!=null ? r[C[k]] : ''; };
       var mc = String(g('mc')||'').trim() || (String(g('pn')).trim()+'-'+String(g('col')).trim());
-      out.push({ po:String(g('po')||'Sin PO').trim(), pn:String(g('pn')).trim(), des:String(g('des')).trim(), cn:String(g('cn')).trim(), talla:String(g('talla')).trim(),
+      var x = { po:String(g('po')||'Sin PO').trim(), pn:String(g('pn')).trim(), des:String(g('des')).trim(), cn:String(g('cn')).trim(), talla:String(g('talla')).trim(),
         sku:String(g('sku')).trim(), mc:mc, q:q, cont:String(g('cont')||'Sin contenedor').trim(), etd:fecha(g('etd')), eta:fecha(g('eta')), bod:fecha(g('bod')), xf:fecha(g('xf')),
-        com:String(g('com')).trim(), est:String(g('est')).trim(), temp:String(g('temp')||'—').trim(), neg:String(g('neg')).trim(), upc:String(g('upc')).trim() });
+        com:String(g('com')).trim(), est:String(g('est')).trim(), temp:String(g('temp')||'—').trim(), neg:String(g('neg')||'Sin negocio').trim(), upc:String(g('upc')).trim(), mg:String(g('mg')||'—').trim() };
+      x.f = fase(x.est); x.sem = x.bod ? domingo(x.bod).getTime() : '';
+      x._t = (x.po+' '+x.pn+' '+x.des+' '+x.cn+' '+x.sku+' '+x.mc+' '+x.upc+' '+x.cont).toLowerCase();
+      out.push(x);
     }
     return { filas: out, hoja: sn };
   }
-  function txt(r){ return (r.po+' '+r.pn+' '+r.des+' '+r.cn+' '+r.sku+' '+r.mc+' '+r.upc+' '+r.cont).toLowerCase(); }
-  function visibles(){ var q = filtro.q;
-    return R.filter(function(r){ return (!filtro.est || r.est===filtro.est) && (!filtro.temp || r.temp===filtro.temp) && (!q || r._t.indexOf(q)>=0); }); }
   function suma(L){ return L.reduce(function(a,r){ return a+r.q; },0); }
   function grupo(L, key){ var o = {}; L.forEach(function(r){ var k = key(r); (o[k]=o[k]||[]).push(r); }); return o; }
+  function base(sinFase){ return R.filter(function(r){ return (!F.neg || r.neg===F.neg) && (!F.temp || r.temp===F.temp) && (!F.mg || r.mg===F.mg) && (!F.po || r.po===F.po); }); }
+  function visibles(){ var q = F.q; return base().filter(function(r){ return (!F.fase || (r.f && r.f.id===F.fase)) && (!F.sem || String(r.sem)===F.sem) && (!q || r._t.indexOf(q)>=0); }); }
 
-  function kpis(){
-    var L = R.filter(function(r){ return (!filtro.temp || r.temp===filtro.temp) && (!filtro.q || r._t.indexOf(filtro.q)>=0); });
-    var tot = suma(L), por = grupo(L, function(r){ return r.est; });
-    var orden = Object.keys(CONFIG.estatus).filter(function(e){ return por[e]; }).concat(Object.keys(por).filter(function(e){ return !CONFIG.estatus[e]; }));
-    var h = '<button class="kpi" type="button" data-e="" aria-pressed="'+(filtro.est==='')+'"><div class="k">Total comprado</div><div class="v">'+fmt(tot)+'</div><div class="u">pares · '+fmt(Object.keys(grupo(L,function(r){return r.po;})).length)+' PO</div></button>';
-    orden.forEach(function(e){ var x = est(e), v = suma(por[e]);
-      h += '<button class="kpi" type="button" data-e="'+esc(e)+'" style="--c:'+x[2]+'" aria-pressed="'+(filtro.est===e)+'"><div class="k">'+esc(x[0])+'</div><div class="v">'+fmt(v)+'</div><div class="u">'+(tot?(v/tot*100).toFixed(1):'0.0')+'% del total</div></button>'; });
-    $('kpis').innerHTML = h;
-    $('bars').innerHTML = orden.map(function(e){ return '<i style="width:'+(tot?suma(por[e])/tot*100:0)+'%;background:'+est(e)[2]+'"></i>'; }).join('');
-    $('kpis').querySelectorAll('.kpi').forEach(function(b){ b.onclick = function(){ filtro.est = b.getAttribute('data-e'); pintar(); }; });
+  /* ---------- filtros ---------- */
+  function opciones(id, key, todos){
+    var vs = Object.keys(grupo(R, function(r){ return r[key]; })).sort();
+    $(id).innerHTML = '<option value="">'+todos+'</option>'+vs.map(function(v){ return '<option>'+esc(v)+'</option>'; }).join('');
+    $(id).onchange = function(){ F[key] = this.value; pintar(); };
   }
-  function temporadas(){
-    var ts = Object.keys(grupo(R,function(r){ return r.temp; })).sort().reverse();
-    $('temps').innerHTML = [''].concat(ts).map(function(t){ return '<button class="chip" type="button" data-t="'+esc(t)+'" aria-pressed="'+(filtro.temp===t)+'">'+(t?'Temporada '+esc(t):'Todas las temporadas')+'</button>'; }).join(' ');
-    $('temps').querySelectorAll('.chip').forEach(function(b){ b.onclick = function(){ filtro.temp = b.getAttribute('data-t'); temporadas(); pintar(); }; });
+  $('fReset').onclick = function(){ F = { neg:'', temp:'', mg:'', po:'', fase:'', sem:'', q:'' }; ['fNeg','fTemp','fMg','fPO'].forEach(function(i){ $(i).value=''; }); $('q').value=''; pintar(); };
+  $('q').addEventListener('input', function(){ F.q = this.value.trim().toLowerCase(); pintar(); });
+
+  /* ---------- 1 · panorama ---------- */
+  function panorama(){
+    var L = base(), tot = suma(L), pos = Object.keys(grupo(L,function(r){ return r.po; })).length;
+    var por = grupo(L, function(r){ return r.f ? r.f.id : 'otr'; });
+    var en = por.alm ? suma(por.alm) : 0;
+    $('totLine').innerHTML = 'Tu compra: <b>'+fmt(tot)+' pares</b> · '+fmt(pos)+' PO = <b>'+fmt(en)+'</b> ya en CEDIS + <b>'+fmt(tot-en)+'</b> en proceso';
+    $('pipe').innerHTML = CONFIG.fases.map(function(f){ var g = por[f.id] || [], v = suma(g), np = Object.keys(grupo(g,function(r){return r.po;})).length;
+      return '<button class="tile" type="button" data-f="'+f.id+'" style="--c:'+f.c+';--cb:'+f.cb+'" aria-pressed="'+(F.fase===f.id)+'"><span class="ic">'+IC[f.id]+'</span><span class="k">'+esc(f.k)+'</span><span class="s">'+esc(f.s)+'</span><span class="v">'+fmt(v)+'</span><span class="u">'+fmt(np)+' PO · '+(tot?Math.round(v/tot*100):0)+'%</span></button>'; }).join('');
+    $('pipe').querySelectorAll('.tile').forEach(function(b){ b.onclick = function(){ var f = b.getAttribute('data-f'); F.fase = F.fase===f ? '' : f; pintar(); }; });
   }
+
+  /* ---------- 2 · semanas ---------- */
+  function semanas(){
+    var L = base().filter(function(r){ return r.sem!=='' && (!F.fase || (r.f && r.f.id===F.fase)); });
+    var G = grupo(L, function(r){ return r.sem; }), ks = Object.keys(G).sort(function(a,b){ return a-b; });
+    var max = Math.max.apply(null, ks.map(function(k){ return suma(G[k]); }).concat([1])), hoy = domingo(HOY).getTime();
+    $('wk').innerHTML = ks.length ? ks.map(function(k){ var g = G[k], d = new Date(+k), pf = grupo(g,function(r){ return r.f?r.f.id:'otr'; });
+      var bars = CONFIG.fases.map(function(f){ var v = pf[f.id] ? suma(pf[f.id]) : 0; return v ? '<i style="height:'+Math.max(2,v/max*170)+'px;background:'+f.c+'" title="'+esc(f.k)+': '+fmt(v)+'"></i>' : ''; }).join('')
+        + (pf.otr ? '<i style="height:'+Math.max(2,suma(pf.otr)/max*170)+'px;background:#9aa39d"></i>' : '');
+      return '<button class="wcol'+(+k===hoy?' now':'')+'" type="button" data-s="'+k+'" aria-pressed="'+(F.sem===k)+'"><span class="q">'+fmt(suma(g))+'</span><span class="bx">'+bars+'</span><span class="lb">Sem '+weeknum(d)+'<br>'+('0'+d.getDate()).slice(-2)+'-'+MES[d.getMonth()]+'<br>'+String(d.getFullYear()).slice(2)+'</span></button>'; }).join('')
+      : '<span class="nota">Sin fechas de llegada a CEDIS con estos filtros.</span>';
+    $('leg').innerHTML = CONFIG.fases.map(function(f){ return '<span><i style="background:'+f.c+'"></i>'+esc(f.k)+'</span>'; }).join('');
+    $('wk').querySelectorAll('.wcol').forEach(function(b){ b.onclick = function(){ var s = b.getAttribute('data-s'); F.sem = F.sem===s ? '' : s; pintar(); }; });
+  }
+
+  /* ---------- 3 · detalle por embarque ---------- */
   function embarques(L){
     var G = grupo(L, function(r){ return r.cont+'|'+r.est; });
     var filas = Object.keys(G).map(function(k){ var g = G[k], r0 = g[0];
-      var pos = Object.keys(grupo(g,function(r){return r.po;}));
-      return { k:k, cont:r0.cont, est:r0.est, q:suma(g), pos:pos, etd:r0.etd, eta:r0.eta, bod:r0.bod, com:r0.com }; });
+      return { k:k, cont:r0.cont, est:r0.est, q:suma(g), pos:Object.keys(grupo(g,function(r){return r.po;})), etd:r0.etd, eta:r0.eta, bod:r0.bod, com:r0.com }; });
     filas.sort(function(a,b){ return (b.bod||0)-(a.bod||0); });
-    var h = '<thead><tr><th>Contenedor</th><th>Estatus</th><th class="n">Pares</th><th>PO</th><th>ETD</th><th>ETA</th><th>Llegada CEDIS</th><th>Comentario Tráfico</th></tr></thead><tbody>';
-    h += filas.map(function(f){ return '<tr style="cursor:pointer" data-k="'+esc(f.k)+'"><td class="mono">'+esc(f.cont)+'</td><td>'+chip(f.est)+'</td><td class="n">'+fmt(f.q)+'</td><td>'+esc(f.pos.slice(0,3).join(', '))+(f.pos.length>3?' +'+(f.pos.length-3):'')+'</td><td>'+fF(f.etd)+'</td><td>'+fF(f.eta)+'</td><td>'+fF(f.bod)+'</td><td>'+esc(f.com)+'</td></tr>'; }).join('');
-    h += '<tr class="tot"><td>Total</td><td></td><td class="n">'+fmt(suma(L))+'</td><td colspan="5"></td></tr></tbody>';
+    var h = '<thead><tr><th>Contenedor</th><th>Estatus</th><th class="n">Pares</th><th>PO</th><th>ETD</th><th>ETA</th><th>Llegada CEDIS</th><th>Sem</th><th>Comentario Tráfico</th></tr></thead><tbody>';
+    h += filas.map(function(f){ return '<tr data-k="'+esc(f.k)+'"><td class="mono">'+esc(f.cont)+'</td><td>'+chip(f.est)+'</td><td class="n">'+fmt(f.q)+'</td><td>'+esc(f.pos.slice(0,3).join(', '))+(f.pos.length>3?' +'+(f.pos.length-3):'')+'</td><td>'+fF(f.etd)+'</td><td>'+fF(f.eta)+'</td><td>'+fF(f.bod)+'</td><td>'+(f.bod?weeknum(f.bod):'—')+'</td><td>'+esc(f.com)+'</td></tr>'; }).join('');
+    h += '<tr class="tt"><td>Total</td><td></td><td class="n">'+fmt(suma(L))+'</td><td colspan="6"></td></tr></tbody>';
     $('tEmb').innerHTML = h;
-    $('tEmb').querySelectorAll('tr[data-k]').forEach(function(tr){ tr.onclick = function(){ var g = G[tr.getAttribute('data-k')]; detalle('Contenedor '+g[0].cont, est(g[0].est)[0]+' · '+fmt(suma(g))+' pares', g, true); }; });
+    $('tEmb').querySelectorAll('tr[data-k]').forEach(function(tr){ tr.onclick = function(){ var g = G[tr.getAttribute('data-k')]; detalle('Contenedor '+g[0].cont, (fase(g[0].est)?fase(g[0].est).k:g[0].est)+' · '+fmt(suma(g))+' pares', g, true); }; });
   }
+
+  /* ---------- compra general ---------- */
   function porPO(L){
-    var G = grupo(L, function(r){ return r.po; }), ests = Object.keys(CONFIG.estatus);
-    var filas = Object.keys(G).map(function(po){ var g = G[po], e = grupo(g,function(r){return r.est;});
-      return { po:po, temp:Object.keys(grupo(g,function(r){return r.temp;})).join(', '), q:suma(g), e:e, mc:Object.keys(grupo(g,function(r){return r.mc;})).length }; });
+    var G = grupo(L, function(r){ return r.po; });
+    var filas = Object.keys(G).map(function(po){ var g = G[po]; return { po:po, temp:Object.keys(grupo(g,function(r){return r.temp;})).join(', '), neg:Object.keys(grupo(g,function(r){return r.neg;})).join(', '), q:suma(g), e:grupo(g,function(r){ return r.f?r.f.id:'otr'; }), mc:Object.keys(grupo(g,function(r){return r.mc;})).length }; });
     filas.sort(function(a,b){ return b.q-a.q; });
-    var h = '<thead><tr><th>PO</th><th>Temporada</th><th class="n">Modelos-color</th><th class="n">Pares</th>'+ests.map(function(e){ return '<th class="n">'+esc(est(e)[0])+'</th>'; }).join('')+'</tr></thead><tbody>';
-    h += filas.map(function(f){ return '<tr style="cursor:pointer" data-po="'+esc(f.po)+'"><td class="mono">'+esc(f.po)+'</td><td>'+esc(f.temp)+'</td><td class="n">'+fmt(f.mc)+'</td><td class="n"><b>'+fmt(f.q)+'</b></td>'+ests.map(function(e){ return '<td class="n">'+(f.e[e]?fmt(suma(f.e[e])):'—')+'</td>'; }).join('')+'</tr>'; }).join('');
-    var E = grupo(L,function(r){return r.est;});
-    h += '<tr class="tot"><td>Total</td><td></td><td></td><td class="n">'+fmt(suma(L))+'</td>'+ests.map(function(e){ return '<td class="n">'+(E[e]?fmt(suma(E[e])):'—')+'</td>'; }).join('')+'</tr></tbody>';
+    var h = '<thead><tr><th>PO</th><th>Temporada</th><th>Negocio</th><th class="n">Modelos-color</th><th class="n">Pares</th>'+CONFIG.fases.map(function(f){ return '<th class="n">'+esc(f.k)+'</th>'; }).join('')+'</tr></thead><tbody>';
+    h += filas.map(function(f){ return '<tr data-po="'+esc(f.po)+'"><td class="mono">'+esc(f.po)+'</td><td>'+esc(f.temp)+'</td><td>'+esc(f.neg)+'</td><td class="n">'+fmt(f.mc)+'</td><td class="n"><b>'+fmt(f.q)+'</b></td>'+CONFIG.fases.map(function(x){ return '<td class="n">'+(f.e[x.id]?fmt(suma(f.e[x.id])):'—')+'</td>'; }).join('')+'</tr>'; }).join('');
+    var E = grupo(L,function(r){ return r.f?r.f.id:'otr'; });
+    h += '<tr class="tt"><td>Total</td><td></td><td></td><td></td><td class="n">'+fmt(suma(L))+'</td>'+CONFIG.fases.map(function(x){ return '<td class="n">'+(E[x.id]?fmt(suma(E[x.id])):'—')+'</td>'; }).join('')+'</tr></tbody>';
     $('tPO').innerHTML = h;
     $('tPO').querySelectorAll('tr[data-po]').forEach(function(tr){ tr.onclick = function(){ var g = G[tr.getAttribute('data-po')]; detalle('PO '+g[0].po, fmt(suma(g))+' pares', g, true); }; });
   }
@@ -262,20 +434,18 @@ var CONFIG = {
     pintarModelos(MOSTRAR);
   }
   function pintarModelos(n){
-    $('gMod').innerHTML = LM.slice(0,n).map(function(m,i){ var f = FOT[m.mc];
-      var e = grupo(m.g,function(r){return r.est;});
-      return '<div class="mc" data-i="'+i+'"><div class="ph">'+(f?'<img loading="lazy" src="data:image/jpeg;base64,'+f+'" alt="">':'<span>Sin foto</span>')+'</div><div class="b"><b>'+esc(m.des.replace(/^SANDALIAS HAVAIANAS\s*/i,''))+'</b><span class="mono">'+esc(m.mc)+' · '+esc(m.cn)+'</span><span class="pr">'+fmt(m.q)+' pares</span><span>'+Object.keys(e).map(function(k){ return chip(k); }).join(' ')+'</span></div></div>'; }).join('');
+    $('gMod').innerHTML = LM.slice(0,n).map(function(m,i){ var f = FOT[m.mc], e = grupo(m.g,function(r){ return r.est; });
+      return '<button class="mc" type="button" data-i="'+i+'"><span class="ph">'+(f?'<img loading="lazy" src="data:image/jpeg;base64,'+f+'" alt="">':'<span>Sin foto</span>')+'</span><span class="b"><b>'+esc(m.des.replace(/^SANDALIAS HAVAIANAS\s*/i,''))+'</b><span class="mono">'+esc(m.mc)+' · '+esc(m.cn)+'</span><span class="pr">'+fmt(m.q)+' pares</span><span>'+Object.keys(e).map(function(k){ return chip(k); }).join(' ')+'</span></span></button>'; }).join('');
     $('mas').hidden = n >= LM.length; $('mas').onclick = function(){ pintarModelos(n + MOSTRAR); };
     $('gMod').querySelectorAll('.mc').forEach(function(d){ d.onclick = function(){ var m = LM[+d.getAttribute('data-i')]; detalle(m.des, m.mc+' · '+m.cn+' · '+fmt(m.q)+' pares', m.g, false); }; });
   }
   function detalle(t, s, g, conModelo){
     var f = !conModelo && FOT[g[0].mc];
     var h = '<button class="x" type="button" aria-label="Cerrar">×</button>'+(f?'<img src="data:image/jpeg;base64,'+f+'" alt="" style="float:right;max-width:110px;max-height:110px;margin:0 10px 6px 0">':'')
-      +'<h3>'+esc(t)+'</h3><div class="nota" style="margin:0 0 12px">'+esc(s)+'</div>';
-    h += '<table><thead><tr>'+(conModelo?'<th>Modelo-color</th><th>Descripción</th>':'')+'<th>Talla</th><th>SKU</th><th>UPC</th><th>PO</th><th>Estatus</th><th>Contenedor</th><th>Llegada CEDIS</th><th class="n">Pares</th></tr></thead><tbody>';
+      +'<h3>'+esc(t)+'</h3><div class="nota" style="margin:0 0 12px">'+esc(s)+'</div><div class="tablebox"><table><thead><tr>'+(conModelo?'<th>Modelo-color</th><th>Descripción</th>':'')+'<th>Talla</th><th>SKU</th><th>UPC</th><th>PO</th><th>Estatus</th><th>Contenedor</th><th>Llegada CEDIS</th><th class="n">Pares</th></tr></thead><tbody>';
     g.slice().sort(function(a,b){ return (a.mc+a.talla).localeCompare(b.mc+b.talla); }).forEach(function(r){
-      h += '<tr>'+(conModelo?'<td class="mono">'+esc(r.mc)+'</td><td>'+esc(r.des.replace(/^SANDALIAS HAVAIANAS\s*/i,''))+'</td>':'')+'<td>'+esc(r.talla)+'</td><td class="mono">'+esc(r.sku)+'</td><td class="mono">'+(r.upc?esc(r.upc):'<b style="color:#8A2A1B">FALTA UPC</b>')+'</td><td class="mono">'+esc(r.po)+'</td><td>'+chip(r.est)+'</td><td class="mono">'+esc(r.cont)+'</td><td>'+fF(r.bod)+'</td><td class="n">'+fmt(r.q)+'</td></tr>'; });
-    h += '<tr class="tot"><td colspan="'+(conModelo?9:7)+'">Total</td><td class="n">'+fmt(suma(g))+'</td></tr></tbody></table>';
+      h += '<tr>'+(conModelo?'<td class="mono">'+esc(r.mc)+'</td><td>'+esc(r.des.replace(/^SANDALIAS HAVAIANAS\s*/i,''))+'</td>':'')+'<td>'+esc(r.talla)+'</td><td class="mono">'+esc(r.sku)+'</td><td class="mono">'+(r.upc?esc(r.upc):'<b style="color:#8a2a1b">FALTA UPC</b>')+'</td><td class="mono">'+esc(r.po)+'</td><td>'+chip(r.est)+'</td><td class="mono">'+esc(r.cont)+'</td><td>'+fF(r.bod)+'</td><td class="n">'+fmt(r.q)+'</td></tr>'; });
+    h += '<tr class="tt"><td colspan="'+(conModelo?9:7)+'">Total</td><td class="n">'+fmt(suma(g))+'</td></tr></tbody></table></div>';
     $('mod').innerHTML = h; $('ovl').classList.add('on');
     $('mod').querySelector('.x').onclick = cerrar;
   }
@@ -284,27 +454,32 @@ var CONFIG = {
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') cerrar(); });
 
   function pintar(){
-    var L = visibles();
-    var partes = [];
-    if(filtro.est) partes.push(est(filtro.est)[0]); if(filtro.temp) partes.push('temporada '+filtro.temp); if(filtro.q) partes.push('búsqueda "'+filtro.q+'"');
-    $('alcance').textContent = partes.length ? 'Viendo: '+partes.join(' · ')+' · '+fmt(suma(L))+' pares' : '';
-    kpis(); embarques(L); porPO(L); modelos(L);
+    panorama(); semanas();
+    var L = visibles(), partes = [];
+    if(F.fase){ partes.push(CONFIG.fases.filter(function(f){ return f.id===F.fase; })[0].k); }
+    if(F.sem){ var d = new Date(+F.sem); partes.push('Sem '+weeknum(d)+' ('+fF(d)+')'); }
+    if(F.q) partes.push('búsqueda "'+F.q+'"');
+    $('alcance').textContent = partes.length ? 'Viendo: '+partes.join(' · ')+' · '+fmt(suma(L))+' pares' : 'Toca una ficha o una semana para filtrar el detalle.';
+    embarques(L); porPO(L); modelos(L);
   }
-  var tq; $('q').addEventListener('input', function(){ clearTimeout(tq); tq = setTimeout(function(){ filtro.q = $('q').value.trim().toLowerCase(); pintar(); }, 200); });
 
+  /* ---------- descarga ---------- */
   $('xls').onclick = function(){
     var L = visibles();
-    var A = [['PO','Temporada','Modelo-Color','Descripción','Color','Talla','SKU','UPC','Pares','Estatus','Contenedor','ETD','ETA','Llegada CEDIS','Comentario Tráfico']];
-    L.forEach(function(r){ A.push([r.po,r.temp,r.mc,r.des,r.cn,r.talla,r.sku,r.upc,r.q,est(r.est)[0],r.cont,r.etd,r.eta,r.bod,r.com]); });
-    var ws = XLSX.utils.aoa_to_sheet(A, { cellDates:true, dateNF:'dd-mmm-yyyy' }), wb = XLSX.utils.book_new();
-    ws['!autofilter'] = { ref: 'A1:O'+A.length };
-    XLSX.utils.book_append_sheet(wb, ws, 'Havaianas');
-    var d = new Date(); XLSX.writeFile(wb, 'BI_Compra_Havaianas_'+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'.xlsx');
+    var aoa = [['PO','Modelo-color','Descripción','Color','Talla','SKU','UPC','Pares','Estatus','Contenedor','ETD','ETA','Llegada CEDIS','Semana','Temporada','Negocio','Comentario Tráfico']];
+    L.forEach(function(r){ aoa.push([r.po,r.mc,r.des,r.cn,r.talla,r.sku,r.upc,r.q,r.f?r.f.k:r.est,r.cont,r.etd,r.eta,r.bod,r.bod?weeknum(r.bod):'',r.temp,r.neg,r.com]); });
+    var ws = XLSX.utils.aoa_to_sheet(aoa, { cellDates:true }), wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Havaianas'); XLSX.writeFile(wb, 'Havaianas_BI_Compra_'+fF(HOY)+'.xlsx');
   };
 
-  function traer(url){ return fetch(url, { cache:'no-cache' }).then(function(r){ if(!r.ok) throw new Error(url+' no se encontró ('+r.status+')'); return r.arrayBuffer().then(function(b){ return { buf:b, mod:r.headers.get('Last-Modified') }; }); }); }
+  /* ---------- pestañas ---------- */
+  function ver(v){ document.querySelectorAll('.tab').forEach(function(t){ var on = t.getAttribute('data-v')===v; t.setAttribute('aria-selected', on); $('v-'+t.getAttribute('data-v')).hidden = !on; }); }
+  document.querySelectorAll('.tab').forEach(function(t){ t.onclick = function(){ ver(t.getAttribute('data-v')); try{ history.replaceState(null,'','#'+t.getAttribute('data-v')); }catch(e){} }; });
+
+  /* ---------- orderbook (opcional) ---------- */
+  function traer(url){ return fetch(url, { cache:'no-cache' }).then(function(r){ if(!r.ok) throw new Error(url+' no se encontró ('+r.status+')'); return r.arrayBuffer().then(function(b){ return { buf:b, mod:r.headers.get('last-modified') }; }); }); }
   function orderbook(){
-    return traer(CONFIG.orderbook).then(function(x){
+    traer(CONFIG.orderbook).then(function(x){
       var wb = XLSX.read(x.buf, { type:'array' }), sn = wb.SheetNames[0];
       var A = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header:1, raw:true, blankrows:false });
       var hi = -1; for(var i=0;i<Math.min(A.length,10);i++){ if((A[i]||[]).some(function(c){ return /^po$/i.test(String(c||'').trim()); })){ hi = i; break; } }
@@ -313,67 +488,90 @@ var CONFIG = {
       var nums = []; h.forEach(function(c,j){ if(j!==iPO && A.slice(hi+1).some(function(r){ return typeof r[j]==='number'; }) && !/material|color|talla|grade|documento|centro/i.test(String(c||''))) nums.push(j); });
       var G = {}; A.slice(hi+1).forEach(function(r){ var po = String(r[iPO]||'').trim(); if(!po) return; var o = G[po] = G[po] || nums.map(function(){ return 0; }); nums.forEach(function(j,k){ o[k] += Number(r[j])||0; }); });
       var T = nums.map(function(){ return 0; }); Object.keys(G).forEach(function(po){ G[po].forEach(function(v,k){ T[k]+=v; }); });
-      var t = '<thead><tr><th>PO</th>'+nums.map(function(j){ return '<th class="n">'+esc(h[j])+'</th>'; }).join('')+'</tr></thead><tbody>'
+      $('tOB').innerHTML = '<thead><tr><th>PO</th>'+nums.map(function(j){ return '<th class="n">'+esc(h[j])+'</th>'; }).join('')+'</tr></thead><tbody>'
         + Object.keys(G).sort().map(function(po){ return '<tr><td class="mono">'+esc(po)+'</td>'+G[po].map(function(v){ return '<td class="n">'+fmt(v)+'</td>'; }).join('')+'</tr>'; }).join('')
-        + '<tr class="tot"><td>Total</td>'+T.map(function(v){ return '<td class="n">'+fmt(v)+'</td>'; }).join('')+'</tr></tbody>';
-      $('tOB').innerHTML = t; $('ob').hidden = false; $('obP').hidden = false;
+        + '<tr class="tt"><td>Total</td>'+T.map(function(v){ return '<td class="n">'+fmt(v)+'</td>'; }).join('')+'</tr></tbody>';
+      $('obW').hidden = false;
       $('obMeta').textContent = 'Hoja "'+sn+'"'+(x.mod?' · archivo subido el '+fF(new Date(x.mod)):'')+' · columnas tal cual las manda Alpargatas';
+      numerar();
     }).catch(function(){ /* el orderbook es opcional */ });
   }
+  function numerar(){ var n = 2; if(!$('ctlTabsW').hidden) n++; $('obN').textContent = n; if(!$('obW').hidden) n++; $('mN').textContent = n; var c = $('ctlTabsW').querySelector('.nn'); if(c) c.textContent = 2; }
 
-  /* ---------- Control de llegadas: Excel de SharePoint (HAVAIANAS 2026-2027 › Información Portal) ---------- */
+  /* ---------- Control de embarques: Excel de SharePoint ---------- */
+  var STAMP = { base:'', sp:'' };
+  function sello(){ $('stamp').textContent = 'Última actualización: '+[STAMP.base, STAMP.sp].filter(Boolean).join(' · '); }
   function control(){
     if(!/^https:/.test(CONFIG.estatusFlujo||'')) return;
     fetch(CONFIG.estatusFlujo, { method:'POST' }).then(function(r){ if(!r.ok) throw new Error('SharePoint respondió '+r.status); return r.json(); }).then(function(j){
       if(!j || !j.b64) throw new Error('no hay Excel en la carpeta');
       var b = atob(j.b64), u = new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i] = b.charCodeAt(i);
       var wb = XLSX.read(u, { type:'array', cellDates:true });
-      function hoja(re){ var n = wb.SheetNames.filter(function(s){ return re.test(s); })[0]; return n ? XLSX.utils.sheet_to_json(wb.Sheets[n], { header:1, raw:true, blankrows:false }) : null; }
       function val(v){ if(v instanceof Date && !isNaN(v)){ var t = fF(new Date(v.getFullYear(), v.getMonth(), v.getDate())); return (v.getHours()||v.getMinutes()) ? t+' '+('0'+v.getHours()).slice(-2)+':'+('0'+v.getMinutes()).slice(-2) : t; } return v==null ? '' : String(v); }
-      var E = hoja(/^embarques/i), html = '';
+      var sn = wb.SheetNames.filter(function(s){ return /^embarques/i.test(s); })[0], E = sn ? XLSX.utils.sheet_to_json(wb.Sheets[sn], { header:1, raw:true, blankrows:false }) : null, html = '';
       if(E && E.length > 1){
         var h = E[0].map(function(c){ return String(c||'').trim(); }), ix = function(re){ return h.findIndex(function(c){ return re.test(c); }); };
         var c = { e:ix(/^embarque/i), s:ix(/^estatus/i), p:ix(/^pares/i), po:ix(/^po/i), bk:ix(/booking naviera/i), bs:ix(/booking savino/i), bl:ix(/^bl$/i), nv:ix(/^naviera/i), bq:ix(/^buque/i), ru:ix(/^ruta/i), ct:ix(/^contenedor/i), inc:ix(/^incoterm/i), etd:ix(/^etd/i), eta:ix(/^eta/i), co:ix(/^corte/i), nt:ix(/^nota/i) };
-        var g = function(r,k){ return c[k] >= 0 ? val(r[c[k]]) : ''; }, tot = 0;
+        var g = function(r,k){ return c[k] >= 0 ? val(r[c[k]]) : ''; };
         html = E.slice(1).filter(function(r){ return g(r,'e') || g(r,'p'); }).map(function(r){
-          var s = g(r,'s'), cl = /cedis|sap|almac/i.test(s) ? 'alm' : /tr[aá]nsito|navega|aduana/i.test(s) ? 'ori' : 'sal', col = { alm:'#2E6B47', ori:'#2B5F99', sal:'#BC9831' }[cl];
-          var p = Number(r[c.p]) || 0; tot += p;
+          var s = g(r,'s'), t = s.toLowerCase(), cl = /cedis|sap|almac/.test(t) ? 'alm' : /aduana/.test(t) ? 'adu' : /tr[aá]nsito|navega|barco|zarp[oó]/.test(t) && !/por zarpar/.test(t) ? 'bar' : /origen|producci/.test(t) ? 'ori' : 'sal';
+          var col = { alm:'var(--ok)', adu:'var(--cus)', bar:'var(--sea)', ori:'var(--org)', sal:'var(--warn)' }[cl];
           var dd = [['PO / Orderbook','po'],['Buque','bq'],['Naviera','nv'],['Ruta','ru'],['Contenedor','ct'],['Incoterm','inc'],['Booking','bk'],['Booking Savino','bs'],['BL','bl'],['Corte de carga','co']]
             .filter(function(x){ return g(r,x[1]); }).map(function(x){ return '<dt>'+x[0]+'</dt><dd>'+esc(g(r,x[1]))+'</dd>'; }).join('');
           var fe = (g(r,'etd') || g(r,'eta')) ? '<dt>ETD → ETA</dt><dd>'+esc(g(r,'etd')||'—')+' → '+esc(g(r,'eta')||'—')+'</dd>' : '';
           return '<div class="emb" style="--c:'+col+'"><div class="t"><span>'+esc(g(r,'e'))+'</span><span class="st '+cl+'">'+esc(s||'Sin estatus')+'</span></div>'
-            + '<div class="p">'+fmt(p)+' <small>pares</small></div><dl>'+fe+dd+'</dl>'+(g(r,'nt') ? '<div class="nt">'+esc(g(r,'nt'))+'</div>' : '')+'</div>';
+            + '<div class="p">'+fmt(Number(r[c.p])||0)+' <small>pares</small></div><dl>'+fe+dd+'</dl>'+(g(r,'nt') ? '<div class="nt">'+esc(g(r,'nt'))+'</div>' : '')+'</div>';
         }).join('');
         $('ctlEmb').innerHTML = html;
       }
       function tabla(A){
-        var h = A[0], R = A.slice(1).filter(function(r){ return r.some(function(v){ return v!=null && v!==''; }); });
-        var num = h.map(function(_,j){ return R.length && R.every(function(r){ return r[j]==null || r[j]==='' || typeof r[j]==='number'; }) && R.some(function(r){ return typeof r[j]==='number'; }); });
-        var T = h.map(function(_,j){ return num[j] ? R.reduce(function(s,r){ return s + (Number(r[j])||0); }, 0) : null; });
-        return '<div class="panel"><table><thead><tr>'+h.map(function(x,j){ return '<th'+(num[j]?' class="n"':'')+'>'+esc(x)+'</th>'; }).join('')+'</tr></thead><tbody>'
-          + R.map(function(r){ return '<tr>'+h.map(function(_,j){ return num[j] ? '<td class="n">'+fmt(r[j])+'</td>' : '<td'+(/^po/i.test(String(h[j]))?' class="mono"':'')+'>'+esc(val(r[j]))+'</td>'; }).join('')+'</tr>'; }).join('')
-          + (T.some(function(v){ return v!==null; }) ? '<tr class="tot">'+T.map(function(v,j){ return v!==null ? '<td class="n">'+fmt(v)+'</td>' : '<td>'+(j===0?'Total':'')+'</td>'; }).join('')+'</tr>' : '')
+        var h = A[0], R2 = A.slice(1).filter(function(r){ return r.some(function(v){ return v!=null && v!==''; }); });
+        var num = h.map(function(_,j){ return R2.length && R2.every(function(r){ return r[j]==null || r[j]==='' || typeof r[j]==='number'; }) && R2.some(function(r){ return typeof r[j]==='number'; }); });
+        var T = h.map(function(_,j){ return num[j] ? R2.reduce(function(s,r){ return s + (Number(r[j])||0); }, 0) : null; });
+        return '<div class="tablebox"><table><thead><tr>'+h.map(function(x,j){ return '<th'+(num[j]?' class="n"':'')+'>'+esc(x)+'</th>'; }).join('')+'</tr></thead><tbody>'
+          + R2.map(function(r){ return '<tr>'+h.map(function(_,j){ return num[j] ? '<td class="n">'+fmt(r[j])+'</td>' : '<td'+(/^po/i.test(String(h[j]))?' class="mono"':'')+'>'+esc(val(r[j]))+'</td>'; }).join('')+'</tr>'; }).join('')
+          + (T.some(function(v){ return v!==null; }) ? '<tr class="tt">'+T.map(function(v,j){ return v!==null ? '<td class="n">'+fmt(v)+'</td>' : '<td>'+(j===0?'Total':'')+'</td>'; }).join('')+'</tr>' : '')
           + '</tbody></table></div>';
       }
       var otras = wb.SheetNames.filter(function(s){ return !/^embarques/i.test(s); }).map(function(s){ return [s, XLSX.utils.sheet_to_json(wb.Sheets[s], { header:1, raw:true, blankrows:false })]; }).filter(function(x){ return x[1].length > 1; });
-      $('ctlTabs').innerHTML = otras.length ? '<div class="duo">'+otras.map(function(x){ return '<div><h3>'+esc(x[0])+'</h3>'+tabla(x[1])+'</div>'; }).join('')+'</div>' : '';
-      $('ctlMeta').textContent = 'Embarques en curso · '+(j.nombre||'Excel')+(j.modificado ? ' · actualizado el '+fF(new Date(j.modificado)) : '')+' · SharePoint';
-      $('ctl').hidden = !(html || otras.length);
-    }).catch(function(e){ $('ctl').hidden = false; $('ctlEmb').innerHTML = ''; $('ctlTabs').innerHTML = ''; $('ctlMeta').textContent = 'No se pudo leer el estatus en SharePoint ('+e.message+').'; });
+      $('ctlTabs').innerHTML = otras.length ? '<div class="duo">'+otras.map(function(x){ return '<div><h3 class="sec">'+esc(x[0])+'</h3>'+tabla(x[1])+'</div>'; }).join('')+'</div>' : '';
+      var cuando = j.modificado ? fF(new Date(j.modificado)) : '';
+      $('ctlMeta').textContent = '· '+(j.nombre||'Excel')+(cuando ? ' · '+cuando : '');
+      $('ctlMeta2').textContent = 'Del Excel de Supply en SharePoint · '+(j.nombre||'')+(cuando ? ' · '+cuando : '');
+      $('ctl').hidden = !html; $('ctlTabsW').hidden = !otras.length; numerar();
+      STAMP.sp = 'embarques '+(cuando||'SharePoint'); sello();
+    }).catch(function(e){ $('ctl').hidden = false; $('ctlEmb').innerHTML = ''; $('ctlMeta').textContent = '· No se pudo leer el estatus en SharePoint ('+e.message+').'; });
   }
 
-  if(!window.XLSX){ $('err').hidden = false; $('err').textContent = 'No se pudo cargar el lector de Excel. Revisa tu conexión y recarga la página.'; $('meta').textContent = ''; return; }
+  if(!window.XLSX){ $('load').hidden = true; $('err').hidden = false; $('err').textContent = 'No se pudo cargar el lector de Excel. Revisa tu conexión y recarga la página.'; return; }
   Promise.all([
     traer(CONFIG.base),
     fetch(CONFIG.fotos, { cache:'force-cache' }).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; })
   ]).then(function(res){
-    var b = leerBase(res[0].buf); R = b.filas; R.forEach(function(r){ r._t = txt(r); });
+    var b = leerBase(res[0].buf); R = b.filas;
     FOT = (res[1] && res[1].fotos) || {};
-    $('meta').textContent = 'Base de compra · hoja "'+b.hoja+'" · '+fmt(R.length)+' renglones'+(res[0].mod?' · archivo subido el '+fF(new Date(res[0].mod)):'');
-    $('app').hidden = false; temporadas(); pintar(); orderbook(); control();
-    if(location.hash){ var el = document.querySelector(location.hash); if(el) setTimeout(function(){ el.scrollIntoView({ behavior:'smooth' }); }, 150); }
-  }).catch(function(e){ $('err').hidden = false; $('err').textContent = 'No se pudo leer la base de compra: '+e.message+'. Sube el archivo a la carpeta havaianas/ con el nombre base_compra.xlsx.'; $('meta').textContent = ''; });
+    STAMP.base = 'base de compra '+(res[0].mod ? fF(new Date(res[0].mod)) : '')+' ('+fmt(R.length)+' renglones)'; sello();
+    opciones('fNeg','neg','Todos'); opciones('fTemp','temp','Todas'); opciones('fMg','mg','Todos'); opciones('fPO','po','Todas');
+    $('load').hidden = true;
+    var h = (location.hash||'').replace('#',''); ver(h==='gen'||h==='compras' ? 'gen' : h==='lin' ? 'lin' : 'arr');
+    pintar(); orderbook(); control();
+  }).catch(function(e){ $('load').hidden = true; $('err').hidden = false; $('err').textContent = 'No se pudo leer la base de compra: '+e.message+'. Sube el archivo a la carpeta havaianas/ con el nombre base_compra.xlsx.'; });
 })();
 </script>
+
+<!-- ===== PORTAL SUPPLY · casita (agregado) ===== -->
+<a id="psHome" href="index.html" title="Regresar a Supply Planning Management" aria-label="Regresar a Supply Planning Management">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8"/></svg><span>Supply Planning</span>
+</a>
+<style>
+  #psHome{position:fixed;left:18px;bottom:18px;z-index:10001;display:flex;align-items:center;gap:0;height:52px;min-width:52px;padding:0 13px;border-radius:999px;
+          background:#2F2F2F;border:2px solid #BC9831;color:#BC9831;text-decoration:none;font:600 14px "IBM Plex Sans",system-ui,sans-serif;
+          box-shadow:0 14px 30px -10px rgba(0,0,0,.6);transition:background .2s,color .2s,gap .25s,transform .2s}
+  #psHome svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #psHome span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .3s ease}
+  #psHome:hover,#psHome:focus-visible{background:#BC9831;color:#2F2F2F;gap:8px;transform:translateY(-2px)}
+  #psHome:hover span,#psHome:focus-visible span{max-width:160px}
+  @media print{#psHome{display:none}}
+</style>
 </body>
 </html>
