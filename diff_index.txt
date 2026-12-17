@@ -1,0 +1,31 @@
+--- /home/claude/ps/index.html	2026-12-17 13:49:25.002449904 -0600
++++ Portal-Supply/index.html	2026-12-17 13:51:54.244347510 -0600
+@@ -6,8 +6,9 @@
+   /* PORTAL SUPPLY · candado de entrada (conveniencia, no seguridad real). Oculta el menú hasta escribir la contraseña. */
+   /* v3.6 · El inicio es libre (Consulta de compras y BI Compra 2.0). Piden la contraseña de entrada: páginas de marca (?m=), redirecciones (?ir=, ?entrar=), menú ⋯ y tarjetas de Marcas. */
+   /* v3.8 · SIN CANDADO TEMPORAL (revisión con Dirección). Para volver a pedir contraseñas: cambiar a false. */
++  /* v3.9 · Con PS_SIN_CANDADO también abre Configuración sin contraseña. */
+   var PS_SIN_CANDADO = true;
+-  if(PS_SIN_CANDADO){ try{ sessionStorage.setItem('ps_entrada_ok','1'); sessionStorage.setItem('ps_altas_ok','1'); }catch(e){} }
++  if(PS_SIN_CANDADO){ try{ sessionStorage.setItem('ps_entrada_ok','1'); sessionStorage.setItem('ps_altas_ok','1'); sessionStorage.setItem('ps_cfg_ok','1'); }catch(e){} }
+   var PS_PIDE = /[?&](m|ir|entrar)=/.test(location.search);
+   try{ if(PS_PIDE && sessionStorage.getItem('ps_entrada_ok')!=='1') document.documentElement.classList.add('locked'); }catch(e){ if(PS_PIDE) document.documentElement.classList.add('locked'); }
+ </script>
+@@ -811,7 +812,7 @@
+ <script>
+ /* =================== CONFIG (lo único que se edita normalmente) =================== */
+ var CONFIG = {
+-  version: 'v3.8 · 17-dic-2026',
++  version: 'v3.9 · 17-dic-2026',
+   // Herramienta de compras (repo Captura-H1-2027). Ruta relativa: funciona mientras ambos repos estén en alex-vega92.github.io
+   compras: '../Captura-H1-2027/',
+   // Line List: abre la herramienta de compras directo en el Line List y al cerrar regresa aquí
+@@ -931,7 +932,7 @@
+   $('cfgVault').href = CONFIG.vault;
+   $('cCfg').addEventListener('click', function(e){ e.preventDefault(); if(cfgOk()) abrirCfg(); else abrirGate('cfg'); });
+   $('cfgClose').onclick = cerrarCfg;
+-  $('cfgOut').onclick = function(){ try{ sessionStorage.removeItem(KEYCFG); }catch(e){} cerrarCfg(); };
++  $('cfgOut').onclick = function(){ if(!PS_SIN_CANDADO){ try{ sessionStorage.removeItem(KEYCFG); }catch(e){} } cerrarCfg(); };
+   $('hGo').onclick = async function(){
+     var a=$('hPw').value, b=$('hPw2').value; $('hMsg').style.color='#B42318';
+     if(!a){ $('hMsg').textContent='Escribe la contraseña.'; return; }

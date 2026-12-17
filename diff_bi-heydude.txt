@@ -1,0 +1,268 @@
+--- /home/claude/ps/bi-heydude.html	2026-12-17 13:49:24.998449904 -0600
++++ Portal-Supply/bi-heydude.html	2026-12-17 13:51:54.244509306 -0600
+@@ -929,7 +929,7 @@
+ 
+ <div class="hero">
+   <div class="hero-in">
+-    <div class="brand"><span class="logo-slot" id="logoSlot" aria-hidden="true"></span><span class="eyebrow">Supply Planning – Hey Dude México</span><a class="hdtop" href="compras-heydude.html">← Compras Hey Dude</a></div>
++    <div class="brand"><span class="logo-slot" id="logoSlot" aria-hidden="true"></span><span class="eyebrow">Supply Planning – Hey Dude México</span></div>
+     <h1>Reporte de llegadas y estatus <span>Hey Dude</span></h1>
+     <div class="stamp"><span class="dot"></span><span id="stamp"></span></div>
+   </div>
+@@ -1101,68 +1101,41 @@
+ window.HERO="data:image/webp;base64,UklGRuzMAABXRUJQVlA4WAoAAAAQAAAAsQIA6QEAQUxQSBUBAAAFT0CQbbPt/tSXiIjEpwOk2nZlRTfVzG+igEQBqxQgAQlIQAIS8Az/waxutTei/xOA1Wtm5HpldmZlZWV1VmdVd1ZVb1bVdHdNd03X1HRNTc309NRMfeBTTTz1kiEggE84h4jAh06UEfjAMYUErr1LCbFyCC1xYR9iArdKToh7O+qJ8kpBIW5IRfEmJIX4hsVvWIhvWPwVC/af/Wf/2X/2n/1n/9l/9p/9Z//Zf/af/Wf/2X/2n/1n/9l/9p/9Z//Zf/af/Wf/2X/2n/1n/9l/9p/9Z//Zf/bf3x/8FSu+XxHfr0JblBRxm4q
+ window.BGTILE="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAACYCAAAAAAT7F5vAAAPe0lEQVR42rVca5PbRg7sxnBzrvv/v/VSyWrQ92EwnCclSl6rUrG9S1Eg3mj0iFmG8iIkz9mp8u/68/klgATwHxKQ1F2Xvx3mBjmTfeHFy7PLBZIO+zqEo/8Ud3dB03vYhGhiA8g0sn+7iSaVy+qfz15yP29IAoMw8OyCOXsRVmFM5R/ZYJzEJoHyn+O1MHJWMxCTMJI7LO6HehmIRVUCAFe7ZrpAwB3N9LomAPrpBH8Dqn+XhASjsVnioSyPtwHAkd2Og+iF1uORq4ZySsmKjggCuT5XuaX+rvagJSNBHPVBuudX6Dpep3k8ZV
+ </script>
+-<!-- ===== PORTAL SUPPLY HD · candado y datos cifrados (heydude/bi.bin) ===== -->
++<!-- ===== PORTAL SUPPLY HD · consulta libre (17-dic-2026): sin candado ni contraseña ===== -->
+ <style id="hdlock-css">
+   html.hdl body > *:not(#hdLock){visibility:hidden}
+   #hdLock{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:#2F2F2F;font-family:"IBM Plex Sans",system-ui,sans-serif}
+   html:not(.hdl) #hdLock{display:none}
+   #hdLock .c{background:#FBFAF6;color:#2F2F2F;border-radius:20px;padding:28px 26px;width:min(420px,100%);text-align:center;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+-  #hdLock .lg{height:64px;margin-bottom:10px} #hdLock h2{margin:0 0 4px;font-size:22px} #hdLock p{margin:0 0 14px;color:#6b665c;font-size:14px;line-height:1.5}
+-  #hdLock input[type=password]{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid #E4DFD3;border-radius:12px;margin-bottom:10px}
+-  #hdLock input[type=password]:focus{outline:none;border-color:#4E86C5}
+-  #hdLock .b{width:100%;font:inherit;font-weight:600;font-size:15px;border:0;border-radius:999px;padding:11px 18px;background:#2F2F2F;color:#fff;cursor:pointer}
+-  #hdLock .b:hover{background:#BC9831}
++  #hdLock .lg{height:64px;margin-bottom:10px} #hdLock h2{margin:0 0 4px;font-size:22px} #hdLock p{margin:0;color:#6b665c;font-size:14px;line-height:1.5}
++  #hdLock .sp{width:26px;height:26px;margin:14px auto 0;border:3px solid #E4DFD3;border-top-color:#BC9831;border-radius:50%;animation:hdgira .9s linear infinite}
+   #hdLock .e{color:#A63A2B;font-size:13px;min-height:18px;margin-top:8px}
+-  #hdLock .lk{display:inline-block;margin-top:12px;font-size:12.5px;color:#245A93}
+-  #hdLock .adm{margin-top:12px;font-size:12.5px} #hdLock .adm button{font:inherit;background:none;border:0;color:#245A93;text-decoration:underline;cursor:pointer}
+-  #hdLock .ap{display:none;text-align:left;border-top:1px dashed #E4DFD3;margin-top:12px;padding-top:12px;font-size:13px} #hdLock .ap.on{display:block}
+-  #hdLock .ap ol{padding-left:18px;margin:4px 0 10px;color:#6b665c;line-height:1.55} #hdLock .ap input[type=file]{width:100%;margin:2px 0 10px;font-size:12.5px}
+-  .hdtop{margin-left:16px;font:600 12.5px "IBM Plex Sans",system-ui,sans-serif;color:#2F2F2F;border:1.5px solid #BC9831;border-radius:999px;padding:5px 12px;text-decoration:none;white-space:nowrap}
+-  .hdtop:hover{background:#2F2F2F;color:#fff;border-color:#2F2F2F}
++  @keyframes hdgira{to{transform:rotate(360deg)}}
+   .hero h1 span,.hero.bh h1 span,.cb-t span{color:#2B5F99 !important}
+   .hero .dot,.hero.bh .dot{background:#4E86C5 !important}
+   .hero.bh::before{background:var(--hero-img) right 2% center/auto 100% no-repeat !important;opacity:1 !important}
+   .hero.bh::after{display:none !important}
+ </style>
+-<div id="hdLock" role="dialog" aria-label="Candado Reporte de llegadas y estatus Hey Dude"><div class="c">
++<div id="hdLock" role="status" aria-label="Cargando Reporte de llegadas y estatus Hey Dude"><div class="c">
+   <img class="lg" id="hdLg" alt="Hey Dude">
+   <h2>Reporte de llegadas y estatus · Hey Dude</h2>
+-  <p>Arribos, compra general y OTIF de Hey Dude. Escribe la contraseña de <b>Compras Crocs</b>.</p>
+-  <input id="hdPwd" type="password" autocomplete="off" placeholder="Contraseña" aria-label="Contraseña">
+-  <button class="b" id="hdGo" type="button">Abrir</button>
++  <p id="hdMsg">Cargando la información…</p>
++  <div class="sp" id="hdSp" aria-hidden="true"></div>
+   <div class="e" id="hdErr" role="alert"></div>
+-  <a class="lk" href="compras-heydude.html">← Regresar a Compras Hey Dude</a>
+-  <div class="adm"><button type="button" id="hdSSt">Actualizar SS27 desde el Compra HYD (administrador)</button></div>
+-  <div class="ap" id="hdSSp">
+-    <ol><li>Escribe arriba la contraseña de Compras Crocs.</li><li>Elige el Excel del <b>Compra HYD</b> (el reporte completo o solo SS27).</li><li>Revisa los totales y dale <b>Guardar en SharePoint</b>: se guarda cifrado y todos lo ven al abrir el reporte. No se sube nada a GitHub.</li></ol>
+-    <input type="file" id="hdSSf" accept=".xlsx,.xlsm,.xls">
+-    <button class="b" id="hdSSgo" type="button">Revisar archivo</button>
+-    <div id="hdSSr" style="margin-top:10px;font-size:13px;line-height:1.55"></div>
+-    <button class="b" id="hdSSok" type="button" style="display:none;margin-top:8px">Guardar en SharePoint</button>
+-    <div class="e" id="hdSSe"></div>
+-  </div>
+-  <div class="adm"><button type="button" id="hdAdmT">Actualizar la base completa · bi.bin (administrador)</button></div>
+-  <div class="ap" id="hdAdmP">
+-    <ol><li>Elige <b>datos_heydude.js o .txt</b> (te lo entrega Claude; nunca se sube a GitHub).</li><li>Escribe arriba la contraseña de Compras Crocs.</li><li>Se descarga <b>bi.bin</b>: súbelo dentro de la carpeta <b>heydude</b> del repo Portal-Supply.</li></ol>
+-    <input type="file" id="hdAdmF" accept=".js,.txt,text/plain,text/javascript">
+-    <button class="b" id="hdAdmGo" type="button">Cifrar y descargar bi.bin</button>
+-    <div class="e" id="hdAdmE"></div>
+-  </div>
+ </div></div>
+ <script>
+-/* ===== PORTAL SUPPLY HD · SS27 desde el Compra HYD (SharePoint) =====
+-   La base (FH26, SS26 y lo fijo de SS27) viene en heydude/bi.bin. Lo que cambia de SS27 (estatus, fechas,
+-   contenedor, referencia y comentarios) se carga desde el Excel "Compra HYD" con el botón de administrador,
+-   se guarda cifrado en SharePoint (Compra 2027/Captura Hey Dude, archivos HYD_LLEG_SS27_v*.hyd) y se aplica
+-   al abrir el reporte. Solo Hey Dude: no lee ni escribe nada de Crocs. */
++/* ===== PORTAL SUPPLY HD · SS27 desde el Compra HYD (SharePoint, solo lectura) · 17-dic-2026 =====
++   La base (FH26, SS26 y lo fijo de SS27) viene en heydude/datos_heydude.js y la compra FH27 cerrada en
++   heydude/fh27_cerrada.json (sin cifrar: los datos de llegadas de Hey Dude son públicos, autorizado).
++   Lo que cambia de SS27 (estatus, fechas, contenedor, referencia y comentarios) se lee al abrir el reporte del
++   Excel Compra_HYD_LLEGADASBI.xlsx (hoja "Compra HYD") en SharePoint › HEY DUDE 2027 › Estatus de Compra y Llegadas,
++   con el flujo "HYD - Leer llegadas": toma el Excel más reciente de la carpeta y su versión anterior para el
++   Resumen de cambios. Solo lee; no guarda nada. Solo Hey Dude: no lee ni escribe nada de Crocs. */
+ var LLEG = {
+-  pfx: 'HYD_LLEG_SS27_',
+-  pfxCompra: 'HYD_FH27_',                                      /* compra cerrada en Proceso Compra (Compras Hey Dude) */
+   bodd: 25,                                                    /* puerto → CEDIS: 20 de traslado + 5 de margen */
+   tot: { Vietnam: 65, China: 60, Cambodia: 75, Indonesia: 70 }, /* fábrica → CEDIS estándar Hey Dude SS27 */
+   flujo: {
+-    guardar: 'https://defaulta6d59cf9013d4ffa81460e5ee3a2d3.0b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/26/workflows/888414e30dbc4b7cb9da3508e36f0dc8/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=FQd7y6pFNrbj4N6m3EP_it8nWxeIbbmrP0uyEAgDyxs',
+-    leer:    'https://defaulta6d59cf9013d4ffa81460e5ee3a2d3.0b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/762e869df1c246b7bd417710ba453e1a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=D0S7ACbTrrpb2BOFAqSmUcTFfVXm6CPRLUtL0PDF2x0'
++    llegadas: ''   /* HYD - Leer llegadas (solo lectura, sin clave) */
+   },
+   sheetjs: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+   cols: { sd:'sales document', pc:'purchase order number', mc:'material-color', d:'material description', ta:'grid value', obb:'estatus obb',
+@@ -1373,33 +1346,15 @@
+     return { v:1, modo:'excel', base:base, al:al, sem:sem, sap:sap, est:est, nue:[] };
+   };
+ 
+-  /* ---------- SharePoint ---------- */
+-  function b64(u8){ var s = '', k = 0x8000; for(var i=0; i<u8.length; i+=k) s += String.fromCharCode.apply(null, u8.subarray(i, i+k)); return btoa(s); }
++  /* ---------- SharePoint (solo lectura) ---------- */
+   function deB64(s){ var b = atob(s), u = new Uint8Array(b.length); for(var i=0; i<b.length; i++) u[i] = b.charCodeAt(i); return u; }
+-  /* PORTAL SUPPLY · clave de flujos (08-dic-2026): huella de la contraseña en cada llamada; el flujo la valida. */
+-  function claveFlujo(p){ var t = 'PS-FLUJOS|' + String(p||'').toUpperCase().replace(/\s+/g,'');
+-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function(b){
+-      return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
+-  function post(url, body, pwd){ return claveFlujo(pwd).then(function(k){ var b = {}; Object.keys(body||{}).forEach(function(x){ b[x] = body[x]; }); b.clave = k;
+-      return fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(b) }); })
+-    .then(function(r){ if(r.status===401) throw new Error('SharePoint rechazó la clave (401)'); if(!r.ok) throw new Error('SharePoint respondió '+r.status); return r.text(); }); }
+-  LLEG.ultimo = function(descifrar, pwd){
+-    return post(LLEG.flujo.leer, {}, pwd).then(function(t){
+-      var arr = []; try{ arr = JSON.parse(t || '[]'); }catch(e){ arr = []; }
+-      arr = Array.isArray(arr) ? arr : [];
+-      var desc = function(a,b){ return String(b.name).localeCompare(String(a.name)); };
+-      var ss = arr.filter(function(f){ return f && f.name && String(f.name).indexOf(LLEG.pfx)===0 && f.contentBase64; }).sort(desc);
+-      var cp = arr.filter(function(f){ return f && f.name && String(f.name).indexOf(LLEG.pfxCompra)===0 && /_v\d{8}-\d{6}/.test(f.name) && f.contentBase64; }).sort(desc);
+-      var dec = function(f){ return descifrar(deB64(f.contentBase64).buffer, pwd).then(function(txt){ var o = JSON.parse(txt); o._nombre = f.name; return o; }); };
+-      var i = 0, cerr = function(){ if(i >= Math.min(cp.length, 25)) return Promise.resolve(null); var f = cp[i++];   /* la última versión cerrada de la compra */
+-        return dec(f).catch(function(){ return null; }).then(function(o){ return o && o.estado==='cerrada' ? o : cerr(); }); };
+-      return Promise.all([ ss.length ? dec(ss[0]) : null, cerr() ]).then(function(x){ return { P:x[0], F:x[1] }; });
+-    });
+-  };
+-  LLEG.guardar = function(cifrar, pwd, P){
+-    var z = function(n){ return (n<10?'0':'')+n; }, d = new Date();
+-    var nombre = LLEG.pfx+'v'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.hyd';
+-    return cifrar(JSON.stringify(P), pwd).then(function(u8){ return post(LLEG.flujo.guardar, { filename:nombre, contentBase64:b64(u8) }, pwd); }).then(function(){ return nombre; });
++  LLEG.leerFlujo = function(){
++    return fetch(LLEG.flujo.llegadas, { method:'POST' }).then(function(r){ if(!r.ok) throw new Error('SharePoint respondió '+r.status); return r.json(); })
++      .then(function(j){ if(!j || !j.actual || !j.actual.b64) throw new Error('el flujo no regresó el Excel');
++        var f = function(x){ return x && x.b64 ? { nombre:x.nombre||'', version:x.version||'', modificado:x.modificado||'', u8:deB64(x.b64) } : null; };
++        var A = f(j.actual), B = f(j.anterior);
++        if(B && B.nombre===A.nombre && B.version===A.version) B = null;   /* solo hay una versión: no hay carga anterior */
++        return { actual:A, anterior:B }; });
+   };
+   LLEG.cargarSheetJS = function(){
+     if(window.XLSX) return Promise.resolve();
+@@ -1409,93 +1364,53 @@
+ })();
+ </script>
+ <script>
+-/* PORTAL SUPPLY HD · candado: pide la entrada del Portal y la contraseña de Compras Crocs (solo su huella, nunca el texto) */
++/* PORTAL SUPPLY HD · consulta libre (17-dic-2026): sin candado. Carga la base pública, la compra FH27 cerrada
++   y el Excel del Compra HYD desde SharePoint (solo lectura); el Resumen de cambios compara contra la versión anterior. */
+ (function(){
+-  try{ if(sessionStorage.getItem('ps_entrada_ok')!=='1'){ location.replace('index.html?ir=comprashyd'); return; } }catch(e){}
++  var CFG={ version:'v2.0 · 17-dic-2026', base:'heydude/datos_heydude.js', fh27:'heydude/fh27_cerrada.json' };
++  window.BI_VERSION=CFG.version;
+   document.documentElement.classList.add('hdl');
+-  var CFG={ bin:'heydude/bi.bin', iter:250000, accHash:'c5aa0ddbec3700e8' };
+   var $=function(id){ return document.getElementById(id); };
+   if(window.LOGO) $('hdLg').src=window.LOGO;
+-  function norm(v){ return String(v||'').toUpperCase().replace(/\s+/g,''); }
+-  function hh(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0;i<str.length;i++){var ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');}
+-  function ok(p){ return hh('ACCESO|'+norm(p))===CFG.accHash; }
+-  async function llave(p,salt,uso){ var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(p)),'PBKDF2',false,['deriveKey']); return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:CFG.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,[uso]); }
+-  async function gz(t){ return new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); }
+-  async function ungz(b){ return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+-  async function cifrar(t,p){ var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)); var ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},await llave(p,salt,'encrypt'),await gz(t))); var o=new Uint8Array(32+ct.length); o.set(new TextEncoder().encode('HYD1'),0); o.set(salt,4); o.set(iv,20); o.set(ct,32); return o; }
+-  async function descifrar(buf,p){ var u=new Uint8Array(buf); if(new TextDecoder().decode(u.slice(0,4))!=='HYD1') throw new Error('bi.bin no tiene el formato esperado'); var pt; try{ pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(20,32)},await llave(p,u.slice(4,20),'decrypt'),u.slice(32)); }catch(e){ throw new Error('La contraseña no abre este archivo'); } return ungz(pt); }
++  var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+   function correr(code){ var sc=document.createElement('script'); sc.textContent=code; document.body.appendChild(sc); }
+-  /* 09-dic-2026 · compara la carga nueva contra lo que hoy muestra el reporte (bi.bin + última carga en SharePoint) */
+-  async function compararCarga(P,p){
+-    var r=await fetch(CFG.bin,{cache:'no-cache'}); if(!r.ok) throw new Error('no se pudo leer heydude/bi.bin ('+r.status+')');
+-    var code=await descifrar(await r.arrayBuffer(),p), RS=await LLEG.ultimo(descifrar,p);
+-    correr(code); if(RS.P || RS.F) LLEG.aplicar(RS.P, RS.F); var A=LLEG.foto(), cAnt=(RS.P && RS.P.corte) || window.D.corte;
+-    correr(code); LLEG.aplicar(P, RS.F); var B=LLEG.foto();
+-    return LLEG.comparar(A, B, cAnt, P.corte);
+-  }
++  function corte(iso){ var d=new Date(iso); if(isNaN(d)) return 'Compra HYD';
++    return 'Compra HYD · '+d.getDate()+' '+MES[d.getMonth()]+' '+d.getFullYear()+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
++  function hoyISO(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
++  function carga(x){ var wb=XLSX.read(x.u8,{type:'array',cellDates:false}), X=LLEG.leerExcel(wb);
++    return { v:1, archivo:x.nombre, version:x.version, hoja:X.hoja, cargado:x.modificado, corte:corte(x.modificado), rows:X.rows }; }
++  function aviso(t){ var av=document.createElement('div'); av.setAttribute('role','status'); av.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9998;background:#2F2F2F;color:#fff;font:13px/1.45 "IBM Plex Sans",system-ui,sans-serif;padding:10px 16px;border-radius:12px;max-width:min(560px,92vw);box-shadow:0 12px 30px -12px rgba(0,0,0,.6)'; av.textContent=t; doc
++  async function texto(u){ var r=await fetch(u,{cache:'no-cache'}); if(!r.ok) throw new Error('no se pudo leer '+u+' ('+r.status+')'); return r.text(); }
+   async function abrir(){
+-    var p=$('hdPwd').value; $('hdErr').textContent='';
+-    if(!ok(p)){ $('hdErr').textContent='Contraseña incorrecta'; $('hdPwd').select(); return; }
+-    $('hdGo').disabled=true; $('hdGo').textContent='Abriendo…';
++    var msg='';
+     try{
+-      var r=await fetch(CFG.bin,{cache:'no-cache'}); if(!r.ok) throw new Error('Todavía no está heydude/bi.bin en el repo ('+r.status+')');
+-      correr(await descifrar(await r.arrayBuffer(),p));
+-      var aviso='';
+-      try{ $('hdGo').textContent='Leyendo SharePoint…'; var RS=await LLEG.ultimo(descifrar,p); if(RS.P || RS.F) LLEG.aplicar(RS.P, RS.F); if(!RS.P) aviso='Todavía no hay una carga de SS27 en SharePoint: se muestra el corte base.'; }
+-      catch(e){ aviso='No se pudo leer SharePoint ('+e.message+'): se muestra el corte base '+(window.D&&window.D.corte||'')+'.'; }
+-      try{ var hoy=new Date(); window.D.hoy=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0'); }catch(e){}
+-      $('hdPwd').value='';
++      var code=await texto(CFG.base);
++      if(code.indexOf('window.BI_DATOS_OK=true')<0) throw new Error('heydude/datos_heydude.js está incompleto');
++      var F=null; try{ F=JSON.parse(await texto(CFG.fh27)); }catch(e){ msg='No se pudo leer la compra FH27 ('+e.message+').'; }
++      var P=null, P0=null;
++      try{
++        if(!/^https:/.test(LLEG.flujo.llegadas)) throw { sinFlujo:true };
++        $('hdMsg').textContent='Leyendo el Compra HYD en SharePoint…';
++        var X=await LLEG.leerFlujo(); await LLEG.cargarSheetJS();
++        P=carga(X.actual);
++        if(X.anterior){ try{ P0=carga(X.anterior); }catch(e){ P0=null; } }
++      }catch(e){ P=null; if(!e || !e.sinFlujo) msg=(msg?msg+' ':'')+'No se pudo leer el Compra HYD en SharePoint ('+e.message+'): se muestra el corte base.'; }
++      if(P){
++        try{  /* Resumen de cambios: versión anterior del Excel (o la base publicada si solo hay una) contra la actual */
++          correr(code); var cAnt=window.D.corte; if(P0){ LLEG.aplicar(P0,F); cAnt=P0.corte; } var A=LLEG.foto();
++          correr(code); LLEG.aplicar(P,F); var B=LLEG.foto();
++          P.cambios=LLEG.comparar(A,B,cAnt,P.corte);
++        }catch(e){ P.cambios=null; }
++      }
++      correr(code);
++      if(P || F) LLEG.aplicar(P,F);
++      window.D.hoy=hoyISO();
+       document.documentElement.classList.remove('hdl');
+-      if(aviso){ var av=document.createElement('div'); av.setAttribute('role','status'); av.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9998;background:#2F2F2F;color:#fff;font:13px/1.45 "IBM Plex Sans",system-ui,sans-serif;padding:10px 16px;border-radius:12px;max-width:min(560px,92vw);box-shadow:0 12px 30px -12px rgba(0,0,0,.6)'; av.textContent=aviso; doc
++      if(msg) aviso(msg);
+       document.querySelectorAll('script[type="text/x-bi"]').forEach(function(x){ correr(x.textContent); });
+-    }catch(e){ $('hdErr').textContent=e.message; $('hdGo').disabled=false; $('hdGo').textContent='Abrir'; }
++    }catch(e){ $('hdSp').style.display='none'; $('hdMsg').textContent='No se pudo abrir el reporte.'; $('hdErr').textContent=e.message+'. Recarga la página (Ctrl + F5).'; }
+   }
+-  $('hdGo').onclick=abrir; $('hdPwd').addEventListener('keydown',function(e){ if(e.key==='Enter') abrir(); });
+-  $('hdAdmT').onclick=function(){ $('hdAdmP').classList.toggle('on'); };
+-  $('hdAdmGo').onclick=async function(){
+-    var f=$('hdAdmF').files[0], p=$('hdPwd').value; $('hdAdmE').style.color=''; $('hdAdmE').textContent='';
+-    if(!f){ $('hdAdmE').textContent='Elige el archivo datos_heydude.js'; return; }
+-    if(!ok(p)){ $('hdAdmE').textContent='Escribe arriba la contraseña de Compras Crocs (la correcta)'; return; }
+-    try{ var t=await f.text(); if(t.indexOf('window.BI_DATOS_OK=true')<0) throw new Error('Ese archivo no es datos_heydude.js');
+-      var b=await cifrar(t,p); var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([b],{type:'application/octet-stream'})); a.download='bi.bin'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000);
+-      $('hdAdmE').style.color='#2F7D4F'; $('hdAdmE').textContent='Listo: se descargó bi.bin ('+b.length.toLocaleString('es-MX')+' bytes). Súbelo a la carpeta heydude.';
+-    }catch(e){ $('hdAdmE').textContent=e.message; }
+-  };
+-  var SSP=null;
+-  $('hdSSt').onclick=function(){ $('hdSSp').classList.toggle('on'); };
+-  $('hdSSgo').onclick=async function(){
+-    var f=$('hdSSf').files[0], p=$('hdPwd').value; SSP=null; $('hdSSok').style.display='none'; $('hdSSr').innerHTML=''; $('hdSSe').style.color=''; $('hdSSe').textContent='';
+-    if(!ok(p)){ $('hdSSe').textContent='Escribe arriba la contraseña de Compras Crocs (la correcta)'; return; }
+-    if(!f){ $('hdSSe').textContent='Elige el Excel del Compra HYD'; return; }
+-    try{
+-      $('hdSSgo').disabled=true; $('hdSSgo').textContent='Leyendo…';
+-      await LLEG.cargarSheetJS();
+-      var wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:false});
+-      var X=LLEG.leerExcel(wb), R=LLEG.resumen(X.rows), fm=function(n){ return Math.round(n).toLocaleString('es-MX'); };
+-      var est=Object.keys(R.est).map(function(k){ return '<li>'+k+': <b>'+fm(R.est[k])+'</b> pares</li>'; }).join('');
+-      $('hdSSr').innerHTML='<b>'+f.name+'</b> · hoja "'+X.hoja+'"<br>SS27: <b>'+fm(R.pares)+'</b> pares · '+fm(R.filas)+' renglones · '+R.mc+' modelos-color<ul style="margin:4px 0;padding-left:18px">'+est+'</ul>'+(R.sinFecha?'<span style="color:#A63A2B">Sin fecha de arribo: '+fm(R.sinFecha)+' pares</span>':'');
+-      var d=new Date(), MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+-      SSP={ v:1, archivo:f.name, hoja:X.hoja, cargado:d.toISOString(), corte:'Compra HYD · '+d.getDate()+' '+MES[d.getMonth()]+' '+d.getFullYear()+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'), resumen:R, rows:X.rows };
+-      $('hdSSgo').textContent='Comparando…';
+-      try{ var CB=await compararCarga(SSP,p); SSP.cambios=CB;
+-        var sp=function(a,i){ return a.reduce(function(s,x){ return s+x[i]; },0); }, ant=String(CB.base||'').replace(/^Compra HYD[ ·]*/,'');
+-        $('hdSSr').innerHTML+='<div style="margin-top:6px"><b>Cambios contra la carga anterior</b> ('+ant+'):<ul style="margin:4px 0;padding-left:18px">'+
+-          '<li>Cambian de semana de arribo: <b>'+CB.sem.length+'</b> pedidos · '+fm(sp(CB.sem,5))+' pares</li>'+
+-          '<li>Llegaron a SAP: <b>'+CB.sap.length+'</b> pedidos · '+fm(sp(CB.sap,3))+' pares</li>'+
+-          '<li>Cambian de estatus: <b>'+CB.est.length+'</b> pedidos · '+fm(sp(CB.est,4))+' pares</li></ul></div>';
+-      }catch(e2){ SSP.cambios=null; $('hdSSr').innerHTML+='<div style="margin-top:6px;color:#A63A2B">No se pudieron calcular los cambios ('+e2.message+'). Se puede guardar igual, sin resumen de cambios.</div>'; }
+-      $('hdSSok').style.display='';
+-    }catch(e){ $('hdSSe').textContent=e.message; }
+-    $('hdSSgo').disabled=false; $('hdSSgo').textContent='Revisar archivo';
+-  };
+-  $('hdSSok').onclick=async function(){
+-    var p=$('hdPwd').value; if(!SSP || !ok(p)) return;
+-    $('hdSSok').disabled=true; $('hdSSok').textContent='Guardando…'; $('hdSSe').style.color=''; $('hdSSe').textContent='';
+-    try{ var nom=await LLEG.guardar(cifrar,p,SSP); $('hdSSe').style.color='#2F7D4F'; $('hdSSe').textContent='Listo: se guardó '+nom+' en SharePoint. Dale "Abrir" para verlo.'; $('hdSSok').style.display='none'; }
+-    catch(e){ $('hdSSe').textContent='No se pudo guardar en SharePoint: '+e.message+'. Vuelve a intentar.'; }
+-    $('hdSSok').disabled=false; $('hdSSok').textContent='Guardar en SharePoint';
+-  };
+-  setTimeout(function(){ $('hdPwd').focus(); },60);
++  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',abrir); else abrir();
+ })();
+ </script>
+ <!--HDLOCK-END-->
