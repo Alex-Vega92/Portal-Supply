@@ -290,10 +290,12 @@ tr[data-k]:hover td,tr[data-po]:hover td{background:#fafbf9}
 <script>
 /* =================== CONFIG (lo único que se edita normalmente) =================== */
 var CONFIG = {
-  version: 'v2.0 · 17-dic-2026',
-  // Control de embarques: Excel más reciente de SharePoint › HAVAIANAS 2026-2027 › Información Portal (flujo "HVN - Leer estatus", solo lectura)
-  estatusFlujo: 'https://defaulta6d59cf9013d4ffa81460e5ee3a2d3.0b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/20/workflows/5bffdfa09f84486bb45fe22f1947e28c/triggers/manual/paths/invoke?api-version=1FLUJO_HVNsp=%2Ftriggers%2Fmanual%2FrunFLUJO_HVNsv=1.0FLUJO_HVNsig=4mmW-Eb8rAuamFLqtg0aiqVsPJrFSBvp9kigN3s2GyI',
-  base: 'havaianas/base_compra.xlsx',        // obligatorio · hoja "COMPRA HAVAIANAS" (o la primera)
+  version: 'v2.1 · 18-dic-2026',
+  // v2.1 · Base de compra Y control de embarques salen del Excel más reciente de SharePoint › HAVAIANAS 2026-2027 › Información Portal
+  // (flujo "HVN - Leer estatus", solo lectura). Si SharePoint no responde, usa el respaldo havaianas/base_compra.xlsx del repo.
+  estatusFlujo: 'https://defaulta6d59cf9013d4ffa81460e5ee3a2d3.0b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/20/workflows/5bffdfa09f84486bb45fe22f1947e28c/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=4mmW-Eb8rAuamFLqtg0aiqVsPJrFSBvp9kigN3s2GyI',
+  base: 'havaianas/base_compra.xlsx',        // RESPALDO · hoja "COMPRA HAVAIANAS" (o la primera)
+  esperaSP: 20000,                           // ms que se espera a SharePoint antes de usar el respaldo
   orderbook: 'havaianas/orderbook.xlsx',     // opcional · el orderbook de Alpargatas tal cual llega
   fotos: 'consulta/fotos_havaianas.json',     // mismas fotos de la Consulta por marca
   // Fichas del proceso, en orden. Cada una junta los valores de la columna "Estatus" que se escriben así (sin importar mayúsculas)
@@ -501,12 +503,31 @@ var CONFIG = {
   /* ---------- Control de embarques: Excel de SharePoint ---------- */
   var STAMP = { base:'', sp:'' };
   function sello(){ $('stamp').textContent = 'Última actualización: '+[STAMP.base, STAMP.sp].filter(Boolean).join(' · '); }
+  var SPP = null;
+  function flujo(){
+    if(SPP) return SPP;
+    if(!/^https:/.test(CONFIG.estatusFlujo||'')) return (SPP = Promise.reject(new Error('sin flujo configurado')));
+    SPP = Promise.race([
+      fetch(CONFIG.estatusFlujo, { method:'POST' }).then(function(r){ if(!r.ok) throw new Error('SharePoint respondió '+r.status); return r.json(); }).then(function(j){
+        if(!j || !j.b64) throw new Error('no hay Excel en la carpeta');
+        var b = atob(j.b64), u = new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i] = b.charCodeAt(i);
+        j.buf = u.buffer; return j;
+      }),
+      new Promise(function(_, no){ setTimeout(function(){ no(new Error('SharePoint no respondió a tiempo')); }, CONFIG.esperaSP || 20000); })
+    ]);
+    return SPP;
+  }
+  function baseActual(){
+    return flujo().then(function(j){
+      var b = leerBase(j.buf); if(!b.filas.length) throw new Error('el Excel de SharePoint no trae renglones con Quantity');
+      return { b:b, origen:'SharePoint · '+(j.nombre||'Excel'), mod:j.modificado };
+    }).catch(function(e){
+      return traer(CONFIG.base).then(function(x){ return { b:leerBase(x.buf), origen:'respaldo del repo', mod:x.mod, aviso:e.message }; });
+    });
+  }
   function control(){
-    if(!/^https:/.test(CONFIG.estatusFlujo||'')) return;
-    fetch(CONFIG.estatusFlujo, { method:'POST' }).then(function(r){ if(!r.ok) throw new Error('SharePoint respondió '+r.status); return r.json(); }).then(function(j){
-      if(!j || !j.b64) throw new Error('no hay Excel en la carpeta');
-      var b = atob(j.b64), u = new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i] = b.charCodeAt(i);
-      var wb = XLSX.read(u, { type:'array', cellDates:true });
+    flujo().then(function(j){
+      var wb = XLSX.read(j.buf, { type:'array', cellDates:true });
       function val(v){ if(v instanceof Date && !isNaN(v)){ var t = fF(new Date(v.getFullYear(), v.getMonth(), v.getDate())); return (v.getHours()||v.getMinutes()) ? t+' '+('0'+v.getHours()).slice(-2)+':'+('0'+v.getMinutes()).slice(-2) : t; } return v==null ? '' : String(v); }
       var sn = wb.SheetNames.filter(function(s){ return /^embarques/i.test(s); })[0], E = sn ? XLSX.utils.sheet_to_json(wb.Sheets[sn], { header:1, raw:true, blankrows:false }) : null, html = '';
       if(E && E.length > 1){
@@ -533,24 +554,25 @@ var CONFIG = {
           + (T.some(function(v){ return v!==null; }) ? '<tr class="tt">'+T.map(function(v,j){ return v!==null ? '<td class="n">'+fmt(v)+'</td>' : '<td>'+(j===0?'Total':'')+'</td>'; }).join('')+'</tr>' : '')
           + '</tbody></table></div>';
       }
-      var otras = wb.SheetNames.filter(function(s){ return !/^embarques/i.test(s); }).map(function(s){ return [s, XLSX.utils.sheet_to_json(wb.Sheets[s], { header:1, raw:true, blankrows:false })]; }).filter(function(x){ return x[1].length > 1; });
+      var otras = wb.SheetNames.filter(function(s){ return !/^embarques/i.test(s) && !/compra|dudas/i.test(s); }).map(function(s){ return [s, XLSX.utils.sheet_to_json(wb.Sheets[s], { header:1, raw:true, blankrows:false })]; }).filter(function(x){ return x[1].length > 1; });
       $('ctlTabs').innerHTML = otras.length ? '<div class="duo">'+otras.map(function(x){ return '<div><h3 class="sec">'+esc(x[0])+'</h3>'+tabla(x[1])+'</div>'; }).join('')+'</div>' : '';
       var cuando = j.modificado ? fF(new Date(j.modificado)) : '';
       $('ctlMeta').textContent = '· '+(j.nombre||'Excel')+(cuando ? ' · '+cuando : '');
       $('ctlMeta2').textContent = 'Del Excel de Supply en SharePoint · '+(j.nombre||'')+(cuando ? ' · '+cuando : '');
       $('ctl').hidden = !html; $('ctlTabsW').hidden = !otras.length; numerar();
-      STAMP.sp = 'embarques '+(cuando||'SharePoint'); sello();
+      STAMP.sp = html ? 'embarques '+(cuando||'SharePoint') : ''; sello();
     }).catch(function(e){ $('ctl').hidden = false; $('ctlEmb').innerHTML = ''; $('ctlMeta').textContent = '· No se pudo leer el estatus en SharePoint ('+e.message+').'; });
   }
 
   if(!window.XLSX){ $('load').hidden = true; $('err').hidden = false; $('err').textContent = 'No se pudo cargar el lector de Excel. Revisa tu conexión y recarga la página.'; return; }
   Promise.all([
-    traer(CONFIG.base),
+    baseActual(),
     fetch(CONFIG.fotos, { cache:'force-cache' }).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; })
   ]).then(function(res){
-    var b = leerBase(res[0].buf); R = b.filas;
+    var b = res[0].b; R = b.filas;
     FOT = (res[1] && res[1].fotos) || {};
-    STAMP.base = 'base de compra '+(res[0].mod ? fF(new Date(res[0].mod)) : '')+' ('+fmt(R.length)+' renglones)'; sello();
+    STAMP.base = 'base de compra '+res[0].origen+(res[0].mod ? ' · '+fF(new Date(res[0].mod)) : '')+' ('+fmt(R.length)+' renglones)'
+      + (res[0].aviso ? ' · ⚠ no se pudo leer SharePoint ('+res[0].aviso+'), se muestra el respaldo' : ''); sello();
     opciones('fNeg','neg','Todos'); opciones('fTemp','temp','Todas'); opciones('fMg','mg','Todos'); opciones('fPO','po','Todas');
     $('load').hidden = true;
     var h = (location.hash||'').replace('#',''); ver(h==='gen'||h==='compras' ? 'gen' : h==='lin' ? 'lin' : 'arr');
