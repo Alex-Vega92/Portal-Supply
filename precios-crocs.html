@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<script>
+  /* PORTAL SUPPLY · si no se ha entrado al Portal en esta pestaña, manda al candado de entrada y regresa aquí. */
+  try{ if(sessionStorage.getItem('ps_entrada_ok')!=='1') location.replace('index.html?ir=precioscrocs'); }catch(e){ location.replace('index.html?ir=precioscrocs'); }
+</script>
+<title>Listas de precios Crocs · Supply Planning Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232F2F2F'/%3E%3Cpath d='M32 12 50 21v22L32 52 14 43V21Z M14 21l18 9 18-9M32 30v22' fill='none' stroke='%23BC9831' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* =========================================================
+     PORTAL SUPPLY · Listas de precios Crocs (solo consulta).
+     Solo enlaces a los archivos oficiales en SharePoint: no pide contraseña aquí; SharePoint pide la cuenta crxmx.com y respeta los permisos de cada quien.
+     Los links salen de precios/crocs_sharepoint.json (este repo). Para cambiar un link se edita ese JSON, no este HTML.
+     ========================================================= */
+  :root{--coal:#2F2F2F;--gold:#BC9831;--gold-l:#E6D6A8;--paper:#FBFAF6;--ink:#2F2F2F;--soft:#6B665C;--line:#E7E1D3;--chip:#F2ECDD;--crocs:#82C342;--err:#B03A2E}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px}
+  .bar{background:var(--coal);color:#fff;padding:10px 22px;display:flex;align-items:center;gap:14px}
+  .bar a.back{color:var(--gold-l);text-decoration:none;font-weight:600}
+  .bar a.back:hover{color:#fff}
+  .bar .ver{margin-left:auto;color:#9a9486;font-size:12px}
+  main{max-width:1280px;margin:0 auto;padding:22px}
+  h1{margin:4px 0 2px;font-size:26px}
+  h1 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--crocs);margin-right:8px;vertical-align:middle}
+  .lead{color:var(--soft);margin:0 0 18px}
+  section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+  section h2{margin:0 0 4px;font-size:18px}
+  section .sub{color:var(--soft);margin:0 0 14px;font-size:13px}
+  .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--chip);color:#7a6420;margin-left:6px;vertical-align:middle}
+  /* SharePoint */
+  .grp{margin-bottom:14px}
+  .grp > b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+  .tmps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+  .tmp{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .tmp > i{font-style:normal;font-weight:700;display:block;margin-bottom:6px}
+  .tmp a{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:7px;text-decoration:none;color:var(--ink);background:var(--paper);margin-bottom:5px}
+  .tmp a:hover{background:var(--chip)}
+  .tmp a small{color:var(--soft)}
+  .hide{display:none!important}
+  footer{color:var(--soft);font-size:12px;text-align:center;padding:10px 0 26px}
+</style>
+</head>
+<body>
+<div class="bar"><a class="back" href="index.html?m=crocs">← Regresar a Crocs</a><span class="ver" id="ver"></span></div>
+<main>
+  <h1><span class="dot"></span>Listas de precios · Crocs</h1>
+  <p class="lead">Archivos oficiales en SharePoint, tal cual. Se abren con tu cuenta crxmx.com; si no tienes acceso a la carpeta, SharePoint te lo dice.</p>
+
+  <section id="secSP">
+    <h2>Archivos oficiales en SharePoint <span class="tag">Con tu cuenta CE</span></h2>
+    <p class="sub">Se abren en Excel en línea (solo consulta), con los permisos de cada quien.</p>
+    <div id="spBody">Cargando…</div>
+  </section>
+</main>
+<footer>Alejandro Vega · Supply Planning</footer>
+
+<script>
+var CONFIG = {
+  version: 'v1.0 · 22-dic-2026',
+  // Accesos de solo consulta a SharePoint (este repo). Para cambiar un link se edita este JSON.
+  sharepoint: 'precios/crocs_sharepoint.json'
+};
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  $('ver').textContent = CONFIG.version;
+
+  /* ---------- Enlaces a SharePoint ---------- */
+  fetch(CONFIG.sharepoint, {cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(sp){
+    var base = sp.sitio + '/' + (sp.biblioteca || 'Documentos compartidos') + '/';
+    $('spBody').innerHTML = sp.grupos.map(function(g){
+      return '<div class="grp"><b>'+esc(g.n)+'</b><div class="tmps">' + g.temporadas.map(function(t){
+        return '<div class="tmp"><i>'+esc(t.n)+'</i>' + t.archivos.map(function(a){
+          var u = encodeURI(base + a.ruta) + '?web=1';
+          return '<a href="'+esc(u)+'" target="_blank" rel="noopener"><span>'+esc(a.k)+'</span><small>'+esc(a.fecha||'')+' ↗</small></a>';
+        }).join('') + '</div>';
+      }).join('') + '</div></div>';
+    }).join('');
+  }).catch(function(e){ $('spBody').textContent = 'No se pudo leer la lista de archivos de SharePoint ('+e.message+').'; });
+
+})();
+</script>
+</body>
+</html>
