@@ -683,7 +683,7 @@ var PS_MARCAS = {
       { k: 'Consulta de compras', t: 'Compra consolidada', p: 'Lo que se colocó en cada ventana, de solo lectura.', go: '../Captura-H1-2027/?ir=cc&desde=bi', art: 'cc' },
       { k: 'Catálogo', t: 'Consulta por marca', p: 'Line List y Material Master de Crocs: modelo-color, UPC, SKU y tallas.', go: 'consulta.html?marca=crocs', art: 'cat' },
       { k: 'Temporada', t: 'Line List', p: 'Footwear y Jibbitz con fotos, filtros, informe de cambios y descarga a Excel.', go: '../Captura-H1-2027/?ir=ll&desde=portal', art: 'll' },
-      { k: 'Business Report BI', t: 'Facturación', p: 'Facturación Crocs · Forecast & AOP en Power BI.', url: 'https://app.powerbi.com/links/y1ZDHM8-7I?ctid=a6d59cf9-013d-4ffa-8146-0e5ee3a2d30b&pbi_source=linkShare&bookmarkGuid=2b0de714-4cca-415e-88d1-c5d139135ad0', art: 'fac' },
+      { k: 'Business Report BI', t: 'Facturación', p: 'Facturación Crocs · Forecast & AOP en Power BI.', sp: 'Facturación Crocs', url: 'https://app.powerbi.com/groups/me/reports/c39799ec-6be3-4b05-8229-7e35d37bf18a/46109702e16364262110?ctid=a6d59cf9-013d-4ffa-8146-0e5ee3a2d30b&experience=power-bi', art: 'fac' },
       { k: 'H2-2027 en curso e históricas', t: 'Listas de precios', p: 'Footwear, Jibbitz y Bags: H2-2027, H1-2027 y 2026, tal cual están en SharePoint.', go: 'precios-crocs.html', art: 'pre', lock: 'Con tu cuenta CE' }
     ],
     procesos: [
@@ -699,7 +699,7 @@ var PS_MARCAS = {
       { k: 'Consulta de compras', t: 'Compras por temporada', p: 'FH27, SS27, FH26 y SS26: pares por canal, PO y modelo-color.', go: 'consulta-compras-heydude.html', art: 'cc' },
       { k: 'Catálogo', t: 'Consulta por marca', p: 'Line List y Material Master de Hey Dude: SS27, FH26 y FH27 con UPC, SKU y tallas.', go: 'consulta.html?marca=heydude', art: 'cat' },
       { k: 'Temporada FH27', t: 'Line List y PreForm', p: 'Sales Masterfile FH27 y PreForm, tal cual están en SharePoint.', panel: 'll_heydude', art: 'll', lock: 'Con tu cuenta CE' },
-      { k: 'Business Report BI', t: 'Facturación', p: 'Facturación Hey Dude · Forecast & AOP en Power BI.', url: 'https://app.powerbi.com/groups/me/reports/3ac74c11-515c-4588-bcce-39defe3d7517/5ea4bd1ecb9c41ca5586?experience=power-bi', art: 'fac' },
+      { k: 'Business Report BI', t: 'Facturación', p: 'Facturación Hey Dude · Forecast & AOP en Power BI.', sp: 'Facturación Hey Dude', url: 'https://app.powerbi.com/groups/me/reports/3ac74c11-515c-4588-bcce-39defe3d7517/5ea4bd1ecb9c41ca5586?experience=power-bi', art: 'fac' },
       { k: 'Vigentes e históricas', t: 'Listas de precios', p: 'SS27 y FH27 vigentes; FH26, SS26 y S1-2025 como histórico.', panel: 'precios_heydude', art: 'pre', lock: 'Con tu cuenta CE' }
     ],
     procesos: [
@@ -714,7 +714,7 @@ var PS_MARCAS = {
       { k: 'Estatus de compra', t: 'BI Compra 2.0', p: 'Control de compra y llegadas de Havaianas: en almacén, por salir y en origen.', go: 'bi-havaianas.html', art: 'bi' },
       { k: 'Consulta de compras', t: 'Compras por PO', p: 'Lo comprado por PO y temporada, con su contenedor y fechas.', go: 'bi-havaianas.html#compras', art: 'cc' },
       { k: 'Catálogo', t: 'Consulta por marca', p: 'Catálogo de Havaianas 26-27: modelo-color, UPC, SKU y tallas.', go: 'consulta.html?marca=havaianas', art: 'cat' },
-      { k: 'Business Report BI', t: 'Facturación', p: 'Facturación Havaianas · Forecast & AOP en Power BI.', url: 'https://app.powerbi.com/groups/me/reports/4312f373-c753-42ca-8591-8083e8738f74/ReportSection6ffe3164f5fa29e12a79?experience=power-bi', art: 'fac' },
+      { k: 'Business Report BI', t: 'Facturación', p: 'Facturación Havaianas · Forecast & AOP en Power BI.', sp: 'Facturación Havaianas', url: 'https://app.powerbi.com/groups/me/reports/4312f373-c753-42ca-8591-8083e8738f74/ReportSection6ffe3164f5fa29e12a79?experience=power-bi', art: 'fac' },
       { k: 'Vigente y siguiente', t: 'Listas de precios', p: 'Vigente hasta el 30-06-2027 y la que entra el 01-07-2027.', panel: 'precios_havaianas', art: 'pre', lock: 'Con tu cuenta CE' }
     ],
     procesos: [
@@ -725,11 +725,11 @@ var PS_MARCAS = {
 
 var PS_PANELES = {
   bi: { t: 'Business Report BI', p: 'Facturación de cada marca en Power BI. Se abre con tu cuenta de Comercio Excelente.', grupos: [ { n: 'Facturación · Forecast & AOP', docs: [
-    { t: 'Facturación Crocs', s: 'Power BI', u: 'https://app.powerbi.com/links/y1ZDHM8-7I?ctid=a6d59cf9-013d-4ffa-8146-0e5ee3a2d30b&pbi_source=linkShare&bookmarkGuid=2b0de714-4cca-415e-88d1-c5d139135ad0' },
-    { t: 'Facturación Hey Dude', s: 'Power BI · Facturacion_HEYDUDE_BI', u: 'https://app.powerbi.com/groups/me/reports/3ac74c11-515c-4588-bcce-39defe3d7517/5ea4bd1ecb9c41ca5586?experience=power-bi' },
-    { t: 'Facturación Havaianas', s: 'Power BI · Facturación_BI_Havaianas', u: 'https://app.powerbi.com/groups/me/reports/4312f373-c753-42ca-8591-8083e8738f74/ReportSection6ffe3164f5fa29e12a79?experience=power-bi' } ] } ] },
+    { t: 'Facturación Crocs', s: 'Power BI', sp: 'Facturación Crocs', u: 'https://app.powerbi.com/groups/me/reports/c39799ec-6be3-4b05-8229-7e35d37bf18a/46109702e16364262110?ctid=a6d59cf9-013d-4ffa-8146-0e5ee3a2d30b&experience=power-bi' },
+    { t: 'Facturación Hey Dude', s: 'Power BI · Facturacion_HEYDUDE_BI', sp: 'Facturación Hey Dude', u: 'https://app.powerbi.com/groups/me/reports/3ac74c11-515c-4588-bcce-39defe3d7517/5ea4bd1ecb9c41ca5586?experience=power-bi' },
+    { t: 'Facturación Havaianas', s: 'Power BI · Facturación_BI_Havaianas', sp: 'Facturación Havaianas', u: 'https://app.powerbi.com/groups/me/reports/4312f373-c753-42ca-8591-8083e8738f74/ReportSection6ffe3164f5fa29e12a79?experience=power-bi' } ] } ] },
   scm: { t: 'Inventory Report', p: 'Inventario por marca en Power BI. Se abre con tu cuenta de Comercio Excelente.', grupos: [ { n: 'Inventario por marca', docs: [
-    { t: 'Inventario por temporada · Crocs', s: 'Power BI', u: 'https://app.powerbi.com/groups/me/reports/737f66fd-1575-4fde-9fa7-fc69fef3a1bf/ReportSection57beca8b8e78a5ab0505?ctid=a6d59cf9-013d-4ffa-8146-0e5ee3a2d30b&experience=power-bi&bookmarkGuid=ff92fc70-16b5-4934-bd0b-3986ac1433a7' } ] } ] },
+    { t: 'Inventario por temporada · Crocs', s: 'Power BI', sp: 'Inventario por Temporada', u: 'https://app.powerbi.com/groups/me/reports/737f66fd-1575-4fde-9fa7-fc69fef3a1bf/ReportSection57beca8b8e78a5ab0505?ctid=a6d59cf9-013d-4ffa-8146-0e5ee3a2d30b&experience=power-bi&bookmarkGuid=ff92fc70-16b5-4934-bd0b-3986ac1433a7' } ] } ] },
   precios_heydude: { t: 'Listas de precios · Hey Dude', p: 'Archivos oficiales en SharePoint, sin cambios. Se abren con tu cuenta de Comercio Excelente.', grupos: [
     { n: 'Vigentes', docs: [
       { t: 'FH-2027', s: 'Aprobada 26-11-2026', u: 'https://crxmx.sharepoint.com/:x:/s/CrocsMxico/cQrh_Ol55fnvRYmoGr76g4DTEgUD2JoeFvWcdxflId-wyfsLUA' },
@@ -764,7 +764,7 @@ var PS_PANELES = {
   var FUERA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
   function attrs(c){
     if(c.go) return ' href="'+esc(c.go)+'" data-go="'+esc(c.go)+'"';
-    if(c.url) return ' href="'+esc(c.url)+'" target="_blank" rel="noopener"';
+    if(c.url) return ' href="'+esc(c.url)+'" target="_blank" rel="noopener"'+(c.sp ? ' data-sp="'+esc(c.sp)+'"' : '');
     if(c.panel) return ' href="#" data-panel="'+esc(c.panel)+'"';
     return '';
   }
@@ -808,7 +808,7 @@ var PS_PANELES = {
 <script>
 /* =================== CONFIG (lo único que se edita normalmente) =================== */
 var CONFIG = {
-  version: 'v3.10 · 22-dic-2026',
+  version: 'v3.12 · 22-dic-2026',
   // Herramienta de compras (repo Captura-H1-2027). Ruta relativa: funciona mientras ambos repos estén en alex-vega92.github.io
   compras: '../Captura-H1-2027/',
   // Line List: abre la herramienta de compras directo en el Line List y al cerrar regresa aquí
@@ -823,6 +823,10 @@ var CONFIG = {
   biHav: 'bi-havaianas.html',
   // Listas de precios Crocs (este mismo repo; solo enlaces a SharePoint, salen de precios/crocs_sharepoint.json)
   preciosCrocs: 'precios-crocs.html',
+  // v3.12 · Ligas de reportes desde SharePoint › Reports Business CE (accesos directos .url). Flujo "PS - Leer ligas Reports", solo lectura,
+  // se llama SOLO al dar clic. Vacío = usa las ligas guardadas aquí. Si el flujo falla o tarda, también usa las guardadas.
+  ligasFlujo: '',
+  ligasEspera: 8000,
   // Herramienta de altas (este mismo repo)
   altas: 'altas.html',
   // Contraseña de altas guardada como huella SHA-256 (no en texto). Provisional. Para cambiarla, pedir la huella nueva a Claude.
@@ -887,13 +891,43 @@ var CONFIG = {
   // v3.0 · tarjetas internas (data-go) con apertura animada; las externas abren en otra pestaña
   document.querySelectorAll('[data-go]').forEach(function(c){ c.addEventListener('click', function(e){ if(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1) return; e.preventDefault(); lanzar(c, c.getAttribute('data-go')); }); });
   $('cLL').addEventListener('click', function(e){ menu(false); lanzar($('cLL'), CONFIG.lineList); });
+  // v3.12 · Reportes (data-sp): abren la liga que diga el acceso directo de SharePoint con ese nombre.
+  function normSP(x){ return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim(); }
+  var LIGAS = null;
+  function ligasSP(){
+    if(LIGAS) return LIGAS;
+    LIGAS = Promise.race([
+      fetch(CONFIG.ligasFlujo, { method:'POST' }).then(function(r){ if(!r.ok) throw new Error('SharePoint respondió '+r.status); return r.json(); }).then(function(j){
+        var L = (j && (j.ligas || j.value)) || [], o = {};
+        L.forEach(function(x){ var n = x.nombre || x.Name || x.name || '', u = x.url || '';
+          if(!u && x.contenido){ try{ var t = atob(x.contenido); var m = /URL=([^\r\n]+)/i.exec(t); if(m) u = m[1].trim(); }catch(e){} }
+          if(n && /^https:\/\//.test(u)) o[normSP(n.replace(/\.url$/i,''))] = u; });
+        return o;
+      }),
+      new Promise(function(_, no){ setTimeout(function(){ no(new Error('tiempo')); }, CONFIG.ligasEspera || 8000); })
+    ]).catch(function(e){ LIGAS = null; throw e; });
+    return LIGAS;
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[data-sp]');
+    if(!a || !/^https:/.test(CONFIG.ligasFlujo||'') || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    var guardada = a.getAttribute('href'), clave = normSP(a.getAttribute('data-sp')), w = window.open('', '_blank');
+    if(!w){ location.href = guardada; return; }
+    try{ w.document.write('<title>Abriendo…</title><p style="font:16px IBM Plex Sans,Arial,sans-serif;color:#2F2F2F;padding:40px">Abriendo el reporte más reciente…</p>'); w.opener = null; }catch(err){}
+    ligasSP().then(function(o){
+      var k = Object.keys(o).filter(function(n){ return n.indexOf(clave)===0; })[0];
+      w.location.replace(k ? o[k] : guardada);
+    }).catch(function(){ w.location.replace(guardada); });
+  });
+
   // Paneles: Business Report BI, Inventory Report, listas de precios, Line List HD
   function abrirPanel(clave){ var P = window.PS_PANELES && PS_PANELES[clave]; if(!P) return;
     $('pnlT').textContent = P.t; $('pnlP').textContent = P.p || '';
     var h = '';
     (P.grupos||[]).forEach(function(g){ h += '<h4>'+g.n+'</h4>';
       if(!g.docs.length) h += '<div class="vacio">'+(g.vacio||'Todavía no hay archivos.')+'</div>';
-      g.docs.forEach(function(d){ h += '<a class="doc" href="'+d.u+'" target="_blank" rel="noopener"><span><b>'+d.t+'</b><span>'+(d.s||'')+'</span></span><i>Abrir ↗</i></a>'; }); });
+      g.docs.forEach(function(d){ h += '<a class="doc" href="'+d.u+'" target="_blank" rel="noopener"'+(d.sp ? ' data-sp="'+d.sp+'"' : '')+'><span><b>'+d.t+'</b><span>'+(d.s||'')+'</span></span><i>Abrir ↗</i></a>'; }); });
     $('pnlB').innerHTML = h; $('pnl').classList.add('show'); setTimeout(function(){ $('pnlX').focus(); }, 50); }
   function cerrarPanel(){ $('pnl').classList.remove('show'); }
   document.querySelectorAll('[data-panel]').forEach(function(c){ c.addEventListener('click', function(e){ e.preventDefault(); abrirPanel(c.getAttribute('data-panel')); }); });
