@@ -1,0 +1,133 @@
+{
+ "actualizado": "2026-12-22",
+ "nota": "Para cambiar un link: editar la ruta del archivo tal cual está en SharePoint (desde Documentos compartidos).",
+ "sitio": "https://crxmx.sharepoint.com/sites/CrocsMxico",
+ "biblioteca": "Documentos compartidos",
+ "grupos": [
+  {
+   "n": "H2-2027 · en curso",
+   "temporadas": [
+    {
+     "n": "H2-2027",
+     "archivos": [
+      {
+       "k": "Footwear",
+       "ruta": "Compra 2027/H2-2027/Lista de Precios FW H2-2027 - Approved - 01-12-2026.xlsx",
+       "fecha": "1-dic-2026"
+      },
+      {
+       "k": "Jibbitz y Accesorios",
+       "ruta": "Compra 2027/H2-2027/Lista de Precios JIBB y ACCS - H2-2027 01- Approved - 01-12-2026.xlsx",
+       "fecha": "1-dic-2026"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": "H1-2027",
+   "temporadas": [
+    {
+     "n": "H1-2027",
+     "archivos": [
+      {
+       "k": "Footwear",
+       "ruta": "Compra 2027/H1-2027/Lista de Precios FW H1-2027 - Actualización Approved  - 01-12-2026.xlsx",
+       "fecha": "actualización 1-dic-2026"
+      },
+      {
+       "k": "Jibbitz",
+       "ruta": "Compra 2027/H1-2027/Lista de Precios JIBB H1-2027 27-05-2026-Approved.xlsx",
+       "fecha": "27-may-2026"
+      },
+      {
+       "k": "Crocs Bags",
+       "ruta": "Compra 2027/H1-2027/Lista de Precios - Crocs Bag - H1-2027 - 14-10-2026 - Approved.xlsx",
+       "fecha": "14-oct-2026"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": "2026 · S1 a S4 y Bags",
+   "temporadas": [
+    {
+     "n": "S1-2026",
+     "archivos": [
+      {
+       "k": "Footwear",
+       "ruta": "Compra 2026/S126/Lista de Precios S126 FW.xlsx",
+       "fecha": ""
+      },
+      {
+       "k": "Jibbitz",
+       "ruta": "Compra 2026/S126/Lista de Precios S1'26 JIBBITZ.xlsx",
+       "fecha": ""
+      }
+     ]
+    },
+    {
+     "n": "S2-2026",
+     "archivos": [
+      {
+       "k": "Footwear",
+       "ruta": "Compra 2026/S226/Lista de Precios S226 FW 02092025.xlsx",
+       "fecha": "2-sep-2025"
+      },
+      {
+       "k": "Jibbitz",
+       "ruta": "Compra 2026/S226/Lista de Precios S226 JIB 020925.xlsx",
+       "fecha": "2-sep-2025"
+      }
+     ]
+    },
+    {
+     "n": "S3-2026",
+     "archivos": [
+      {
+       "k": "Footwear",
+       "ruta": "Compra 2026/S326/Lista de Precios FW S3-2026 - Aproved.xlsx",
+       "fecha": ""
+      },
+      {
+       "k": "Jibbitz",
+       "ruta": "Compra 2026/S326/Lista de Precios Jbbtz S3-2026 - approved - 04-12-2025.xlsx",
+       "fecha": "4-dic-2025"
+      }
+     ]
+    },
+    {
+     "n": "S4-2026",
+     "archivos": [
+      {
+       "k": "Footwear",
+       "ruta": "Compra 2026/S426/Lista de Precios FW S4-2026 - 05-03-2026 Aprovado.xlsx",
+       "fecha": "5-mar-2026"
+      },
+      {
+       "k": "Jibbitz",
+       "ruta": "Compra 2026/S426/Lista de Precios Jibbitz S4-2026 - 05-03-2026 Aprobado.xlsx",
+       "fecha": "5-mar-2026"
+      }
+     ]
+    },
+    {
+     "n": "Crocs Bags 2026",
+     "archivos": [
+      {
+       "k": "H1-26",
+       "ruta": "Compra 2026/Crocs Bags H1-26/Lista de Precios - H1 - Crocs Bags - 20-02-2026.xlsx",
+       "fecha": "20-feb-2026"
+      },
+      {
+       "k": "H2-26",
+       "ruta": "Compra 2026/Crocs Bags H2-26/Lista de Precios - H2 - Crocs Bags - 20-02-2026.xlsx",
+       "fecha": "20-feb-2026"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
