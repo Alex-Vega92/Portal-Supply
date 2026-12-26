@@ -5,11 +5,13 @@
 <script>
   /* PORTAL SUPPLY · candado de entrada (conveniencia, no seguridad real). Oculta el menú hasta escribir la contraseña. */
   /* v3.6 · El inicio es libre (Consulta de compras y BI Compra 2.0). Piden la contraseña de entrada: páginas de marca (?m=), redirecciones (?ir=, ?entrar=), menú ⋯ y tarjetas de Marcas. */
+  /* v3.13 · Con candado: TODO el Portal pide la contraseña de entrada, también el inicio. PS_CANDADO: al cambiarlo, las pestañas que ya estaban abiertas vuelven a pedirla. */
   /* v3.8 · SIN CANDADO TEMPORAL (revisión con Dirección). Para volver a pedir contraseñas: cambiar a false. */
   /* v3.9 · Con PS_SIN_CANDADO también abre Configuración sin contraseña. */
-  var PS_SIN_CANDADO = true;
+  var PS_SIN_CANDADO = false, PS_CANDADO = '2026-12-25';
+  try{ if(!PS_SIN_CANDADO && sessionStorage.getItem('ps_candado')!==PS_CANDADO){ ['ps_entrada_ok','ps_altas_ok','ps_cfg_ok'].forEach(function(k){ sessionStorage.removeItem(k); }); sessionStorage.setItem('ps_candado',PS_CANDADO); } }catch(e){}
   if(PS_SIN_CANDADO){ try{ sessionStorage.setItem('ps_entrada_ok','1'); sessionStorage.setItem('ps_altas_ok','1'); sessionStorage.setItem('ps_cfg_ok','1'); }catch(e){} }
-  var PS_PIDE = /[?&](m|ir|entrar)=/.test(location.search);
+  var PS_PIDE = !PS_SIN_CANDADO;
   try{ if(PS_PIDE && sessionStorage.getItem('ps_entrada_ok')!=='1') document.documentElement.classList.add('locked'); }catch(e){ if(PS_PIDE) document.documentElement.classList.add('locked'); }
 </script>
 <script>
@@ -642,7 +644,7 @@
       <p>Las contraseñas se cambian en el proyecto dueño de cada herramienta. Este cuadro solo dice dónde y quién; los valores están en tu archivo privado.</p>
       <div class="tbl-wrap"><table>
         <tr><th>Herramienta</th><th>Qué protege</th><th>Estado</th><th>Dónde vive</th><th>Quién la cambia</th></tr>
-        <tr><td>Portal</td><td>Entrada al Portal (todo el equipo)</td><td><span class="tag prov">Provisional</span></td><td>Portal · CONFIG.entradaHash (minúsculas, sin espacios)</td><td>Proyecto Portal Supply</td></tr>
+        <tr><td>Portal</td><td>Entrada al Portal (todo el equipo)</td><td><span class="tag">Vigente</span></td><td>Portal · CONFIG.entradaHash (minúsculas, sin espacios)</td><td>Proyecto Portal Supply</td></tr>
         <tr><td>Portal</td><td>Carga de altas</td><td><span class="tag prov">Provisional</span></td><td>Portal · CONFIG.altasHash</td><td>Proyecto Portal Supply</td></tr>
         <tr><td>Portal</td><td>Esta Configuración</td><td><span class="tag">Vigente</span></td><td>Portal · CONFIG.cfgHash</td><td>Proyecto Portal Supply</td></tr>
         <tr><td>Compras</td><td>Acceso general</td><td><span class="tag">Vigente</span></td><td>Compras · ACC_HASH</td><td>Proyecto de Compras</td></tr>
@@ -808,7 +810,7 @@ var PS_PANELES = {
 <script>
 /* =================== CONFIG (lo único que se edita normalmente) =================== */
 var CONFIG = {
-  version: 'v3.12 · 22-dic-2026',
+  version: 'v3.13 · 25-dic-2026',
   // Herramienta de compras (repo Captura-H1-2027). Ruta relativa: funciona mientras ambos repos estén en alex-vega92.github.io
   compras: '../Captura-H1-2027/',
   // Line List: abre la herramienta de compras directo en el Line List y al cerrar regresa aquí
@@ -835,8 +837,8 @@ var CONFIG = {
   // Carpeta privada de contraseñas en OneDrive (vínculo "Solo personas con acceso existente": no da acceso a nadie más)
   vault: 'https://crxmx-my.sharepoint.com/:f:/r/personal/mvega_crxmx_com/Documents/Administracion%20Portal%20Supply?d=w3630c7c7fee8485381dd683d663a1df8&csf=1&web=1&e=JRHeLS',
   altasHash: '4b91f13e6927f1d9e0f17431514cc009e1910593875adc032fd0eb3e1474e490',
-  // Entrada al Portal (todo el equipo). Huella SHA-256 de la contraseña escrita en minúsculas y sin espacios. PROVISIONAL.
-  entradaHash: 'a78000a5ff6306012360b87357e93eb04bd07897b57167459c36c70215ddbc70'
+  // Entrada al Portal (todo el equipo). Huella SHA-256 de la contraseña escrita en minúsculas y sin espacios. Cambiada el 25-dic-2026.
+  entradaHash: '5960e570ebcc82d5ea133bfe4bf9cca21c45b6f69710b0101576010f9363df71'
 };
 /* ================================================================================ */
 (function(){
@@ -1001,7 +1003,7 @@ var CONFIG = {
     for(var k=0;k<formas.length;k++){ if(await sha256(formas[k]) === CONFIG.entradaHash){ okEnt = true; break; } }
     if(okEnt){
       try{ sessionStorage.setItem(KEYENT,'1'); }catch(e){}
-      document.documentElement.classList.remove('locked'); despuesDeEntrar();
+      document.documentElement.classList.remove('locked'); document.querySelector('.wrap').inert = false; despuesDeEntrar();
     } else {
       $('eErr').textContent = 'Contraseña incorrecta.'; $('ePwd').select();
       $('eBox').classList.remove('shake'); void $('eBox').offsetWidth; $('eBox').classList.add('shake');
@@ -1023,7 +1025,9 @@ var CONFIG = {
   }, true);
   $('eBack').addEventListener('click', function(e){ if(!PS_PIDE_JS){ e.preventDefault(); PEND = null; document.documentElement.classList.remove('locked'); } });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !PS_PIDE_JS && document.documentElement.classList.contains('locked')){ PEND = null; document.documentElement.classList.remove('locked'); } });
-  var PS_PIDE_JS = /[?&](m|ir|entrar)=/.test(location.search);
+  var PS_PIDE_JS = PS_PIDE;
+  if(PS_PIDE_JS) $('eBack').style.display = 'none';
+  if(document.documentElement.classList.contains('locked')) document.querySelector('.wrap').inert = true;  // tampoco se llega con el teclado
   if(document.documentElement.classList.contains('locked')) setTimeout(function(){ $('ePwd').focus(); }, 60);
   else despuesDeEntrar();
 })();
